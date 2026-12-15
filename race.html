@@ -203,7 +203,34 @@
 
 <section class="screen dark" id="settings" hidden>
   <button class="btn slim" data-a="back">Back</button><h2>Settings</h2>
-  <div class="cols">
+  <style>
+#gear{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}
+#gear button{font:italic 800 16px Arial;background:#192c62;border:2px solid #627cc5;color:white;padding:6px 14px;cursor:pointer}
+#gear button:hover,#gear button:focus-visible{background:#ffd02e;color:#081434}
+#gear i{display:inline-block;width:14px;height:14px;vertical-align:middle;margin-right:7px;border:1px solid #fff}
+body.street{--paint:#ffb6cc;--chalk:#ffeed1;--edge:#241a22}
+body.street .screen{font-family:Impact,'Arial Black',Arial,sans-serif;font-style:normal;background:linear-gradient(100deg,#171419ed,#422b3488,transparent)}
+body.street .screen.dark{background:#18171bf5}
+body.street #menu h1,body.street .screen h2,body.street #msg,body.street #hud b,body.street #game b{font-family:Impact,'Arial Black',sans-serif;font-style:normal;letter-spacing:.02em;color:#ffeec9;text-shadow:3px 3px #070509,-2px -2px #070509,2px -2px #070509,-2px 2px #070509}
+body.street #menu h1 em{color:#fff2da;font-style:normal}
+body.street .screen .btn,body.street #menu .btn,body.street .screen .card,body.street .screen .pick button,body.street .plate{clip-path:none;background:#16141af2;color:#ffedca;box-shadow:inset 0 0 0 2px #070509,4px 4px #09070d;font-style:normal}
+body.street .screen button:is(:hover,:focus-visible,[aria-pressed=true]),body.street #menu .btn:is(:hover,:focus-visible,.go){background:#f5afc5;color:#161218}
+body.street .screen h3{color:#8ce3cc}
+body.street #menu .btn small{color:inherit;letter-spacing:0;text-transform:none}
+@media(max-height:680px){#settings .line{min-height:24px;margin-block:2px;font-size:15px}#settings .cols{gap:12px}#settings h3{margin-block:5px}#settings .pick button{padding-block:4px}}
+@media(min-width:1080px){
+ #settings .cols{max-width:1250px;margin:8px 0;gap:12px 26px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #settings .cols:has(>div:nth-child(4))>div:first-child{grid-row:1/3}
+ #settings .cols:has(>div:nth-child(4))>div:nth-child(3){grid-row:1/3;grid-column:3}
+ #settings .cols:has(>div:nth-child(4))>div:nth-child(4){grid-column:2}
+ #settings .line{font-size:16px;gap:6px;margin-bottom:6px}
+ #settings table{font-size:16px}
+ #settings h3{margin:5px 0}
+ #settings h2{font-size:30px;margin-block:4px}
+}
+</style>
+<div id="gear"><button id="uiMode"></button><button id="jacket"></button><button id="trim"></button></div>
+<div class="cols">
     <div><h3>Sound and display</h3><label class="line">Volume <input type="range" id="vol" min="0" max="100" step="5"></label>
       <label class="line">Sound <span class="pick" style="margin:0" data-set="muted" data-opts="false:On,true:Muted"></span></label>
       <label class="line">Graphics <span class="pick" style="margin:0" data-set="gfx" data-opts="auto:Auto,low:Low,med:Medium,high:High"></span></label>
@@ -213,7 +240,7 @@
       <label class="line">Rival pace <span class="pick" style="margin:0" data-set="rivals" data-opts="0:Easy,1:Normal,2:Hard"></span></label></div>
     <div data-ghosts></div>
     <div><h3>Controls</h3><table class="keys"><tr><td>Drive</td><td>W A S D or arrows</td></tr><tr><td>Drift, release for boost</td><td>Space</td></tr><tr><td>Dirt bike tricks, in the air</td><td>S backflip, Space front flip, Space + A/D whip</td></tr><tr><td>Instant restart</td><td>R</td></tr><tr><td>Back on track (dirt)</td><td>T</td></tr><tr><td>Pause</td><td>Esc or P</td></tr><tr><td>Camera</td><td>C</td></tr><tr><td>Mute</td><td>M</td></tr><tr><td>Gamepad</td><td>RT gas, LT brake, A drift, Y restart</td></tr></table></div>
-    <div><h3>Saved data</h3><p style="font-size:17px;color:var(--dim);margin-bottom:10px">Best laps, ghosts and settings live only in this browser.</p><button class="btn warn slim" data-a="reset">Erase all data</button></div>
+    <div><h3>Saved data</h3><p style="font-size:17px;color:var(--dim);margin-bottom:10px">Progress and outfits are saved in this browser.</p><button class="btn warn slim" data-a="reset">Erase all data</button></div>
   </div>
 </section>
 
@@ -1209,6 +1236,19 @@ function saveRecord(trk, veh) {
    7. RENDERING - a small WebGL2 renderer written for this game.
    World axes: x = track x, y = up, z = track y.
    ========================================================================== */
+const wardrobe=(()=>{
+ const colors=['#13bcb2','#ffac23','#dc3159','#9983ff','#eff5ff','#202431'],labels=['Mint','Amber','Crimson','Violet','Ice','Carbon'];
+ let outfit=[0,0,4];try{const old=JSON.parse((localStorage).getItem('vrgtllc.style'));if(Array.isArray(old)&&old.length===3&&old.every((v,i)=>Number.isInteger(v)&&v>=0&&v<(i?6:2)))outfit=old}catch{}
+ function draw(){
+ document.body.classList.toggle('street',!!outfit[0]);
+ ['uiMode','jacket','trim'].forEach((id,i)=>{const button=document.getElementById(id);if(!button)return;
+ button.innerHTML=i?'<i style="background:'+colors[outfit[i]]+'"></i>'+(i===1?'Jacket ':'Gloves ')+labels[outfit[i]]:'UI · '+(outfit[0]?'GTA III inspired':'Poly');
+ button.onclick=e=>{e.stopPropagation();outfit[i]=(outfit[i]+1)%(i?6:2);try{(localStorage).setItem('vrgtllc.style',JSON.stringify(outfit))}catch{}draw();if(i)refreshOutfit()}
+ })}
+ draw();return i=>hex(colors[outfit[i]])
+})();
+function releaseOutfitMesh(m){if(m){R3.gl.deleteVertexArray(m.vao);R3.gl.deleteBuffer(m.vb)}}
+
 const hex = h => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
 const shade = (c, k) => [clamp(c[0] * k, 0, 1), clamp(c[1] * k, 0, 1), clamp(c[2] * k, 0, 1)];
 const M_FLAT = 0, M_GROUND = 1, M_ROAD = 2, M_GLOW = 3, M_PAINT = 4, M_GLASS = 5, M_METAL = 6, M_DIRT = 7;
@@ -1775,6 +1815,9 @@ function polyCabin(b, c) {
   b.outQuad([rf, yt, -wt], [rf, yt, wt], [rr, yt, wt], [rr, yt, -wt], C, C, PAINT, M_PAINT);                  // roof
   for (const s of [-1, 1]) b.beam([xf + 0.3, yb + 0.1, wb * s * 0.99], [rf, yt, wt * s], 0.35, 0.45, PAINT, M_PAINT); // A-pillars
 }
+function refreshOutfit(){
+ R3.vehicles.forEach((v,i)=>{if(i<2)return;const spec=VEHICLE_ART[i],key=spec.rider?'rider':'body';releaseOutfitMesh(v[key]);v[key]=R3.mesh((spec.rider?spec.rider():spec.build()).data())})
+}
 function polyCar(d) {
   const b = new Mesher(9000);
   polyLoft(b, d.body, PAINT, M_PAINT, DARK);
@@ -1785,7 +1828,18 @@ function polyCar(d) {
     b.beam([x + 2.2, d.flare, 9.6 * s], [x - 2.2, d.flare, 9.6 * s], 0.5, 1.0, PAINT, M_PAINT);
     b.beam([x - 2.2, d.flare, 9.6 * s], [x - 4.6, d.flare - 1.6, 8.3 * s], 0.5, 1.0, PAINT, M_PAINT);
     b.box(x, 3.2, 7.9 * s, 4.3, 3.0, 0.2, BLACK); }
-  const nose = d.body[0], tail = d.body[d.body.length - 1];
+  const nose=d.body[0],tail=d.body[d.body.length-1],gt=!d.wing;
+ // Side intakes, running lights, tail panel and twin exhausts
+ b.box(tail[0]-.12,tail[3]-.95,0,.18,.8,tail[1]*.91,BLACK);
+ for(const side of [-1,1]){
+ b.box(tail[0]-.38,tail[3]-.85,side*4.6,.16,gt?.44:.22,gt?1.5:2.5,[1,.045,.02],M_GLOW);
+ b.box(tail[0]-.35,tail[2]+.54,side*(gt?5.7:2.1),.56,.42,.78,DARK);
+ b.beam([6,2.2,8.55*side],[-6,gt?2.2:3.8,8.65*side],.38,.16,gt?[.95,.86,.64]:DARK);
+ if(gt)b.beam([19,5.05,2*side],[4,7.04,2*side],.11,.85,[.12,.13,.15]);
+ else b.beam([-3,3,8.6*side],[-7,4.7,8.6*side],.88,.22,BLACK);
+ }
+ if(gt)b.box(-18.8,7.25,0,1.5,.25,7.65,PAINT,M_PAINT);
+ else for(let k=0;k<4;k++)b.box(-13.7-k,7.05,0,.26,.19,4.2,DARK);
   for (const s of [-1, 1]) {
     b.box(nose[0] - 1.6, lerp(nose[2], nose[3], 0.75) + 0.6, nose[1] * 0.62 * s, 1.0, 0.45, 1.6, [1, 0.96, 0.85], M_GLOW);      // headlights
     b.box(tail[0] + 0.1, lerp(tail[2], tail[3], 0.75), tail[1] * 0.55 * s, 0.25, 0.55, 2.4, [0.95, 0.06, 0.05], M_GLOW);         // tail lights
@@ -1803,16 +1857,16 @@ function polyCar(d) {
 const POLY_A = { // compact mid-engine wedge, the classic PolyTrack silhouette
   axle: [12.2, -12], flare: 6.9, mir: 6.2,
   body: [[20.8, 7, 1.8, 3.2, 3.6], [16, 8.2, 1.5, 5.2, 5.4], [7.5, 8.3, 1.5, 5.9, 6.2], [-6, 8.4, 1.5, 6.3, 6.6], [-16.5, 8.3, 1.7, 6.7, 7.0], [-20.2, 7.8, 2.2, 6.5, 6.8]],
-  cab: { xf: 7, xr: -13, wb: 7.0, yb: 6.2, rf: 1.2, rr: -7.2, wt: 5.3, yt: 10.1 }, wing: [-17.5, 9.2], scoop: -8.2
+  cab: { xf: 7, xr: -13, wb: 7.0, yb: 6.2, rf: 1.2, rr: -6.3, wt: 4.9, yt: 9.7 }, wing: [-17.5, 9.2], scoop: -8.2
 };
 const POLY_B = { // long-hood GT with a fastback
   axle: [12.4, -11.6], flare: 7.2, mir: 1.4,
   body: [[21, 7.2, 2.0, 4.0, 4.4], [15, 8.4, 1.6, 6.0, 6.4], [3, 8.4, 1.5, 6.5, 6.9], [-8, 8.5, 1.5, 6.6, 7.0], [-16.5, 8.4, 1.7, 6.8, 7.1], [-20.4, 8.0, 2.3, 6.5, 6.9]],
-  cab: { xf: 2.2, xr: -17.6, wb: 7.1, yb: 6.9, rf: -3.8, rr: -10, wt: 5.4, yt: 10.6 }
+  cab: { xf: 2.2, xr: -17.6, wb: 7.1, yb: 6.9, rf: -3.8, rr: -12.2, wt: 5.7, yt: 11.15 }
 };
 /** MotoGP-style prototype: full fairing with winglets, tail hump, rider tucked in. */
 function gpBike(alt) {
-  const b = new Mesher(5000), suit = alt ? [0.1, 0.1, 0.12] : [0.95, 0.95, 0.96], dark = [0.07, 0.07, 0.08], R = 3.5, both = f => { f(-1); f(1); };
+  const b = new Mesher(5000), suit = wardrobe(1), dark = [0.07, 0.07, 0.08], R = 3.5, both = f => { f(-1); f(1); };
   // fairing: faceted loft along the bike, narrow at the nose
   const st = [[11.6, 0.8, 7.2, 8.8, 10.0], [9.6, 2.1, 5.2, 9.4, 11.4], [6, 2.4, 4.0, 9.0, 11.6], [2, 2.3, 3.6, 7.6, 9.6], [-1, 1.9, 4.0, 7.0, 8.6]];
   polyLoft(b, st, PAINT, M_PAINT, dark);
@@ -1827,7 +1881,9 @@ function gpBike(alt) {
     b.beam([7.8, 11, 1.0 * s], [8.6, R, 1.0 * s], 0.42, 0.42, [0.85, 0.65, 0.15], M_METAL);                     // gold forks
     b.beam([-4, 3.2, 1.6 * s], [-11, 5.5, 1.4 * s], 0.5, 0.5, [0.55, 0.57, 0.6], M_METAL); });                  // exhaust
   b.beam([8.6, 4.6, 0], [10.6, 3.8, 0], 0.15, 0.9, PAINT, M_PAINT);                                              // front mudguard
-  // rider in a full tuck
+  both(s=>{b.box(8,11.6,2.4*s,.81,.66,.64,wardrobe(2));b.box(3,14.6,2*s,1,.75,.75,suit)});
+ b.beam([-5,13.8,0],[2,16.13,0],.24,.72,wardrobe(2));
+ // rider in a full tuck
   both(s => {
     b.beam([-2.6, 6.6, 2.4 * s], [1.2, 9.6, 3.0 * s], 0.85, 0.8, suit); b.beam([1.2, 9.6, 3.0 * s], [-4.8, 11.4, 1.6 * s], 1.1, 0.9, suit); // shin, thigh
     b.box(-3.0, 6.0, 2.4 * s, 1.2, 0.6, 0.6, dark);                                                              // boot
@@ -1835,7 +1891,7 @@ function gpBike(alt) {
     b.beam([-6.5, 12, 1.3 * s], [-1, 14.6, 1.6 * s], 0.25, 0.25, alt ? PAINT : dark, alt ? M_PAINT : 0); });   // suit stripe
   b.beam([-5.6, 11.8, 0], [4.0, 14.8, 0], 1.6, 2.3, suit);                                                      // torso flat on the tank
   b.beam([-6.4, 12.4, 0], [-3.6, 14.6, 0], 0.9, 1.2, alt ? PAINT : dark, alt ? M_PAINT : 0);                    // aero hump
-  const rnd = () => 0; b.blob(5.6, 16.2, 0, 1.9, 1.85, alt ? [0.1, 0.1, 0.12] : [0.95, 0.95, 0.94], rnd, 0, 10, M_FLAT);
+  const rnd = () => 0; b.blob(5.6, 16.2, 0, 1.9, 1.85, wardrobe(2), rnd, 0, 10, M_FLAT);
   b.box(7.1, 16.1, 0, 0.5, 0.55, 1.25, [0.03, 0.04, 0.06], M_GLASS); b.beam([4.2, 17.6, 0], [6.8, 17.9, 0], 0.2, 1.4, PAINT, M_PAINT, 0.7);
   return b;
 }
@@ -1856,12 +1912,14 @@ function motoBike(e) {
 }
 /** Rider standing on the pegs, in coordinates around the pegs. */
 function motoRider(e) {
-  const b = new Mesher(2000), suit = e ? [0.12, 0.13, 0.16] : [0.93, 0.93, 0.95], dark = [0.08, 0.08, 0.09], both = f => { f(-1); f(1); };
+  const b = new Mesher(2000), suit = wardrobe(1), dark = [0.08, 0.08, 0.09], both = f => { f(-1); f(1); };
   both(s => {
     b.box(0.6, 0.5, 2.5 * s, 1.5, 0.7, 0.7, dark); b.beam([0, 0.8, 2.5 * s], [2.2, 5.6, 2.9 * s], 0.85, 0.8, dark); b.beam([2.2, 5.6, 2.9 * s], [-3, 9.6, 1.6 * s], 1.15, 1.0, suit); // boot, shin, thigh
     b.beam([1.8, 14.8, 2.3 * s], [3.4, 12.2, 5.0 * s], 0.75, 0.75, PAINT, M_PAINT); b.beam([3.4, 12.2, 5.0 * s], [6.4, 10.8, 3.9 * s], 0.6, 0.6, dark); });                          // elbows up
-  b.beam([-3.4, 9.4, 0], [2.4, 15.4, 0], 1.6, 2.4, PAINT, M_PAINT); b.beam([-3.8, 9.2, 0], [-2.2, 10.8, 0], 1.6, 2.1, suit);
-  b.blob(4.0, 17.8, 0, 2.15, 2.2, suit, () => 0, 0, 8, M_FLAT); b.box(5.7, 17.7, 0, 0.6, 0.8, 1.5, [0.03, 0.04, 0.06], M_GLASS); b.beam([4.6, 16.2, 0], [7, 16.2, 0], 0.5, 1, suit, 0, 0.7); b.beam([3.8, 19.5, 0], [7.6, 19.9, 0], 0.18, 1.6, PAINT, M_PAINT, 0.8);
+  b.beam([-3.4, 9.4, 0], [2.4, 15.4, 0], 1.6, 2.4, suit); b.beam([-3.8, 9.2, 0], [-2.2, 10.8, 0], 1.6, 2.1, suit);
+  both(s=>{b.box(6.4,10.8,3.9*s,.86,.78,.78,wardrobe(2));b.box(1.7,14.9,2.2*s,1.1,1,.8,suit)});
+ b.beam([-4.65,10.5,0],[.9,16.1,0],.26,.72,wardrobe(2));
+ b.blob(4.0, 17.8, 0, 2.15, 2.2, wardrobe(2), () => 0, 0, 8, M_FLAT); b.box(5.7, 17.7, 0, 0.6, 0.8, 1.5, [0.03, 0.04, 0.06], M_GLASS); b.beam([4.6, 16.2, 0], [7, 16.2, 0], 0.5, 1, suit, 0, 0.7); b.beam([3.8, 19.5, 0], [7.6, 19.9, 0], 0.18, 1.6, PAINT, M_PAINT, 0.8);
   return b;
 }
 VEHICLE_ART[0] = { build: () => polyCar(POLY_A), r: 3.3, w: 1.6, wheels: [[12.2, 9.1], [12.2, -9.1], [-12, 9.2], [-12, -9.2]] };
@@ -2657,7 +2715,7 @@ function act(a) {
     case 'edenv': { const e = ['day', 'desert', 'snow', 'neon'], t = ED.t; t.env = e[(e.indexOf(t.env) + 1) % 4]; SB.env = null; ED.changed(); ED.sig = ''; break; }
     case 'edundo': ED.undo(); break;
     case 'edtest': ED.t.name = ($('edName').value || 'Untitled').slice(0, 24); SB.save(); ED.test(); break;
-    case 'all': location.href = 'index.html'; break;
+    case 'all': location.href = 'index.html#games'; break;
     case 'erase': Store.clear(); SB.load(); Goals.load(); settings = loadSettings(); Gov.apply(); for (const t of builtTracks) if (t) t.rec = []; Sound.volume(); UI.show('menu', false); attract(); UI.toast('All data erased'); break;
   }
 }

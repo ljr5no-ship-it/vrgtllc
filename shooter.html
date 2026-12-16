@@ -233,15 +233,6 @@
 #gear button{font:italic 800 16px Arial;background:#192c62;border:2px solid #627cc5;color:white;padding:6px 14px;cursor:pointer}
 #gear button:hover,#gear button:focus-visible{background:#ffd02e;color:#081434}
 #gear i{display:inline-block;width:14px;height:14px;vertical-align:middle;margin-right:7px;border:1px solid #fff}
-body.street{--paint:#ffb6cc;--chalk:#ffeed1;--edge:#241a22}
-body.street .screen{font-family:Impact,'Arial Black',Arial,sans-serif;font-style:normal;background:linear-gradient(100deg,#171419ed,#422b3488,transparent)}
-body.street .screen.dark{background:#18171bf5}
-body.street #menu h1,body.street .screen h2,body.street #msg,body.street #hud b,body.street #game b{font-family:Impact,'Arial Black',sans-serif;font-style:normal;letter-spacing:.02em;color:#ffeec9;text-shadow:3px 3px #070509,-2px -2px #070509,2px -2px #070509,-2px 2px #070509}
-body.street #menu h1 em{color:#fff2da;font-style:normal}
-body.street .screen .btn,body.street #menu .btn,body.street .screen .card,body.street .screen .pick button,body.street .plate{clip-path:none;background:#16141af2;color:#ffedca;box-shadow:inset 0 0 0 2px #070509,4px 4px #09070d;font-style:normal}
-body.street .screen button:is(:hover,:focus-visible,[aria-pressed=true]),body.street #menu .btn:is(:hover,:focus-visible,.go){background:#f5afc5;color:#161218}
-body.street .screen h3{color:#8ce3cc}
-body.street #menu .btn small{color:inherit;letter-spacing:0;text-transform:none}
 @media(max-height:680px){#settings .line{min-height:24px;margin-block:2px;font-size:15px}#settings .cols{gap:12px}#settings h3{margin-block:5px}#settings .pick button{padding-block:4px}}
 @media(min-width:1080px){
  #settings .cols{max-width:1250px;margin:8px 0;gap:12px 26px;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -254,7 +245,7 @@ body.street #menu .btn small{color:inherit;letter-spacing:0;text-transform:none}
  #settings h2{font-size:30px;margin-block:4px}
 }
 </style>
-<div id="gear"><button id="uiMode"></button><button id="jacket"></button><button id="trim"></button></div>
+<div id="gear"><button id="jacket"></button><button id="trim"></button></div>
 <div class="cols">
     <div><h3>Aim</h3>
       <label class="line">Sensitivity <input type="range" min="0.2" max="3" step="0.05" data-range="sens"></label>
@@ -308,10 +299,10 @@ const wardrobe=(()=>{
  const colors=['#13bcb2','#ffac23','#dc3159','#9983ff','#eff5ff','#202431'],labels=['Mint','Amber','Crimson','Violet','Ice','Carbon'];
  let outfit=[0,0,4];try{const old=JSON.parse((localStorage).getItem('vrgtllc.style'));if(Array.isArray(old)&&old.length===3&&old.every((v,i)=>Number.isInteger(v)&&v>=0&&v<(i?6:2)))outfit=old}catch{}
  function draw(){
- document.body.classList.toggle('street',!!outfit[0]);
- ['uiMode','jacket','trim'].forEach((id,i)=>{const button=document.getElementById(id);if(!button)return;
- button.innerHTML=i?'<i style="background:'+colors[outfit[i]]+'"></i>'+(i===1?'Jacket ':'Gloves ')+labels[outfit[i]]:'UI · '+(outfit[0]?'GTA III inspired':'Poly');
- button.onclick=e=>{e.stopPropagation();outfit[i]=(outfit[i]+1)%(i?6:2);try{(localStorage).setItem('vrgtllc.style',JSON.stringify(outfit))}catch{}draw();if(i)refreshOutfit()}
+ outfit[0]=0;
+ ['jacket','trim'].forEach((id,index)=>{const i=index+1;const button=document.getElementById(id);if(!button)return;
+ button.innerHTML='<i style="background:'+colors[outfit[i]]+'"></i>'+(i===1?'Jacket ':'Gloves ')+labels[outfit[i]];
+ button.onclick=e=>{e.stopPropagation();outfit[i]=(outfit[i]+1)%colors.length;try{(localStorage).setItem('vrgtllc.style',JSON.stringify(outfit))}catch{}draw();refreshOutfit()}
  })}
  draw();return i=>hex(colors[outfit[i]])
 })();

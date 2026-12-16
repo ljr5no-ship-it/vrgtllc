@@ -208,15 +208,6 @@
 #gear button{font:italic 800 16px Arial;background:#192c62;border:2px solid #627cc5;color:white;padding:6px 14px;cursor:pointer}
 #gear button:hover,#gear button:focus-visible{background:#ffd02e;color:#081434}
 #gear i{display:inline-block;width:14px;height:14px;vertical-align:middle;margin-right:7px;border:1px solid #fff}
-body.street{--paint:#ffb6cc;--chalk:#ffeed1;--edge:#241a22}
-body.street .screen{font-family:Impact,'Arial Black',Arial,sans-serif;font-style:normal;background:linear-gradient(100deg,#171419ed,#422b3488,transparent)}
-body.street .screen.dark{background:#18171bf5}
-body.street #menu h1,body.street .screen h2,body.street #msg,body.street #hud b,body.street #game b{font-family:Impact,'Arial Black',sans-serif;font-style:normal;letter-spacing:.02em;color:#ffeec9;text-shadow:3px 3px #070509,-2px -2px #070509,2px -2px #070509,-2px 2px #070509}
-body.street #menu h1 em{color:#fff2da;font-style:normal}
-body.street .screen .btn,body.street #menu .btn,body.street .screen .card,body.street .screen .pick button,body.street .plate{clip-path:none;background:#16141af2;color:#ffedca;box-shadow:inset 0 0 0 2px #070509,4px 4px #09070d;font-style:normal}
-body.street .screen button:is(:hover,:focus-visible,[aria-pressed=true]),body.street #menu .btn:is(:hover,:focus-visible,.go){background:#f5afc5;color:#161218}
-body.street .screen h3{color:#8ce3cc}
-body.street #menu .btn small{color:inherit;letter-spacing:0;text-transform:none}
 @media(max-height:680px){#settings .line{min-height:24px;margin-block:2px;font-size:15px}#settings .cols{gap:12px}#settings h3{margin-block:5px}#settings .pick button{padding-block:4px}}
 @media(min-width:1080px){
  #settings .cols{max-width:1250px;margin:8px 0;gap:12px 26px;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -229,7 +220,7 @@ body.street #menu .btn small{color:inherit;letter-spacing:0;text-transform:none}
  #settings h2{font-size:30px;margin-block:4px}
 }
 </style>
-<div id="gear"><button id="uiMode"></button><button id="jacket"></button><button id="trim"></button></div>
+<div id="gear"><button id="jacket"></button><button id="trim"></button></div>
 <div class="cols">
     <div><h3>Sound and display</h3><label class="line">Volume <input type="range" id="vol" min="0" max="100" step="5"></label>
       <label class="line">Sound <span class="pick" style="margin:0" data-set="muted" data-opts="false:On,true:Muted"></span></label>
@@ -1240,10 +1231,10 @@ const wardrobe=(()=>{
  const colors=['#13bcb2','#ffac23','#dc3159','#9983ff','#eff5ff','#202431'],labels=['Mint','Amber','Crimson','Violet','Ice','Carbon'];
  let outfit=[0,0,4];try{const old=JSON.parse((localStorage).getItem('vrgtllc.style'));if(Array.isArray(old)&&old.length===3&&old.every((v,i)=>Number.isInteger(v)&&v>=0&&v<(i?6:2)))outfit=old}catch{}
  function draw(){
- document.body.classList.toggle('street',!!outfit[0]);
- ['uiMode','jacket','trim'].forEach((id,i)=>{const button=document.getElementById(id);if(!button)return;
- button.innerHTML=i?'<i style="background:'+colors[outfit[i]]+'"></i>'+(i===1?'Jacket ':'Gloves ')+labels[outfit[i]]:'UI · '+(outfit[0]?'GTA III inspired':'Poly');
- button.onclick=e=>{e.stopPropagation();outfit[i]=(outfit[i]+1)%(i?6:2);try{(localStorage).setItem('vrgtllc.style',JSON.stringify(outfit))}catch{}draw();if(i)refreshOutfit()}
+ outfit[0]=0;
+ ['jacket','trim'].forEach((id,index)=>{const i=index+1;const button=document.getElementById(id);if(!button)return;
+ button.innerHTML='<i style="background:'+colors[outfit[i]]+'"></i>'+(i===1?'Jacket ':'Gloves ')+labels[outfit[i]];
+ button.onclick=e=>{e.stopPropagation();outfit[i]=(outfit[i]+1)%colors.length;try{(localStorage).setItem('vrgtllc.style',JSON.stringify(outfit))}catch{}draw();refreshOutfit()}
  })}
  draw();return i=>hex(colors[outfit[i]])
 })();
@@ -1376,11 +1367,11 @@ function wheelMesh(r, w, bike) {
     const rows = []; for (let i = 0; i <= n; i++) { const a = i / n * TAU; rows.push(prof.map(([k, z]) => [Math.cos(a) * r * k, Math.sin(a) * r * k, z * w])); } b.grid(rows, col, m); };
   const rub = [0.035, 0.037, 0.042];
   if (bike) {
-    lathe([[0.84, -0.8], [0.93, -1], [0.99, -0.6], [1, 0], [0.99, 0.6], [0.93, 1], [0.84, 0.8]], rub, 0);
-    for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * TAU, c = Math.cos(a), s = Math.sin(a); for (const z of i & 1 ? [0] : [-0.62, 0.62]) b.beam([c * r * 0.97, s * r * 0.97, z * w], [c * r * 1.055, s * r * 1.055, z * w], 0.17, w * 0.3, rub); }
+    const road=r<4; lathe([[0.84, -0.8], [0.93, -1], [0.99, -0.6], [1, 0], [0.99, 0.6], [0.93, 1], [0.84, 0.8]], rub, 0);
+    if(!road) for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * TAU, c = Math.cos(a), s = Math.sin(a); for (const z of i & 1 ? [0] : [-0.62, 0.62]) b.beam([c * r * 0.97, s * r * 0.97, z * w], [c * r * 1.055, s * r * 1.055, z * w], 0.17, w * 0.3, rub); }
     lathe([[0.85, -0.75], [0.79, -0.5], [0.78, 0], [0.79, 0.5], [0.85, 0.75]], [0.08, 0.08, 0.09], M_METAL);
-    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, e = a + (i & 1 ? 0.25 : -0.25), z = i % 4 < 2 ? 0.4 : -0.4; b.beam([Math.cos(e) * r * 0.1, Math.sin(e) * r * 0.1, z], [Math.cos(a) * r * 0.79, Math.sin(a) * r * 0.79, 0], 0.035, 0.035, STEEL, M_METAL); }
-    for (const z of [0.55]) { lathe([[0.34, z / w], [0.46, z / w]], STEEL, M_METAL); }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, e = a + (i & 1 ? 0.25 : -0.25), z = i % 4 < 2 ? 0.4 : -0.4; b.beam([Math.cos(e) * r * 0.1, Math.sin(e) * r * 0.1, z], [Math.cos(a) * r * 0.79, Math.sin(a) * r * 0.79, 0], road?.18:.065, road?.13:.06, road?[.78,.49,.14]:STEEL, M_METAL); }
+    for(const side of [-1,1])lathe([[.85,side*.78],[.793,side*.79]],road?[.97,.69,.21]:PAINT,road?M_METAL:M_PAINT); for (const z of [0.55,-.55]) { lathe([[0.34, z / w], [0.46, z / w]], STEEL, M_METAL); }
     b.beam([0, 0, -0.75], [0, 0, 0.75], r * 0.11, r * 0.11, STEEL, M_METAL); return b;
   }
   lathe([[0.7, -0.96], [0.8, -1], [0.93, -0.96], [0.985, -0.8], [1, -0.5], [1, 0.5], [0.985, 0.8], [0.93, 0.96], [0.8, 1], [0.7, 0.96]], rub, 0);
@@ -1388,7 +1379,7 @@ function wheelMesh(r, w, bike) {
     lathe([[0.71, 0.97 * s], [0.665, 1 * s], [0.64, 0.86 * s], [0.62, 0.3 * s]], [0.5, 0.52, 0.55], M_METAL);
     lathe([[0.2, 0.36 * s], [0.5, 0.36 * s], [0.5, 0.3 * s]], [0.42, 0.43, 0.45], M_METAL);
     b.beam([r * 0.3, r * 0.3, 0.45 * s * w], [r * 0.44, r * -0.02, 0.45 * s * w], 0.36, 0.26, [0.95, 0.72, 0.05]);
-    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; b.beam([Math.cos(a) * r * 0.12, Math.sin(a) * r * 0.12, 0.78 * s * w], [Math.cos(a) * r * 0.655, Math.sin(a) * r * 0.655, 0.9 * s * w], 0.16, 0.14, [0.16, 0.165, 0.18], M_METAL); }
+    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; b.beam([Math.cos(a) * r * 0.12, Math.sin(a) * r * 0.12, 0.78 * s * w], [Math.cos(a) * r * 0.655, Math.sin(a) * r * 0.655, 0.9 * s * w], 0.21, 0.17, [.62,.67,.74], M_METAL); }
     b.beam([0, 0, 0], [0, 0, 0.86 * s * w], r * 0.14, r * 0.14, [0.16, 0.165, 0.18], M_METAL);
   }
   return b;
@@ -1828,41 +1819,57 @@ function polyCar(d) {
     b.beam([x + 2.2, d.flare, 9.6 * s], [x - 2.2, d.flare, 9.6 * s], 0.5, 1.0, PAINT, M_PAINT);
     b.beam([x - 2.2, d.flare, 9.6 * s], [x - 4.6, d.flare - 1.6, 8.3 * s], 0.5, 1.0, PAINT, M_PAINT);
     b.box(x, 3.2, 7.9 * s, 4.3, 3.0, 0.2, BLACK); }
-  const nose=d.body[0],tail=d.body[d.body.length-1],gt=!d.wing;
- // Side intakes, running lights, tail panel and twin exhausts
- b.box(tail[0]-.12,tail[3]-.95,0,.18,.8,tail[1]*.91,BLACK);
- for(const side of [-1,1]){
- b.box(tail[0]-.38,tail[3]-.85,side*4.6,.16,gt?.44:.22,gt?1.5:2.5,[1,.045,.02],M_GLOW);
- b.box(tail[0]-.35,tail[2]+.54,side*(gt?5.7:2.1),.56,.42,.78,DARK);
- b.beam([6,2.2,8.55*side],[-6,gt?2.2:3.8,8.65*side],.38,.16,gt?[.95,.86,.64]:DARK);
- if(gt)b.beam([19,5.05,2*side],[4,7.04,2*side],.11,.85,[.12,.13,.15]);
- else b.beam([-3,3,8.6*side],[-7,4.7,8.6*side],.88,.22,BLACK);
- }
- if(gt)b.box(-18.8,7.25,0,1.5,.25,7.65,PAINT,M_PAINT);
- else for(let k=0;k<4;k++)b.box(-13.7-k,7.05,0,.26,.19,4.2,DARK);
-  for (const s of [-1, 1]) {
-    b.box(nose[0] - 1.6, lerp(nose[2], nose[3], 0.75) + 0.6, nose[1] * 0.62 * s, 1.0, 0.45, 1.6, [1, 0.96, 0.85], M_GLOW);      // headlights
-    b.box(tail[0] + 0.1, lerp(tail[2], tail[3], 0.75), tail[1] * 0.55 * s, 0.25, 0.55, 2.4, [0.95, 0.06, 0.05], M_GLOW);         // tail lights
-    b.beam([d.mir, d.cab.yb + 0.6, d.cab.wb * s], [d.mir - 0.6, d.cab.yb + 1.1, (d.cab.wb + 2) * s], 0.5, 0.6, PAINT, M_PAINT);  // mirrors
-    b.beam([d.body[1][0] - 2, 1.5, d.body[1][1] * 0.95 * s], [tail[0] + 3, 1.5, tail[1] * 0.95 * s], 0.5, 0.4, DARK);           // side skirt
+  const nose=d.body[0],tail=d.body.at(-1),gt=!d.wing,F=nose[0],R=tail[0],C=d.cab;
+  const ink=[.029,.04,.06], ice=[.78,.94,1], red=[1,.025,.012],bronze=[.93,.59,.2];
+  // Recessed lamp housings and a continuous undertray.
+  b.box(F-.05,1.55,0,.94,.24,nose[1]+.24,ink);
+  b.box(F+.08,gt?3.25:2.79,0,.22,gt?1.12:.83,6.56,ink);
+  b.box(R-.08,gt?5.24:5.35,0,.22,gt?1.13:.86,7.15,ink);
+  b.box(R-.07,2.43,0,.31,.7,6.99,ink);
+  b.box(R-.38,3.76,0,.11,.54,1.88,[.75,.8,.88],M_METAL);
+  for(const side of [-1,1]){
+    const z=x=>side*x;
+    // Roof rail, rear buttress, window post and mirror.
+    b.beam([C.rr,C.yt,z(C.wt)],[C.xr,C.yb,z(C.wb)],gt?.55:.34,.36,PAINT,M_PAINT);
+    b.beam([C.rf,C.yt,z(C.wt)],[C.rr,C.yt,z(C.wt)],.14,.23,ink);
+    b.beam([C.rr+1,C.yt,z(C.wt)],[C.rr+.3,C.yb,z(C.wb)],.19,.23,ink);
+    b.beam([d.mir,C.yb+.45,z(C.wb)],[d.mir-.8,C.yb+1,z(8.7)],.19,.18,ink);
+    b.box(d.mir-.9,C.yb+1.1,z(9),.69,.37,.81,PAINT,M_PAINT);
+    b.beam([8,1.6,z(8.2)],[-8,1.6,z(8.4)],.43,.45,ink);
+    if(gt){
+      for(const k of [4.2,5.8])b.box(F+.38,3.56,z(k),.19,.56,.56,[1,.88,.58],M_GLOW);
+      for(const k of [3,4.4,5.8])b.box(R-.4,5.29,z(k),.14,.76,.44,red,M_GLOW);
+      b.beam([7,3.05,z(8.5)],[-7,3.3,z(8.55)],.25,.12,bronze,M_METAL);
+      b.box(9.8,6.94,z(2.4),3.3,.27,1.11,ink);
+      for(let j=0;j<3;j++)b.box(8+j*1.65,7.22,z(2.4),.21,.09,1.02,DARK);
+      b.box(R-.4,2.45,z(5.4),.48,.46,.96,STEEL,M_METAL);
+      b.box(R-.91,2.45,z(5.4),.08,.32,.76,ink);
+    }else{
+      b.beam([F+.4,3.19,z(3.1)],[F+.4,3.53,z(6.32)],.16,.13,ice,M_GLOW);
+      b.beam([F+.4,3.53,z(6.32)],[F+.4,2.4,z(5.85)],.14,.14,ice,M_GLOW);
+      b.beam([R-.36,5.18,z(.15)],[R-.36,5.63,z(6.9)],.17,.14,red,M_GLOW);
+      b.beam([-2,2.8,z(8.4)],[-7,4.86,z(8.7)],.82,.24,ink);
+      b.beam([4,2.1,z(8.46)],[-6.8,3.16,z(8.74)],.21,.19,PAINT,M_PAINT);
+      b.box(R-.47,2.6,z(1.36),.48,.47,.83,STEEL,M_METAL);
+      b.box(R-.98,2.6,z(1.36),.05,.34,.67,ink);
+      for(const k of [3.6,5,6.4])b.box(R-.32,1.96,z(k),.85,.67,.11,DARK);
+      b.beam([-16,6.7,z(5)],[-18.7,9.44,z(5)],.29,.29,ink);
+      b.box(-18.9,9.6,z(9.2),1.45,.84,.15,PAINT,M_PAINT);
+    }
   }
-  b.box(nose[0] + 0.2, nose[2] + 0.3, 0, 0.8, 0.3, nose[1] * 0.85, DARK);                                      // splitter
-  b.box(nose[0] - 0.4, lerp(nose[2], nose[3], 0.35), 0, 0.3, 0.7, nose[1] * 0.45, BLACK);                      // grille
-  b.box(tail[0] + 0.15, tail[2] + 0.9, 0, 0.3, 0.6, tail[1] * 0.6, BLACK);                                     // diffuser
-  if (d.wing) { const [x, y] = d.wing; for (const s of [-1, 1]) b.beam([x + 1, tail[4] - 0.2, 4.5 * s], [x - 0.6, y, 4.5 * s], 0.25, 0.5, DARK);
-    b.beam([x + 1.4, y + 0.3, -8.6], [x + 1.4, y + 0.3, 8.6], 0.3, 1.7, PAINT, M_PAINT); for (const s of [-1, 1]) b.box(x + 1.4, y + 0.3, 8.7 * s, 1.9, 1.1, 0.15, DARK); }
-  if (d.scoop) b.beam([d.scoop, d.cab.yt + 0.1, 0], [d.scoop - 5, d.cab.yt - 0.4, 0], 0.7, 1.4, DARK);
+  if(gt){b.box(-19.4,7.36,0,1.05,.36,7.8,PAINT,M_PAINT);b.box(F+.32,2.32,0,.28,.16,7.3,STEEL,M_METAL)}
+  else {b.box(-18.9,9.64,0,1.45,.26,9.2,ink);for(let i=0;i<4;i++)b.box(-12.7-i*1.22,7.06,0,.4,.14,4.86,ink)}
   return b;
 }
-const POLY_A = { // compact mid-engine wedge, the classic PolyTrack silhouette
-  axle: [12.2, -12], flare: 6.9, mir: 6.2,
-  body: [[20.8, 7, 1.8, 3.2, 3.6], [16, 8.2, 1.5, 5.2, 5.4], [7.5, 8.3, 1.5, 5.9, 6.2], [-6, 8.4, 1.5, 6.3, 6.6], [-16.5, 8.3, 1.7, 6.7, 7.0], [-20.2, 7.8, 2.2, 6.5, 6.8]],
-  cab: { xf: 7, xr: -13, wb: 7.0, yb: 6.2, rf: 1.2, rr: -6.3, wt: 4.9, yt: 9.7 }, wing: [-17.5, 9.2], scoop: -8.2
+const POLY_A={
+ axle:[12.2,-12],flare:7.15,mir:5.7,wing:true,
+ body:[[21,7,1.6,3.6,3.95],[18.4,8.95,1.46,4.64,4.94],[12,9.24,1.5,5.64,5.83],[6,8.45,1.5,5.77,6.18],[-2,8.12,1.4,5.6,6.2],[-11,9.4,1.55,6.6,6.95],[-17,9.07,1.6,6.5,6.94],[-20.3,7.85,1.8,6.45,6.6]],
+ cab:{xf:7.8,xr:-12.6,wb:6.94,yb:6.04,rf:.9,rr:-5.25,wt:4.96,yt:10.14}
 };
-const POLY_B = { // long-hood GT with a fastback
-  axle: [12.4, -11.6], flare: 7.2, mir: 1.4,
-  body: [[21, 7.2, 2.0, 4.0, 4.4], [15, 8.4, 1.6, 6.0, 6.4], [3, 8.4, 1.5, 6.5, 6.9], [-8, 8.5, 1.5, 6.6, 7.0], [-16.5, 8.4, 1.7, 6.8, 7.1], [-20.4, 8.0, 2.3, 6.5, 6.9]],
-  cab: { xf: 2.2, xr: -17.6, wb: 7.1, yb: 6.9, rf: -3.8, rr: -12.2, wt: 5.7, yt: 11.15 }
+const POLY_B={
+ axle:[12.4,-11.6],flare:7.3,mir:1.4,
+ body:[[21,7.6,1.65,4.76,5.24],[17.9,8.8,1.5,5.87,6.34],[12,8.96,1.5,6.36,6.8],[3,8.5,1.5,6.47,6.84],[-7,8.56,1.5,6.5,6.96],[-12.4,9.15,1.62,6.87,7.42],[-17.4,8.7,1.72,6.8,7.02],[-20.4,8,1.88,6.63,6.92]],
+ cab:{xf:3,xr:-17.8,wb:7.1,yb:6.79,rf:-2.85,rr:-10.46,wt:5.74,yt:11.46}
 };
 /** MotoGP-style prototype: full fairing with winglets, tail hump, rider tucked in. */
 function gpBike(alt) {
@@ -1873,6 +1880,15 @@ function gpBike(alt) {
   b.outQuad([10.8, 11.4, -1.5], [10.8, 11.4, 1.5], [7.4, 13.0, 1.1], [7.4, 13.0, -1.1], [8, 10, 0], [8, 10, 0], [0.05, 0.07, 0.1], M_GLASS); // screen
   both(s => { b.beam([9.4, 8.6, 2.0 * s], [7.6, 8.9, 4.0 * s], 0.25, 0.9, PAINT, M_PAINT, 0.6); b.beam([9.0, 7.2, 2.2 * s], [7.4, 7.4, 3.6 * s], 0.2, 0.7, PAINT, M_PAINT, 0.6); }); // winglets
   b.box(11.5, 8.9, 0, 0.3, 0.6, 0.6, [1, 0.97, 0.86], M_GLOW);
+  // Side fairings wrap around the fork and leave the front tyre clear.
+  both(s=>{
+    b.beam([7.7,9.6,2.36*s],[.3,6.36,2.33*s],.55,.16,alt?[.035,.045,.06]:[.92,.97,1]);
+    b.beam([6.4,8.36,2.46*s],[2,6.47,2.5*s],.17,.14,[.98,.64,.17],M_METAL);
+    b.beam([4.7,5.7,2.44*s],[1.1,4.68,2.35*s],.38,.14,dark);
+    b.beam([8.7,10.5,1.45*s],[6.9,12.35,3.45*s],.17,.16,dark);
+    b.box(6.9,12.35,3.45*s,.55,.34,.58,dark);
+  });
+  polyLoft(b,[[11.5,1,5.95,6.19,6.38],[9,1.06,7.02,7.29,7.46],[6.5,.98,6.24,6.51,6.7]],PAINT,M_PAINT,dark);
   // tail section
   polyLoft(b, [[-3, 1.6, 8.4, 9.6, 10.6], [-8, 1.5, 9.4, 10.6, 11.4], [-12.2, 0.6, 10.3, 11.0, 11.5]], PAINT, M_PAINT, dark);
   b.box(-12.3, 10.6, 0, 0.2, 0.3, 0.5, [0.95, 0.05, 0.04], M_GLOW);
@@ -1880,7 +1896,7 @@ function gpBike(alt) {
   both(s => { b.beam([-1, 5.5, 1.2 * s], [-8.6, R, 1.1 * s], 0.7, 0.3, [0.2, 0.2, 0.22], M_METAL);               // swingarm
     b.beam([7.8, 11, 1.0 * s], [8.6, R, 1.0 * s], 0.42, 0.42, [0.85, 0.65, 0.15], M_METAL);                     // gold forks
     b.beam([-4, 3.2, 1.6 * s], [-11, 5.5, 1.4 * s], 0.5, 0.5, [0.55, 0.57, 0.6], M_METAL); });                  // exhaust
-  b.beam([8.6, 4.6, 0], [10.6, 3.8, 0], 0.15, 0.9, PAINT, M_PAINT);                                              // front mudguard
+
   both(s=>{b.box(8,11.6,2.4*s,.81,.66,.64,wardrobe(2));b.box(3,14.6,2*s,1,.75,.75,suit)});
  b.beam([-5,13.8,0],[2,16.13,0],.24,.72,wardrobe(2));
  // rider in a full tuck
@@ -1904,8 +1920,19 @@ function motoBike(e) {
     b.beam([-2.6, 9.6, 1.5 * s], [-12.4, 12.2, 1.1 * s], 1.2, 0.25, PAINT, M_PAINT, 0.5);                        // side panels
     b.beam([6.2, 13, 1.35 * s], [9.4, R, 1.35 * s], 0.5, 0.45, [0.82, 0.62, 0.15], M_METAL);                     // forks
     b.beam([-2.4, 5.2, 1.2 * s], [-9.4, R, 1.3 * s], 0.65, 0.35, STEEL, M_METAL); });                            // swingarm
-  b.beam([5, 12.2, 0], [-11.4, 12.8, 0], 0.6, 1.1, dark);                                                        // seat
-  b.beam([-9.6, 12.4, 0], [-16.4, 14.2, 0], 0.2, 1.3, PAINT, M_PAINT, 0.6); b.beam([6.4, 11, 0], [15.2, 10.6, 0], 0.22, 1.4, PAINT, M_PAINT, 0.5); // fenders
+  polyLoft(b,[[6.3,1.3,10,11.6,12.8],[2.7,2.24,9.24,11.3,12.43],[-3,1.7,9.53,11.4,11.75],[-9.6,1.45,11,12,12.72],[-13.5,1,12,12.5,13]],PAINT,M_PAINT,dark);
+  b.beam([4.5,12.12,0],[-3,11.72,0],.44,1.44,dark);
+  b.beam([-3,11.72,0],[-11.4,12.85,0],.43,1.4,dark);
+  both(s=>{
+    const accent=e?[.16,.98,.92]:[1,.73,.13];
+    b.beam([4.9,10.9,2.32*s],[.4,8.5,2.43*s],.53,.12,accent);
+    b.beam([-5.4,10.5,1.82*s],[-10.7,11.92,1.63*s],.65,.15,[.95,.96,.98]);
+    b.beam([-6.9,10.22,2*s],[-7.7,11.68,2*s],.19,.14,dark);
+    b.beam([8,8.3,1.43*s],[9.4,4.26,1.43*s],.56,.5,PAINT,M_PAINT);
+    b.beam([6.42,15.4,2.8*s],[6.8,15.52,5.4*s],.56,.31,PAINT,M_PAINT);
+    b.beam([-1.2,4.76,1.75*s],[3.84,9.55,1.7*s],.26,.24,accent);
+  });                                                        // seat
+  b.beam([-9.6, 12.4, 0], [-16.4, 14.2, 0], 0.2, 1.3, PAINT, M_PAINT, 0.6); polyLoft(b,[[15.2,.8,10,10.15,10.4],[11.8,1.55,11.1,11.28,11.65],[7,1.38,10.74,10.9,11.12]],PAINT,M_PAINT,dark); // fenders
   b.beam([7.6, 11.6, 0], [6.6, 15.2, 0], 0.3, 1.8, [0.95, 0.95, 0.92]);                                          // number plate
   b.beam([5.4, 15.2, -4.6], [5.4, 15.2, 4.6], 0.28, 0.28, dark); b.beam([-3.6, 6, 0], [-5.4, 10.2, 0], 0.6, 0.6, [0.9, 0.2, 0.15], M_METAL);
   b.box(-12.2, 12.4, 0, 0.2, 0.4, 0.8, [0.95, 0.05, 0.04], M_GLOW); return b;
@@ -2678,7 +2705,7 @@ function poseGhosts(al) {
 function camera(dt) {
   const C = R3.cam, c = G.player, calm = settings.reduced, asp = innerWidth / innerHeight, sp = Math.hypot(c.vx, c.vy), fast = smooth(120, 740, sp); C.t += dt; C.ux = 0; C.uy = 1; C.uz = 0; C.top = false;
   const snap = C.snap; C.snap = false; const ex = (r) => snap ? 1 : 1 - Math.exp(-r * dt);
-  if (G.phase === 'show') { const a = C.t * (calm ? 0 : 0.28) + c.ra + 0.6, d = (c.spec.bike ? 56 : 80) * (asp < 1 ? 1.6 : 1); C.x = c.rx + Math.cos(a) * d; C.z = c.ry + Math.sin(a) * d; C.y = c.rz + 24; C.tx = c.rx; C.ty = c.rz + (asp < 1 ? -14 : 7); C.tz = c.ry; C.fov = 0.8; return; }
+  if (G.phase === 'show') { const a = C.t * (calm ? 0 : 0.21) + c.ra + 0.86, d = (c.spec.bike ? 50 : 78) * (asp < 1 ? 1.6 : 1); C.x = c.rx + Math.cos(a) * d; C.z = c.ry + Math.sin(a) * d; C.y = c.rz + 24; C.tx = c.rx; C.ty = c.rz + (asp < 1 ? -14 : 7); C.tz = c.ry; C.fov = 0.8; return; }
   const want = sp > 60 && c.fwd > 0 ? c.ra + clamp(wrapAngle(Math.atan2(c.vy, c.vx) - c.ra), -0.9, 0.9) * 0.68 : c.ra; C.yaw = snap ? want : C.yaw + wrapAngle(want - C.yaw) * ex(5.8); C.kick = snap ? 0 : lerp(C.kick || 0, calm ? 0 : c.boost > 0 ? 0.16 : c.draft * 0.07, ex(c.boost > 0 ? 9 : 4)); C.air = snap ? 0 : lerp(C.air || 0, c.air > 0.15 ? 1 : 0, ex(c.air > 0.15 ? 4 : 5));
   C.look = snap ? 0 : lerp(C.look, clamp(c.yaw * 0.16, -0.3, 0.3), ex(4)); C.h = snap ? c.rz : lerp(C.h, c.rz, ex(c.air>.08?8:6)); C.f = snap ? fast : lerp(C.f, calm ? 0.3 : fast, ex(3)); C.shake = Math.max(0, C.shake - dt * 2.4);
   const sh = calm ? 0 : C.shake * C.shake * 3.2, s1 = Math.sin(C.t * 71) * sh, s2 = Math.sin(C.t * 93 + 1) * sh, portrait = asp < 1 ? 1.35 : 1;

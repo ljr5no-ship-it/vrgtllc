@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vrgtllc / Shooter</title>
+<title>vrgtllc / Boltbreakers</title>
 <link rel="icon" href="data:,">
 <style>
   /* Look: tarmac and road paint. Yellow line paint leads, ghost mint marks anything about the ghost. */
@@ -183,7 +183,7 @@
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="Game view"></canvas>
+<canvas id="view" aria-label="Boltbreakers game view"></canvas>
 <div id="game" hidden>
   <div id="hurt"></div><div id="scope" hidden></div>
   <div id="marks"></div><div id="nums"></div><div id="dirs"></div>
@@ -198,7 +198,7 @@
 </div>
 <section id="menu" class="screen">
   <h1 style="text-transform:none"><em>vrgtllc</em></h1>
-  <p class="lede">SHOOTER &nbsp; / &nbsp; 03 ARENAS &nbsp; / &nbsp; 05 WEAPONS &nbsp; / &nbsp; ROBOT LEAGUE</p>
+  <p class="lede">BOLTBREAKERS &nbsp; / &nbsp; 03 ARENAS &nbsp; / &nbsp; 05 WEAPONS &nbsp; / &nbsp; ROBOT LEAGUE</p>
   <button class="btn go" data-act="waves">Waves<small>Survive and pick an upgrade after each wave</small></button>
   <button class="btn" data-act="dm">Deathmatch<small>You against 5 bots, first to 20</small></button>
   <button class="btn" data-act="run">Target run<small>Race the clock and your own ghost</small></button>
@@ -259,7 +259,7 @@
       <label class="line">Volume <input type="range" min="0" max="1" step="0.05" data-range="volume"></label>
       <div class="line">Graphics <span class="pick" data-set="gfx" data-opts="auto:Auto,low:Low,med:Medium,high:High"></span></div>
       <div class="line">Reduced effects <span class="pick" data-set="reduced" data-opts="true:On,false:Off"></span></div>
-      <button class="btn slim warn" data-act="erase">Erase shooter data</button></div>
+      <button class="btn slim warn" data-act="erase">Erase Boltbreakers data</button></div>
     <div><h3>Controls</h3><table class="keys">
       <tr><td>Move, sprint</td><td>WASD, Shift</td></tr><tr><td>Look</td><td>Mouse or arrow keys</td></tr><tr><td>Shoot</td><td>Left click or F</td></tr><tr><td>Aim</td><td>Right click or E</td></tr><tr><td>Jump, again in the air</td><td>Space</td></tr><tr><td>Slide or crouch</td><td>C</td></tr><tr><td>Reload</td><td>R</td></tr><tr><td>Swap weapon</td><td>1 to 5, Q or scroll</td></tr><tr><td>Pause</td><td>Esc or P</td></tr><tr><td>Mute</td><td>M</td></tr></table></div>
   </div>
@@ -706,7 +706,7 @@ const R3 = {
 };
 
 /* ==========================================================================
-   SCRAPSTORM. 10 units are 1 metre. x and z are the ground, y is up.
+   BOLTBREAKERS. 10 units are 1 metre. x and z are the ground, y is up.
    Everything above this line is shared with the race game.
    ========================================================================== */
 const $ = (() => { const c = {}; return id => c[id] || (c[id] = document.getElementById(id)); })();
@@ -1377,7 +1377,7 @@ function act(a) {
     case 'resume': if (UI.picking) { UI.show('upgrade'); break; } G.paused = false; UI.show(null); Input.lock(); last = 0; break;
     case 'again': saveWaves(); startGame(G.mode); break;
     case 'all': saveWaves(); location.href = 'index.html#games'; break;
-    case 'erase': if (performance.now() - eraseArm > 4000) { eraseArm = performance.now(); UI.toast('Press again to erase scores, ghosts and goals'); break; } Store.clear(); Goals.load(); settings = loadSettings(); UI.sync(); UI.toast('Shooter data erased'); break;
+    case 'erase': if (performance.now() - eraseArm > 4000) { eraseArm = performance.now(); UI.toast('Press again to erase scores, ghosts and goals'); break; } Store.clear(); Goals.load(); settings = loadSettings(); UI.sync(); UI.toast('Boltbreakers data erased'); break;
   }
 }
 /* A key or click left over from the fight must not choose anything on a screen that just opened. */
@@ -1430,7 +1430,9 @@ function frame(now) {
 }
 UI.tick = function (dt) { if (this.msgT > 0 && (this.msgT -= dt) <= 0) $('msg').classList.remove('show'); if (this.toastT > 0 && (this.toastT -= dt) <= 0) $('toast').hidden = true; };
 if (R3.init($('view'))) { makeArt(); Goals.load(); if (SKINS[settings.skin][2] > Goals.done.length) settings.skin = 0; document.body.classList.toggle('calm', settings.reduced); Hud.init(); Gov.apply(); World.load(settings.map); if (/debug/.test(location.hash)) { dbg = $('debug'); dbg.hidden = false; } UI.show('menu'); requestAnimationFrame(frame); }
-else { $('menu').innerHTML = '<h2>This game needs WebGL 2</h2><p class="lede">Turn on hardware acceleration in your browser settings, then reload.</p><button class="btn slim" data-act="all">All games</button>'; }
+else { $('menu').innerHTML = '<h2>Boltbreakers needs WebGL 2</h2><p class="lede">Turn on hardware acceleration in your browser settings, then reload.</p><button class="btn slim" data-act="all">All games</button>'; }
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>
+<script src="session.js" data-page="shooter" defer></script>
 </body>
 </html>

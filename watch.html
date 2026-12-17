@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>vrgtllc / Watch</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css">
+<style>
+  #open { display: flex; gap: 10px; margin-bottom: 8px; }
+  #open .field { flex: 1; min-width: 0; }
+  #msg { min-height: 24px; margin-bottom: 8px; }
+  #screen { position: relative; aspect-ratio: 16 / 9; max-height: 74vh; width: 100%; background: #050914; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: grid; place-items: center; }
+  #screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #screen p { color: var(--dim); padding: 20px; text-align: center; }
+  #under { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 34px; }
+  #under h2 { margin-right: auto; min-width: 0; overflow-wrap: anywhere; }
+  #recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; margin-top: 14px; }
+  #recent div { position: relative; }
+  #recent .play { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; line-height: 1.35; }
+  #recent img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: var(--panel); margin-bottom: 8px; }
+  #recent .play:hover span { color: var(--paint); }
+  #recent .drop { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 6px; background: rgba(5, 9, 20, .82); font-size: 18px; line-height: 1; }
+  #recent .drop:hover { color: var(--bad); }
+  @media (max-width: 560px) { #open { flex-direction: column; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="mark" href="index.html">vrgtllc</a>
+  <nav aria-label="Main"><a href="index.html#games">Games</a><a href="watch.html" aria-current="page">Watch</a></nav>
+  <div class="me"><b id="name"></b><a class="plain" id="account" href="index.html">Sign in</a></div>
+</header>
+<main class="page">
+  <section>
+    <form id="open">
+      <label class="field"><input id="link" aria-label="YouTube link" placeholder="Paste a YouTube link" autocomplete="off" spellcheck="false"></label>
+      <button class="go">Watch</button>
+    </form>
+    <p id="msg" class="error" role="status"></p>
+    <div id="screen"><p>Paste a link above and the video plays here.</p></div>
+    <div id="under" hidden><h2 id="title"></h2><button class="plain" id="copy">Copy link to this page</button><a class="plain" id="out" target="_blank" rel="noopener">Open on YouTube</a></div>
+    <div id="past" hidden><h2>Recently watched</h2><div id="recent"></div></div>
+  </section>
+  <aside class="people"><header><h2>Online now</h2><span id="whoCount"></span></header><ul id="who"></ul><p id="whoNote"></p></aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="session.js" data-page="watch"></script>
+<script src="online.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), KEY = 'vrgtllc.watch';
+
+/** Video id and start time from any common YouTube link, or a bare id. */
+function parse(text) {
+  text = text.trim(); const good = id => /^[\w-]{11}$/.test(id || '');
+  if (good(text)) return { id: text, at: 0 };
+  let u; try { u = new URL(/^https?:\/\//i.test(text) ? text : 'https://' + text); } catch (e) { return null; }
+  const host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, ''), part = u.pathname.split('/').filter(Boolean);
+  let id = null;
+  if (host === 'youtu.be') id = part[0];
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') id = u.searchParams.get('v') || (['shorts', 'live', 'embed', 'v'].includes(part[0]) ? part[1] : null);
+  if (!good(id)) return null;
+  const t = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(u.searchParams.get('t') || u.searchParams.get('start') || '');
+  return { id, at: t ? (+t[1] || 0) * 3600 + (+t[2] || 0) * 60 + (+t[3] || 0) : 0 };
+}
+function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v.filter(r => r && /^[\w-]{11}$/.test(r.id)).slice(0, 12) : []; } catch (e) { return []; } }
+function save(list) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 12))); } catch (e) { /* storage is off */ } }
+
+let now = null, frame = null;
+function play({ id, at }) {
+  now = id; $('msg').textContent = ''; $('link').value = 'https://youtu.be/' + id;
+  frame = document.createElement('iframe'); frame.title = 'YouTube video'; frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; frame.allowFullscreen = true; frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${at ? '&start=' + at : ''}`;
+  const f = frame; frame.onload = () => f.contentWindow.postMessage('{"event":"listening"}', 'https://www.youtube-nocookie.com'); // asks the player to report errors
+  $('screen').replaceChildren(frame); $('under').hidden = false; $('out').href = 'https://www.youtube.com/watch?v=' + id;
+  history.replaceState(null, '', '#v=' + id);
+  const old = load(), was = old.find(r => r.id === id); save([{ id, title: was ? was.title : '' }, ...old.filter(r => r.id !== id)]); names(); title(id);
+}
+async function title(id) {
+  try {
+    const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)); if (!r.ok) return;
+    const t = String((await r.json()).title || '').slice(0, 140); if (t) { save(load().map(v => v.id === id ? { id, title: t } : v)); names(); }
+  } catch (e) { /* the title is optional */ }
+}
+function names() {
+  const list = load(), box = $('recent'); $('past').hidden = !list.length; box.textContent = '';
+  const cur = list.find(r => r.id === now); $('title').textContent = cur && cur.title || 'Now playing';
+  for (const r of list) {
+    const d = document.createElement('div'), b = document.createElement('button'), i = document.createElement('img'), s = document.createElement('span'), x = document.createElement('button');
+    b.className = 'play'; i.alt = ''; i.loading = 'lazy'; i.src = `https://i.ytimg.com/vi/${r.id}/mqdefault.jpg`; s.textContent = r.title || 'youtu.be/' + r.id; b.append(i, s); b.onclick = () => { play({ id: r.id, at: 0 }); scrollTo({ top: 0 }); };
+    x.className = 'drop'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove ' + s.textContent); x.onclick = () => { save(load().filter(v => v.id !== r.id)); names(); };
+    d.append(b, x); box.append(d);
+  }
+}
+$('open').onsubmit = e => { e.preventDefault(); const v = parse($('link').value); if (v) play(v); else { $('msg').textContent = $('link').value.trim() ? 'That is not a YouTube video link.' : 'Paste a YouTube link first.'; $('link').focus(); } };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('copy').textContent = 'Copied'; } catch (e) { $('copy').textContent = 'Copy it from the address bar'; } setTimeout(() => { $('copy').textContent = 'Copy link to this page'; }, 1800); };
+addEventListener('message', e => {
+  if (e.origin !== 'https://www.youtube-nocookie.com' || !frame || e.source !== frame.contentWindow || typeof e.data !== 'string') return;
+  let d; try { d = JSON.parse(e.data); } catch (x) { return; }
+  if (d.event === 'onError') $('msg').textContent = d.info === 100 ? 'This video was removed or is private.' : 'This video cannot be played here. Use "Open on YouTube".';
+});
+const fromHash = () => { const m = /^#v=([\w-]{11})$/.exec(location.hash); if (m && m[1] !== now) play({ id: m[1], at: 0 }); };
+addEventListener('hashchange', fromHash); names(); fromHash(); if (!now) $('link').focus();
+
+showOnline();
+Site.onUser(async u => { $('account').hidden = !!u; $('name').textContent = ''; if (u) $('name').textContent = await Site.myName(); });
+</script>
+</body>
+</html>

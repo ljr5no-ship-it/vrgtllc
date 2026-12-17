@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#191b1f">
-<title>vrgtllc / Race</title>
+<title>vrgtllc / Apex Riot</title>
 <link rel="icon" href="data:,">
 <style>
   /* Look: tarmac and road paint. Yellow line paint leads, ghost mint marks anything about the ghost. */
@@ -94,6 +94,7 @@
   #targets { width: 100%; font-size: 17px; border-collapse: collapse; margin-bottom: 12px; } #targets td { padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, .14); } #targets td:last-child { text-align: right; } #targets .got { color: var(--good); }
   #select footer { grid-column: 1 / -1; display: flex; justify-content: flex-end; align-items: end; gap: 18px; } #trackinfo { margin-right: auto; font-size: 18px; background: rgba(20,22,26,.82); padding: 8px 12px; } #select footer .btn { font-size: 32px; margin: 0; } #select footer { position: sticky; bottom: 0; z-index: 2; } #select { padding-top: 14px; padding-bottom: 12px; gap: 8px 22px; }
   @media (max-height: 800px) { .card canvas { height: 66px; } .card b { font-size: 16px; line-height: 1.1; } .card span { font-size: 13px; } #garage .pick button { padding-block: 4px 5px; font-size: 14px; } #garage h3 { font-size: 16px; margin-bottom: 3px; } #targets { font-size: 14px; margin-bottom: 4px; } #goals { font-size: 13px; margin-bottom: 3px; } #goals div { padding: 0; } #garage .pick small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; } #vehicles button { min-width: 0; flex-basis: 46%; } #goals { columns: 2; } #goals div { break-inside: avoid; font-size: 12px; } #select footer .btn { font-size: 26px; padding-block: 7px 8px; } #trackinfo { font-size: 15px; } }
+  @media (max-height: 1060px) { .card canvas { height: 68px; } } @media (max-height: 880px) { #tracks { gap: 6px; } #tracks .card canvas { height: 42px; } #tracks .card div { padding: 2px 9px 5px; } }
   .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px 48px; margin: 24px 0; max-width: 1060px; }
   label.line { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 18px; margin-bottom: 12px; } input[type=range] { width: 170px; accent-color: var(--paint); height: 28px; } input[type=range]:focus-visible { outline: 3px solid var(--paint); }
   .keys { font-size: 17px; border-collapse: collapse; width: 100%; } .keys td { padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, .14); } .keys td:last-child { text-align: right; color: var(--dim); }
@@ -157,7 +158,7 @@
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="Race view"></canvas>
+<canvas id="view" aria-label="Apex Riot game view"></canvas>
 
 <div id="hud" hidden>
   <div id="times" class="plate"><div class="now" id="tNow">0.000</div><div class="row">Best <b id="tBest">-</b></div><div class="row">Last <b id="tLast">-</b></div><div class="row" id="goalRow"><span id="goalName">Next</span> <b id="tGoal">-</b></div>
@@ -178,7 +179,7 @@
 
 <section class="screen" id="menu" hidden>
   <h1 style="text-transform:none" aria-label="vrgtllc"><span aria-hidden="true">vrgtllc</span><span aria-hidden="true">vrgtllc</span><span aria-hidden="true">vrgtllc</span><em>vrgtllc</em></h1>
-    <p class="lede">RACE &nbsp; / &nbsp; 07 CIRCUITS &nbsp; / &nbsp; 06 RIDES &nbsp; / &nbsp; TRACK EDITOR</p>
+    <p class="lede">APEX RIOT &nbsp; / &nbsp; 11 CIRCUITS &nbsp; / &nbsp; 11 RIDES &nbsp; / &nbsp; TRACK EDITOR</p>
   <button class="btn go" data-a="trial" autofocus>Time trial<small>Unlimited laps against your ghost</small></button>
   <button class="btn" data-a="race">Race<small>3 laps, 5 rivals</small></button>
   <button class="btn" data-a="sandbox">Sandbox<small>Build tracks with loops and jumps, then beat your time</small></button>
@@ -245,7 +246,7 @@
 <section class="screen dark" id="confirm" hidden><h2>Erase all data?</h2><p class="lede">Every best lap, ghost, medal and setting in this browser will be deleted. This cannot be undone.</p>
   <button class="btn go" data-a="back">Keep my data</button><button class="btn warn" data-a="erase">Erase everything</button></section>
 
-<section class="screen dark" id="nogl" hidden><h2>This browser cannot draw the game</h2><p class="lede">Afterimage needs WebGL 2. Turn on hardware acceleration in your browser settings, or open the file in a current version of Chrome, Edge, Firefox or Safari.</p></section>
+<section class="screen dark" id="nogl" hidden><h2>This browser cannot draw the game</h2><p class="lede">Apex Riot needs WebGL 2. Turn on hardware acceleration in your browser settings, or open the file in a current version of Chrome, Edge, Firefox or Safari.</p></section>
 <div id="toast" role="status" hidden></div>
 
 <div id="sandhud" hidden>
@@ -341,7 +342,7 @@ const CONFIG = {
   },
   // Each vehicle overrides the base values above. Records are kept per vehicle.
   vehicles: [
-    { id: 'c8', name: 'Vanta C8', kind: 'car', note: 'Mid-engine V8. Fastest on tarmac.', tune: {} },
+    { id: 'c8', name: 'Vanta C8', kind: 'car', note: 'Mid-engine V8. Quick and balanced.', tune: {} },
     { id: 'ray', name: "Stingline '69", kind: 'car', note: 'Long-nose classic. Loves to slide.',
       tune: { maxSpeed: 570, accel: 375, gripRate: 11.5, driftGripMax: 940, driftKeep: 0.76, chargeTime: 0.78, dirtGrip: 0.7, boostMaxSpeed: 730 } },
     { id: 'bee', name: 'Apex GP', kind: 'bike', note: 'Light GP prototype. Turns on a coin.',
@@ -351,7 +352,18 @@ const CONFIG = {
     { id: 'ridge', name: 'Ridgeback 450', kind: 'bike', moto: true, note: 'Motocross. Flips, whips, huge air.',
       tune: { length: 26, width: 10, maxSpeed: 525, accel: 570, brake: 820, steerLow: 3.9, steerHigh: 1.5, driftYaw: 3.8, boostMaxSpeed: 740, dirtGrip: 1.02, dirtPower: 1, grassGrip: 0.95, grassDrag: 0.12, grassAccel: 0.95, airSteer: 0.55, gripMax: 1250 } },
     { id: 'volt', name: 'Volt E-MX', kind: 'bike', moto: true, note: 'Electric dirt bike. Instant punch.',
-      tune: { length: 25, width: 9, maxSpeed: 500, accel: 720, brake: 820, steerLow: 4.1, steerHigh: 1.7, driftYaw: 4, boostMaxSpeed: 740, dirtGrip: 1.08, dirtPower: 1, grassGrip: 0.95, grassDrag: 0.12, grassAccel: 0.95, airSteer: 0.6, gripMax: 1250, chargeTime: 0.78 } }
+      tune: { length: 25, width: 9, maxSpeed: 500, accel: 720, brake: 820, steerLow: 4.1, steerHigh: 1.7, driftYaw: 4, boostMaxSpeed: 740, dirtGrip: 1.08, dirtPower: 1, grassGrip: 0.95, grassDrag: 0.12, grassAccel: 0.95, airSteer: 0.6, gripMax: 1250, chargeTime: 0.78 } },
+    // New rides go at the end: saved settings remember a vehicle by its place in this list.
+    { id: 'gt', name: 'Nightjar GT', kind: 'car', note: 'Grand tourer. Huge top speed.',
+      tune: { maxSpeed: 628, accel: 325, steerHigh: 0.93, boostMaxSpeed: 775 } },
+    { id: 'iron', name: 'Ironback 427', kind: 'car', note: 'Muscle car. Loud, quick, sideways.',
+      tune: { maxSpeed: 585, accel: 430, gripRate: 10.5, gripMax: 1240, driftGripMax: 960, driftKeep: 0.78, chargeTime: 0.74, boostMaxSpeed: 745 } },
+    { id: 'rally', name: 'Brawler RS', kind: 'car', note: 'Rally hatch. At home on dirt.',
+      tune: { maxSpeed: 545, accel: 430, steerLow: 3.3, steerHigh: 1.1, dirtGrip: 1, dirtPower: 1, grassGrip: 0.85, grassDrag: 0.35, grassAccel: 0.9, boostMaxSpeed: 705 } },
+    { id: 'f10', name: 'Kestrel F-10', kind: 'car', note: 'Open-wheel racer. Glued to tarmac.',
+      tune: { maxSpeed: 640, accel: 460, brake: 1050, steerLow: 3.1, steerHigh: 1.12, gripRate: 17, gripMax: 1700, driftGripMax: 1000, dirtGrip: 0.55, dirtPower: 0.72, grassGrip: 0.5, boostMaxSpeed: 780 } },
+    { id: 'pulse', name: 'Pulse EV', kind: 'car', note: 'Electric hypercar. Instant launch.',
+      tune: { maxSpeed: 568, accel: 620, steerLow: 3.2, steerHigh: 1, chargeTime: 0.8, boostAccel: 620, boostMaxSpeed: 735 } }
   ],
   race: { laps: 3, rivals: 5 },
   countdown: { full: 2.4, quick: 0.35 } // R uses "quick": driving again in 0.35 s
@@ -438,6 +450,35 @@ const TRACKS = [
     half: 140, wall: 900, start: [1500, 2250],
     pts: [[600, 2200], [1400, 2250], [2300, 2230], [2950, 2080], [3200, 1680], [2900, 1330], [2300, 1300], [1750, 1420], [1300, 1250], [1380, 860], [1850, 700],
       [2500, 740], [3100, 700], [3280, 330], [2850, 60], [1900, 40], [1000, 60], [430, 260], [280, 750], [560, 1150], [430, 1600], [230, 1960]]
+  },
+  {
+    id: 'coast', name: 'Sunset Coast', theme: 'coast', level: 2, grip: 1, hills: 22,
+    blurb: 'Flat out beside the sea, then up through the palms.',
+    half: 84, wall: 136, start: [2000, 2520],
+    pts: [[900, 2500], [1800, 2520], [2700, 2520], [3600, 2480], [4250, 2250], [4500, 1750], [4250, 1300], [3700, 1180], [3250, 900], [2950, 480],
+      [2400, 300], [1900, 520], [1750, 980], [1350, 1300], [850, 1250], [450, 1500], [380, 2050]]
+  },
+  {
+    id: 'sakura', name: 'Sakura Hills', theme: 'sakura', level: 3, grip: 1, hills: 58,
+    blurb: 'Rhythm corners under the blossom. Link your drifts.',
+    half: 74, wall: 118, start: [2200, 2415],
+    pts: [[2600, 2400], [1800, 2420], [1000, 2400], [480, 2150], [440, 1650], [850, 1400], [1350, 1500], [1750, 1350], [1700, 950], [1250, 800],
+      [750, 850], [420, 560], [700, 250], [1300, 280], [1950, 420], [2400, 700], [2450, 1150], [2750, 1450], [3200, 1300], [3250, 850], [3150, 420], [3500, 180],
+      [3950, 400], [4080, 900], [3950, 1500], [3800, 2050], [3350, 2380]]
+  },
+  {
+    id: 'bowl', name: 'Thunder Bowl', theme: 'night', level: 1, grip: 1, hills: 8,
+    blurb: 'A wide speedway under the lights. Slipstream and send it.',
+    half: 106, wall: 152, start: [2000, 2000],
+    pts: [[1500, 2000], [2500, 2000], [3400, 2000], [4100, 1800], [4350, 1250], [4100, 700], [3400, 480], [2550, 600], [1700, 480], [1000, 480],
+      [350, 700], [100, 1250], [350, 1800], [800, 2000]]
+  },
+  {
+    id: 'dunes', name: 'Dune Breaker', theme: 'dunes', level: 2, grip: 1, hills: 40, dirt: true, open: true, scale: 1.5, feats: ['roller', 'table', 'hip', 'double', 'step'], air: 1.4,
+    blurb: 'A fast rally stage over golden sand.',
+    half: 132, wall: 900, start: [1600, 2230],
+    pts: [[700, 2200], [1600, 2230], [2500, 2200], [3150, 2000], [3300, 1500], [2900, 1150], [2300, 1250], [1800, 1000], [1900, 600], [2500, 420],
+      [3100, 300], [3000, -100], [2300, -200], [1400, -180], [700, -50], [350, 350], [600, 800], [1050, 1050], [1000, 1450], [500, 1500], [250, 1850]]
   }
 ];
 const CHECKPOINTS = 12;  // ordered gates per lap; gate 0 is the start line
@@ -1087,13 +1128,14 @@ const MEDAL_RATIO = { gold: 1.025, silver: 1.07, bronze: 1.15 };
 /** Work out medal times from scratch (slow). The results are baked into BAKED below; run AFTERIMAGE.bakeAll() after changing physics or tracks. */
 function bakeMedals(trk, veh) {
   let best = null, style = 0; const p = [], T = [];
-  AUTHOR_STYLES.forEach((o, i) => { if(i>=5 && !(trk.dirt && veh<2))return; const g = simulateLap(trk, veh, o); if (g && (!best || g.time < best.time)) { best = g; style = i; } });
+  const dirtCar = trk.dirt && !SPECS[veh].bike;
+  AUTHOR_STYLES.forEach((o, i) => { if(i>=5 && !dirtCar)return; const g = simulateLap(trk, veh, o); if (g && (!best || g.time < best.time)) { best = g; style = i; } });
   if (!best) return null;
   for (const m of ['bronze', 'silver', 'gold']) {
     // Bisect the driver's pace until the lap lands on the wanted gap to the author.
-    let lo = 0.6, hi = trk.dirt && veh<2?1.1:1, gap = Infinity, pick = 0.9, time = best.time * (trk.dirt && veh<2?({bronze:1.10,silver:1.048,gold:1.017})[m]:MEDAL_RATIO[m]);
+    let lo = 0.6, hi = dirtCar?1.1:1, gap = Infinity, pick = 0.9, time = best.time * (dirtCar?({bronze:1.10,silver:1.048,gold:1.017})[m]:MEDAL_RATIO[m]);
     for (let k = 0; k < 6; k++) {
-      const mid = (lo + hi) / 2, g = simulateLap(trk, veh, { pace: mid }), want = best.time * (trk.dirt && veh<2?({bronze:1.10,silver:1.048,gold:1.017})[m]:MEDAL_RATIO[m]);
+      const mid = (lo + hi) / 2, g = simulateLap(trk, veh, { pace: mid }), want = best.time * (dirtCar?({bronze:1.10,silver:1.048,gold:1.017})[m]:MEDAL_RATIO[m]);
       if (!g) { hi = mid; continue; }
       if (g.time > best.time && Math.abs(g.time - want) < gap) { gap = Math.abs(g.time - want); pick = mid; time = g.time; }
       if (g.time > want) lo = mid; else hi = mid;
@@ -1143,7 +1185,86 @@ const BAKED = {"meadow.c8":["1120.9040.84",0,[0.85,0.9125,0.95625],[17.296,16.14
   "quarry.bee":["2400.19113.140",4,[0.84,0.91,0.96],[50.781,47.268,45.213,44.244]],
   "quarry.mx":["2400.19113.140",4,[0.79,1.01,0.94],[46.873,43.616,41.791,40.719]],
   "quarry.ridge":["2400.19113.140",1,[0.8,0.87,0.94],[43.551,40.566,38.737,37.766]],
-  "quarry.volt":["2400.19113.140",4,[0.82,0.89,0.96],[44.449,41.384,39.654,38.627]]};
+  "quarry.volt":["2400.19113.140",4,[0.82,0.89,0.96],[44.449,41.384,39.654,38.627]],
+  "meadow.gt":["1120.9040.84",0,[0.8437500000000001,0.9125000000000001,0.9562499999999999],[16.482,15.283,14.659,14.308]],
+  "meadow.iron":["1120.9040.84",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[17.441,16.274,15.575,15.192]],
+  "meadow.rally":["1120.9040.84",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[18.506,17.257,16.487,16.121]],
+  "meadow.f10":["1120.9040.84",4,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[15.869,14.804,14.166,13.797]],
+  "meadow.pulse":["1120.9040.84",0,[0.8500000000000001,0.9187500000000001,0.9562499999999999],[17.846,16.539,15.911,15.491]],
+  "canyon.gt":["1504.11924.70",3,[0.83125,0.9125000000000001,0.9875],[24.635,22.905,21.958,21.44]],
+  "canyon.iron":["1504.11924.70",3,[0.8187500000000001,0.8875,0.94375],[26.025,24.24,23.158,22.62]],
+  "canyon.rally":["1504.11924.70",3,[0.8437500000000001,0.9187500000000001,0.98125],[25.893,24.029,23.033,22.483]],
+  "canyon.f10":["1504.11924.70",3,[0.83125,0.90625,0.96875],[23.321,21.683,20.742,20.224]],
+  "canyon.pulse":["1504.11924.70",3,[0.8500000000000001,0.9187500000000001,0.975],[25.196,23.474,22.473,21.917]],
+  "glacier.gt":["1504.11982.80",4,[0.8437500000000001,0.90625,0.9562499999999999],[21.899,20.449,19.504,19.059]],
+  "glacier.iron":["1504.11982.80",0,[0.8437500000000001,0.9125000000000001,0.9562499999999999],[23.372,21.654,20.728,20.259]],
+  "glacier.rally":["1504.11982.80",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[24.704,23.039,22.013,21.527]],
+  "glacier.f10":["1504.11982.80",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[21.137,19.723,18.875,18.439]],
+  "glacier.pulse":["1504.11982.80",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[23.775,22.177,21.197,20.681]],
+  "neon.gt":["1984.15846.66",4,[0.8250000000000001,0.90625,0.975],[33.1,30.675,29.4,28.692]],
+  "neon.iron":["1984.15846.66",4,[0.8375000000000001,0.90625,0.975],[34.17,31.856,30.457,29.743]],
+  "neon.rally":["1984.15846.66",4,[0.8375000000000001,0.90625,0.9562499999999999],[35.129,32.683,31.318,30.533]],
+  "neon.f10":["1984.15846.66",4,[0.83125,0.90625,0.9624999999999999],[31.261,28.981,27.792,27.119]],
+  "neon.pulse":["1984.15846.66",4,[0.8437500000000001,0.90625,0.9562499999999999],[34.103,31.901,30.462,29.741]],
+  "mx.gt":["2016.16086.118",58,[0.8500000000000001,1.0375,1.0375],[37.312,35.713,35.713,33.793]],
+  "mx.iron":["2016.16086.118",40,[0.7562500000000001,1.0375,1.0375],[40.369,37.113,37.113,36.627]],
+  "mx.rally":["2016.16086.118",54,[0.9281250000000001,0.9437500000000001,0.9750000000000001],[36.129,34.281,34.227,33.101]],
+  "mx.f10":["2016.16086.118",32,[0.7250000000000001,0.7875000000000001,0.8500000000000001],[38.997,37.181,36.339,35.437]],
+  "mx.pulse":["2016.16086.118",37,[0.7953125000000001,0.9125000000000001,0.9437500000000001],[39.639,37.83,36.897,36.095]],
+  "timber.gt":["2016.16237.112",59,[0.8500000000000001,1.0375,1.0375],[37.981,36.593,36.593,34.659]],
+  "timber.iron":["2016.16237.112",28,[0.7484375000000001,0.8187500000000001,0.8343750000000001],[42.435,40.253,38.936,38.633]],
+  "timber.rally":["2016.16237.112",37,[0.8421875000000001,0.8968750000000001,0.9750000000000001],[38.151,36.474,35.959,34.817]],
+  "timber.f10":["2016.16237.112",2,[0.8968750000000001,0.9437500000000001,0.9671875000000001],[38.022,35.903,35.225,34.675]],
+  "timber.pulse":["2016.16237.112",7,[0.8187500000000001,1.0140625,1.0375],[40.02,38.232,37.888,36.481]],
+  "quarry.gt":["2400.19113.140",30,[0.7718750000000001,0.7875000000000001,0.8500000000000001],[44.831,42.89,41.647,40.501]],
+  "quarry.iron":["2400.19113.140",29,[0.7562500000000001,0.8265625000000001,0.8500000000000001],[45.967,43.239,42.389,41.7]],
+  "quarry.rally":["2400.19113.140",59,[0.8968750000000001,0.9437500000000001,1.00625],[42.191,40.057,39.129,38.528]],
+  "quarry.f10":["2400.19113.140",25,[0.8500000000000001,1.0375,1.0375],[45.16,44.097,44.097,41.209]],
+  "quarry.pulse":["2400.19113.140",30,[0.7875000000000001,0.8109375000000001,0.8421875000000001],[46.824,44.053,42.653,42.099]],
+  "coast.c8":["1248.9893.84",4,[0.8437500000000001,0.9125000000000001,0.9562499999999999],[19.111,17.719,16.983,16.584]],
+  "coast.ray":["1248.9893.84",0,[0.8437500000000001,0.9125000000000001,0.9562499999999999],[19.739,18.293,17.523,17.123]],
+  "coast.bee":["1248.9893.84",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[25.652,23.914,22.829,22.31]],
+  "coast.mx":["1248.9893.84",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[21.224,19.789,18.903,18.471]],
+  "coast.ridge":["1248.9893.84",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[21.02,19.601,18.714,18.299]],
+  "coast.volt":["1248.9893.84",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[22.058,20.571,19.645,19.188]],
+  "coast.gt":["1248.9893.84",0,[0.8437500000000001,0.90625,0.9562499999999999],[18.081,16.894,16.123,15.747]],
+  "coast.iron":["1248.9893.84",0,[0.8437500000000001,0.9125000000000001,0.9562499999999999],[19.268,17.858,17.104,16.713]],
+  "coast.rally":["1248.9893.84",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[20.318,18.953,18.118,17.682]],
+  "coast.f10":["1248.9893.84",4,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[17.416,16.257,15.565,15.196]],
+  "coast.pulse":["1248.9893.84",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[19.581,18.266,17.462,17.028]],
+  "sakura.c8":["1664.13281.74",4,[0.83125,0.9,0.9562499999999999],[27.88,25.966,24.78,24.225]],
+  "sakura.ray":["1664.13281.74",4,[0.8375000000000001,0.90625,0.9562499999999999],[28.468,26.509,25.421,24.832]],
+  "sakura.bee":["1664.13281.74",4,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[34.472,32.192,30.814,30.016]],
+  "sakura.mx":["1664.13281.74",4,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[29.308,27.384,26.254,25.572]],
+  "sakura.ridge":["1664.13281.74",4,[0.8500000000000001,0.9187500000000001,0.9624999999999999],[28.608,26.574,25.509,24.9]],
+  "sakura.volt":["1664.13281.74",4,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[29.702,27.743,26.548,25.864]],
+  "sakura.gt":["1664.13281.74",4,[0.8250000000000001,0.9,0.9562499999999999],[26.843,24.909,23.835,23.293]],
+  "sakura.iron":["1664.13281.74",4,[0.8375000000000001,0.90625,0.9562499999999999],[27.871,25.934,24.864,24.299]],
+  "sakura.rally":["1664.13281.74",4,[0.8437500000000001,0.90625,0.9562499999999999],[28.708,26.858,25.674,25.05]],
+  "sakura.f10":["1664.13281.74",3,[0.8437500000000001,0.9125000000000001,0.96875],[25.177,23.477,22.458,21.883]],
+  "sakura.pulse":["1664.13281.74",4,[0.8437500000000001,0.9125000000000001,0.9562499999999999],[27.963,25.966,24.908,24.313]],
+  "bowl.c8":["1216.9709.106",4,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[18.554,17.309,16.564,16.147]],
+  "bowl.ray":["1216.9709.106",4,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[19.184,17.892,17.114,16.7]],
+  "bowl.bee":["1216.9709.106",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[25.307,23.591,22.52,21.991]],
+  "bowl.mx":["1216.9709.106",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[20.931,19.513,18.633,18.201]],
+  "bowl.ridge":["1216.9709.106",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[20.734,19.329,18.456,18.03]],
+  "bowl.volt":["1216.9709.106",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[21.757,20.29,19.372,18.913]],
+  "bowl.gt":["1216.9709.106",4,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[17.507,16.345,15.667,15.275]],
+  "bowl.iron":["1216.9709.106",4,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[18.711,17.452,16.695,16.29]],
+  "bowl.rally":["1216.9709.106",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[19.983,18.629,17.785,17.393]],
+  "bowl.f10":["1216.9709.106",4,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[17.057,15.907,15.209,14.838]],
+  "bowl.pulse":["1216.9709.106",0,[0.8500000000000001,0.9125000000000001,0.9562499999999999],[19.201,17.906,17.108,16.682]],
+  "dunes.c8":["2144.17129.132",54,[0.9437500000000001,0.9750000000000001,0.9750000000000001],[38.673,36.914,36.914,34.853]],
+  "dunes.ray":["2144.17129.132",52,[0.8656250000000001,0.9750000000000001,0.9750000000000001],[38.824,37.41,37.41,35.452]],
+  "dunes.bee":["2144.17129.132",4,[0.8500000000000001,0.9125000000000001,0.9624999999999999],[44.81,41.944,40.023,39.085]],
+  "dunes.mx":["2144.17129.132",2,[0.8125,0.89375,0.93125],[41.5,38.725,37.193,36.149]],
+  "dunes.ridge":["2144.17129.132",2,[0.8,0.8625,0.90625],[38.383,35.783,34.202,33.357]],
+  "dunes.volt":["2144.17129.132",3,[0.8250000000000001,0.89375,0.9375],[38.839,36.112,34.437,33.73]],
+  "dunes.gt":["2144.17129.132",7,[0.8500000000000001,1.0296875,1.0375],[37.225,35.473,34.294,33.813]],
+  "dunes.iron":["2144.17129.132",51,[0.8265625000000001,0.8500000000000001,0.8500000000000001],[39.739,38.592,38.592,36.02]],
+  "dunes.rally":["2144.17129.132",7,[0.9125000000000001,0.9671875000000001,1.084375],[36.923,35.1,34.493,33.564]],
+  "dunes.f10":["2144.17129.132",1,[0.8031250000000001,0.8500000000000001,1.0375],[37.025,35.442,33.941,33.698]],
+  "dunes.pulse":["2144.17129.132",55,[0.8265625000000001,0.8500000000000001,0.8500000000000001],[39.809,39.15,39.15,36.129]]};
 /** Medal times are instant; each medal's ghost is driven in the background the first time it is wanted. */
 function medalsFor(trk, veh) {
   trk.med = trk.med || []; if (trk.med[veh]) return trk.med[veh];
@@ -1257,6 +1378,14 @@ const THEMES = {
     ground: '#14172a', verge: ['#1c2038', '#1c2038'], road: '#2a2e40', line: '#2ce6f5', curb: ['#ff2f92', '#2b1740'], wall: ['#1b1f36', '#1b1f36'], glow: ['#23e0ff', '#ff3d9a'], dust: '#5a5f86', smoke: '#9aa0c8', head: 1 },
   mx: { sky: '#4b8bc6', hor: '#f0dcbc', sun: [-0.5, 0.5, 0.5], sunC: [1.35, 1.14, 0.88], amb: [0.55, 0.53, 0.56], fog: 0.00026,
     ground: '#8f9a4e', verge: ['#a0764a', '#9a7147'], road: '#8a5c38', line: null, curb: null, wall: ['#20242a', '#f0c22c'], dust: '#b98a5c', smoke: '#b98a5c', head: 0 },
+  coast: { sky: '#4a6fc0', hor: '#ffc48a', sun: [0.35, 0.34, 0.8], sunC: [1.5, 1.05, 0.72], amb: [0.54, 0.52, 0.62], fog: 0.00019,
+    ground: '#7f9a4a', verge: ['#dcc38c', '#d6bc84'], road: '#4d5058', line: '#fbf6ea', curb: ['#ff6b4a', '#fbf6ea'], wall: ['#f4efe4', '#1d7f8c'], dust: '#e2cb97', smoke: '#efe9e0', head: 0 },
+  sakura: { sky: '#6fa6e0', hor: '#fbdde6', sun: [-0.5, 0.66, 0.3], sunC: [1.2, 1.08, 1.0], amb: [0.58, 0.58, 0.68], fog: 0.00023,
+    ground: '#74a35a', verge: ['#86b368', '#80ac62'], road: '#4b4c57', line: '#ffffff', curb: ['#e0567f', '#ffffff'], wall: ['#f7f2f4', '#e0567f'], dust: '#f3c4d3', smoke: '#f0eaee', head: 0 },
+  night: { sky: '#0a1230', hor: '#26335f', sun: [0.2, 0.9, 0.25], sunC: [0.86, 0.9, 1.05], amb: [0.34, 0.37, 0.52], fog: 0.00022,
+    ground: '#23402f', verge: ['#2f5a3d', '#2c5539'], road: '#3b3f4b', line: '#f6f7fb', curb: ['#ffd02e', '#20232c'], wall: ['#e8ebf4', '#2f62e8'], dust: '#7c9484', smoke: '#c3c9da', head: 1 },
+  dunes: { sky: '#4a93d4', hor: '#fbe6bf', sun: [-0.5, 0.5, -0.4], sunC: [1.42, 1.18, 0.86], amb: [0.6, 0.55, 0.52], fog: 0.00021,
+    ground: '#e0b366', verge: ['#d8a85c', '#d4a357'], road: '#b9803f', line: null, curb: null, wall: ['#20242a', '#f0c22c'], dust: '#e6c184', smoke: '#e6c184', head: 0 },
   forest: { sky: '#35507e', hor: '#f0a878', sun: [0.75, 0.3, -0.35], sunC: [1.5, 0.95, 0.62], amb: [0.42, 0.42, 0.55], fog: 0.00032,
     ground: '#4c6234', verge: ['#5a6a39', '#556536'], road: '#6d4d34', line: null, curb: null, wall: ['#7b5a3a', '#6a4c30'], dust: '#8d6d4c', smoke: '#8d6d4c', head: 0.7 }
 };
@@ -1403,7 +1532,8 @@ function buildWorld(trk) {
   const gp = [], far = [];
   for (let j = 0; j <= gh; j++) for (let i = 0; i <= gw; i++) {
     const a = x0 + i * G, b = z0 + j * G, d = near(a, b), dip = d < (open ? trk.W + 100 : wall + 130) ? 16 : open ? 0.7 : 0, rise = smooth(700, 1900, d) * (trk.def.theme === 'neon' ? 0 : 260) * (0.5 + 0.5 * Math.sin(a * 0.0031) * Math.cos(b * 0.0027) + 0.35 * rnd());
-    gp.push([a, H(a, b) + rise - dip, b]); far.push(d);
+    const shore = trk.def.theme === 'coast' ? smooth(trk.maxY + 330, trk.maxY + 620, b) : 0; // the sea lies beyond the long straight
+    gp.push([a, lerp(H(a, b) + rise - dip, -120, shore), b]); far.push(d);
   }
   const gc = hex(T.ground);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
@@ -1413,12 +1543,15 @@ function buildWorld(trk) {
     at(p[0] + 1, p[2] + 1, 1).ground(p, q, r, s, snowcap, M_GROUND, [-ux * l, G * l, -uz * l]);
   }
 
+  if (trk.def.theme === 'coast') for (let i = 0; i < gw; i += 12) { const a = x0 + i * G, b0 = trk.maxY + 300, e = 840, mid = at(a + e / 2, b0 + 900); mid.ground([a, -46, b0], [a + e, -46, b0], [a + e, -46, b0 + 5200], [a, -46, b0 + 5200], hex('#2f8fa8'), M_METAL, [0, 1, 0]); }
+
   // --- track corridor: one strip of quads per sample ---
   const roadC = hex(T.road), vergeC = T.verge.map(hex), curbC = T.curb && T.curb.map(hex), lineC = T.line && hex(T.line), roadM = trk.dirt ? M_DIRT : M_ROAD;
   const reach = (i, side) => { const k = curv[i] * side; return k > 1e-4 ? Math.max(wall + 3, Math.min(wall + 70, 0.94 / k)) : wall + 70; };
   const P = (i, o, lift = 0) => { const a = x[i] + nx[i] * o, b = y[i] + ny[i] * o, ao = Math.abs(o); return [a, H(a, b) + (open ? reliefAt(trk, i * ds, o) : 0) + lift - (!open && ao > wall + 6 ? 20 * Math.min(1, (ao - wall) / 70) : 0), b]; };
-  const bendy = new Uint8Array(N);
+  const bendy = new Uint8Array(N), kerbW = new Float32Array(N); // kerbs taper in and out instead of starting square
   if (curbC) for (let i = 0; i < N; i++) if (Math.abs(curv[i]) > 1 / 640) for (let k = -8; k <= 8; k++) bendy[(i + k + N) % N] = 1;
+  for (let i = 0; i < N; i++) { let n = 0; for (let k = -9; k <= 9; k++) n += bendy[(i + k + N) % N]; kerbW[i] = bendy[i] ? 11 * smooth(0.5, 1, n / 19) : 0; }
   const strip = (b, i, j, o1, o2, c, m, lift) => {
     const p = P(i, o1, lift), q = P(j, o1, lift), r = P(j, o2, lift), s = P(i, o2, lift);
     let n; if (open) { const ax = r[0] - p[0], ay = r[1] - p[1], az = r[2] - p[2], bx = s[0] - q[0], by = s[1] - q[1], bz = s[2] - q[2]; n = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx]; if (n[1] < 0) n = n.map(v => -v); if (!(n[1] > 1e-3)) n = [0, 1, 0]; } else n = normalAt(p[0], p[2]);
@@ -1436,23 +1569,23 @@ function buildWorld(trk) {
       const bd = trk.bend[q]; if (Math.abs(bd) > 1 / 520 && q % 2 === 0) { const o = Math.sign(bd) * (half + 8); if (Math.abs(o) < RO[bd > 0 ? 1 : 0][q]) { const p = P(i, o), f = at(p[0], p[2]); f.at(p[0], p[1], p[2], Math.atan2(trk.ty[i], trk.tx[i])); f.box(0, 4, 0, 11, 5, 5, q & 2 ? hex('#e0bd62') : hex('#d4ae52')); f.at(0, 0, 0); } } }
     for (const f of trk.feats) if (FEATS[f.t].jump) { const i = Math.round((f.s + FEATS[f.t].jump) / ds) % N, h = f.t === 'big' ? 46 : 26; for (const sg of [-1, 1]) { const p = P(i, sg * (half * 0.93)), b = at(p[0], p[2]); b.at(p[0], p[1], p[2], Math.atan2(trk.ty[i], trk.tx[i])); b.box(0, h / 2, 0, 1.2, h / 2 + 3, 1.2, hex('#ffd02e')); b.quad([0, h, 0], [0, h * 0.5, 0], [-18, h * 0.6, 0], [-18, h * 0.92, 0], f.t === 'big' ? [0.95, 0.25, 0.15] : hex('#ffd02e'), M_GLOW); b.at(0, 0, 0); } }
   } else for (let i = 0; i < N; i += 2) {
-    const j = (i + 2) % N, b = at(x[i], y[i], 1), w = at(x[i], y[i]), vc = vergeC[(i >> 3) & 1];
+    const j = (i + 2) % N, b = at(x[i], y[i], 1), w = at(x[i], y[i]), vc = vergeC[(i >> 4) & 1];
     for (const [o1, o2] of [[-half, -half * 0.5], [-half * 0.5, 0], [0, half * 0.5], [half * 0.5, half]]) strip(b, i, j, o1, o2, roadC, roadM, 0);
     for (const s of [-1, 1]) {
       const ro = Math.min(reach(i, s), reach(j, s));
       strip(b, i, j, s * half, s * (half + wall) / 2, vc, trk.dirt ? M_DIRT : M_GROUND, 0); strip(b, i, j, s * (half + wall) / 2, s * wall, vc, trk.dirt ? M_DIRT : M_GROUND, 0);
       strip(b, i, j, s * wall, s * (wall + 6), gc, M_GROUND, 0); if (ro > wall + 8) strip(b, i, j, s * (wall + 6), s * ro, gc, M_GROUND, 0);
-      if (bendy[i]) strip(b, i, j, s * (half - 2), s * (half + 9), curbC[(i >> 1) & 1], M_FLAT, 0.5);
-      else if (lineC) strip(b, i, j, s * (half - 7), s * (half - 3.5), lineC, T.glow ? M_GLOW : M_FLAT, 0.35);
+      if (lineC) strip(b, i, j, s * (half - 6), s * (half - 2.5), lineC, T.glow ? M_GLOW : M_FLAT, 0.35);
+      if (curbC && (kerbW[i] > 0.4 || kerbW[j] > 0.4)) { const p = P(i, s * half, 0.5); b.ground(p, P(j, s * half, 0.5), P(j, s * (half + kerbW[j]), 0.5), P(i, s * (half + kerbW[i]), 0.5), curbC[(i >> 2) & 1], M_FLAT, normalAt(p[0], p[2])); }
       // barrier: inner face, top and outer face
-      const wc = hex(T.wall[(i >> 2) & 1]), hgt = trk.dirt ? 7 : 9, a0 = P(i, s * wall, 0), a1 = P(j, s * wall, 0), b0 = P(i, s * (wall + 5), 0), b1 = P(j, s * (wall + 5), 0);
+      const wc = hex(T.wall[0]), cap = hex(T.wall[1]), hgt = trk.dirt ? 7 : 9, a0 = P(i, s * wall, 0), a1 = P(j, s * wall, 0), b0 = P(i, s * (wall + 5), 0), b1 = P(j, s * (wall + 5), 0);
       const up = (p, h) => [p[0], p[1] + h, p[2]];
-      w.quad(up(a0, -4), up(a1, -4), up(a1, hgt), up(a0, hgt), wc); w.quad(up(a0, hgt), up(a1, hgt), up(b1, hgt), up(b0, hgt), shade(wc, 1.1)); w.quad(up(b0, -14), up(b1, -14), up(b1, hgt), up(b0, hgt), shade(wc, 0.8));
+      w.quad(up(a0, -4), up(a1, -4), up(a1, hgt - 2.4), up(a0, hgt - 2.4), wc); w.quad(up(a0, hgt - 2.4), up(a1, hgt - 2.4), up(a1, hgt), up(a0, hgt), cap); w.quad(up(a0, hgt), up(a1, hgt), up(b1, hgt), up(b0, hgt), shade(cap, 1.1)); w.quad(up(b0, -14), up(b1, -14), up(b1, hgt), up(b0, hgt), shade(wc, 0.8));
       if (T.glow) w.quad(up(a0, hgt * 0.55), up(a1, hgt * 0.55), up(a1, hgt * 0.85), up(a0, hgt * 0.85), hex(T.glow[s < 0 ? 0 : 1]), M_GLOW);
     }
-    if (lineC && (i & 7) < 3) strip(b, i, j, -1.4, 1.4, T.glow ? shade(lineC, 0.6) : lineC, M_FLAT, 0.35);
+
     // chevron boards on the outside of tight corners
-    if (Math.abs(curv[i]) > 1 / 330 && i % 10 === 0) {
+    if (Math.abs(curv[i]) > 1 / 330 && i % 18 === 0) {
       const b = w, s = -Math.sign(curv[i]), p = P(i, s * (wall + 3), 0), ya = Math.atan2(trk.ty[i], trk.tx[i]); b.at(p[0], p[1], p[2], ya);
       b.box(0, 15, 0, 13, 6, 0.8, hex('#15171a')); for (const k of [-6, 4]) for (const q of [-1, 1]) b.beam([k - 3, 15 + q * 4, -s * 1.1], [k + 3, 15, -s * 1.1], 1.3, 0.3, hex('#ffd02e'), M_GLOW); b.at(0, 0, 0);
     }
@@ -1475,19 +1608,29 @@ function buildWorld(trk) {
     break; }
 
   // --- scenery ---
-  const placed = [], put = (count, r, gap, fn, maxD = 1500) => {
+  const th = trk.def.theme, placed = [], put = (count, r, gap, fn, maxD = 1500) => {
     for (let n = 0, tries = 0; n < count && tries < count * 14; tries++) {
       const a = lerp(trk.minX - 1300, trk.maxX + 1300, rnd()), z = lerp(trk.minY - 1300, trk.maxY + 1300, rnd()), d = near(a, z);
-      if (d < clear + r + gap || d > (open ? maxD + 180 : maxD) || placed.some(o => (o[0] - a) ** 2 + (o[1] - z) ** 2 < (o[2] + r) ** 2)) continue;
+      if (d < clear + r + gap + (open ? 0 : 34) || d > (open ? maxD + 180 : maxD) || placed.some(o => (o[0] - a) ** 2 + (o[1] - z) ** 2 < (o[2] + r) ** 2)) continue;
       const i = 0; placed.push([a, z, r]); n++;
       const gx = Math.round((a - x0) / G), gz = Math.round((z - z0) / G), g = Math.min(H(a, z), gp[gz * (gw + 1) + gx][1]); // sit on the grid
+      if (th === 'coast' && g < -34) continue;
       const b = at(a, z); b.at(a, g - 3, z, rnd() * TAU, 0.8 + rnd() * 0.5); fn(b, a, z, d); b.at(0, 0, 0); } };
   const tree = cols => b => { const c = hex(cols[Math.floor(rnd() * cols.length)]), h = 26 + rnd() * 16; b.cone(0, 0, 0, 4, h, 6, hex('#6b4a30'), 0, 2.6); b.blob(0, h + 14, 0, 24, 20, c, rnd); b.blob(11, h + 4, 6, 16, 13, shade(c, 0.9), rnd); b.blob(-9, h + 6, -9, 15, 13, shade(c, 1.08), rnd); };
   const pine = (c, snow) => b => { b.cone(0, 0, 0, 3.6, 18, 6, hex('#5a3f2b'), 0, 3); for (let i = 0; i < 4; i++) { const r = 25 - i * 5.4, y0 = 12 + i * 17; b.cone(0, y0, 0, r, 28, 8, shade(c, 0.85 + i * 0.1)); if (snow) b.cone(0, y0 + 10, 0, r * 0.66, 18.6, 8, [0.95, 0.97, 1]); } };
   const rock = c => b => { b.blob(0, 4, 0, 14, 12, c, rnd, 0.45, 6); if (rnd() < 0.5) b.blob(13, 1, 6, 8, 7, shade(c, 0.9), rnd, 0.4, 6); };
   const bush = c => b => { b.blob(0, 5, 0, 9, 8, c, rnd, 0.3); b.blob(8, 3, 4, 6, 6, shade(c, 0.9), rnd, 0.3); };
-  const th = trk.def.theme;
-  if (th === 'day') { put(300, 24, 14, tree(['#4f8a35', '#5f9a3c', '#3f7a34', '#86a53a'])); put(160, 10, 6, bush(hex('#4c8136')), 500); put(8, 70, 40, b => { b.box(0, 22, 0, 46, 24, 30, hex('#efe6d2')); for (const s of [-1, 1]) b.quad([-52, 44, 36 * s], [52, 44, 36 * s], [52, 72, 0], [-52, 72, 0], hex('#b5472f')); for (const c of [-30, 0, 30]) for (const s of [-1, 1]) b.box(c, 24, 30.3 * s, 6, 7, 0.4, hex('#35506b'), M_GLASS); }, 900); }
+  const palm = b => { const h = 44 + rnd() * 18, lean = 5 + rnd() * 7, c = hex(rnd() < 0.5 ? '#4f8f3e' : '#5d9c45'); b.beam([0, -3, 0], [lean * 0.4, h * 0.55, 0], 2.2, 2.2, hex('#8a6a45'), 0, 0.8); b.beam([lean * 0.4, h * 0.55, 0], [lean, h, 0], 1.8, 1.8, hex('#967450'), 0, 0.75);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, u = Math.cos(a), v = Math.sin(a); b.beam([lean, h, 0], [lean + u * 13, h + 4, v * 13], 0.5, 3, c); b.beam([lean + u * 13, h + 4, v * 13], [lean + u * 25, h - 6, v * 25], 0.45, 2.8, shade(c, 0.88), 0, 0.3); } };
+  const mast = b => { b.box(0, 62, 0, 2, 66, 2, hex('#8b93a5'), M_METAL); b.box(0, 130, 0, 3, 9, 20, hex('#2a3040')); for (const q of [-13, -4.5, 4.5, 13]) for (const u of [125.5, 134]) for (const e of [-3.2, 3.2]) b.box(e, u, q, 0.3, 3, 3.2, [1, 0.98, 0.9], M_GLOW); };
+  if (th === 'coast') { put(170, 26, 8, palm, 1100); put(110, 10, 6, bush(hex('#6d8c42')), 600); put(50, 16, 8, rock(hex('#b79a72')), 900);
+    put(12, 70, 40, b => { b.box(0, 22, 0, 44, 24, 30, hex(['#f6efe2', '#f2d9c4', '#d9e8ea'][Math.floor(rnd() * 3)])); for (const s of [-1, 1]) b.quad([-50, 44, 35 * s], [50, 44, 35 * s], [50, 62, 0], [-50, 62, 0], hex('#c8603f')); for (const c of [-28, 0, 28]) for (const s of [-1, 1]) b.box(c, 24, 30.3 * s, 6, 7, 0.4, hex('#35607a'), M_GLASS); }, 900); }
+  else if (th === 'sakura') { put(290, 24, 10, tree(['#f5a9c3', '#f7bcd0', '#ee93b4', '#fbd3e0'])); put(60, 22, 12, pine(hex('#3d6b4a'), false)); put(120, 10, 6, bush(hex('#5c8a48')), 500); put(40, 16, 8, rock(hex('#8f8d92')), 700);
+    put(7, 60, 40, b => { for (let i = 0; i < 3; i++) { const w = 30 - i * 6, u = i * 26; b.box(0, u + 11, 0, w * 0.8, 12, w * 0.8, hex('#f3ebe0')); b.cone(0, u + 22, 0, w * 1.5, 12, 4, hex('#8c2f3c')); } b.cone(0, 84, 0, 1.6, 22, 6, hex('#e0b04a'), M_METAL); }, 800); }
+  else if (th === 'night') { put(130, 24, 30, tree(['#2f6b41', '#2b5f3d']), 1300); put(60, 10, 10, bush(hex('#2d5c3c')), 500);
+    for (let i = 0; i < N; i += 74) { const s = (i / 74) & 1 ? 1 : -1, o = s * (wall + 46); if (near(x[i] + nx[i] * o, y[i] + ny[i] * o) < wall + 30) continue; const p = P(i, o), b = at(p[0], p[2]); b.at(p[0], H(p[0], p[2]), p[2], Math.atan2(trk.ny[i], trk.nx[i])); mast(b); b.at(0, 0, 0); } }
+  else if (th === 'dunes') { put(46, 180, 60, b => { const c = hex('#e3b86c'); b.blob(0, -20, 0, 170, 78 + rnd() * 50, c, rnd, 0.1, 12); }, 1500); put(110, 16, 8, rock(hex('#b5834a')), 900); put(36, 26, 14, palm, 500); put(90, 10, 5, bush(hex('#a59a55')), 600); }
+  else if (th === 'day') { put(300, 24, 14, tree(['#4f8a35', '#5f9a3c', '#3f7a34', '#86a53a'])); put(160, 10, 6, bush(hex('#4c8136')), 500); put(8, 70, 40, b => { b.box(0, 22, 0, 46, 24, 30, hex('#efe6d2')); for (const s of [-1, 1]) b.quad([-52, 44, 36 * s], [52, 44, 36 * s], [52, 72, 0], [-52, 72, 0], hex('#b5472f')); for (const c of [-30, 0, 30]) for (const s of [-1, 1]) b.box(c, 24, 30.3 * s, 6, 7, 0.4, hex('#35506b'), M_GLASS); }, 900); }
   else if (th === 'quarry') {
     put(34, 170, 40, b => { let r = 140; const c = hex('#b5603a'); for (let i = 0, y0 = -10; i < 4; i++) { const h = 45 + rnd() * 45; b.cone(0, y0, 0, r, h, 8, shade(c, i & 1 ? 1.14 : 0.92), 0, r * 0.88); y0 += h; r *= 0.82; } }, 1500);
     put(170, 16, 6, rock(hex('#a8592f')), 900); put(90, 10, 5, bush(hex('#9c9a4a')), 500);
@@ -1527,13 +1670,13 @@ void main(){
   if(uGhost.a>0.){ float rim=1.-abs(dot(N,V)); float scan=.82+.18*sin(vW.y*2.6); o=vec4(uGhost.rgb*(.42+1.15*rim*rim)*scan,1.)*uGhost.a*(.55+.45*rim); return; }
   vec3 c=vM==4?uPaint*vC:vC; c*=c; vec3 sp=vS.xyz/vS.w*.5+.5; float sh=1.;
 #ifdef LOW
-  if(vM==1) c*=.74+.52*ns(vW.xz*.12); else if(vM==7) c*=.6+.72*ns(vW.xz*.2); else if(vM==2) c*=.86+.28*ns(vW.xz*.5);
+  if(vM==1) c*=.86+.28*ns(vW.xz*.12); else if(vM==7) c*=.78+.4*ns(vW.xz*.2); else if(vM==2) c*=.95+.1*ns(vW.xz*.5);
   if(sp.x>0.&&sp.x<1.&&sp.y>0.&&sp.y<1.&&sp.z<1.) sh=texture(uMap,vec3(sp.xy,sp.z-.0012));
 #else
   float spec=0.,gl=0.;
-  if(vM==1){ float n=ns(vW.xz*.045)*.6+ns(vW.xz*.31)*.4; c*=.78+.44*n; }
-  else if(vM==2){ float n=ns(vW.xz*1.7)*.5+ns(vW.xz*.06)*.5; c*=.82+.36*n; spec=.10; gl=20.; }
-  else if(vM==7){ float n=ns(vW.xz*.09)*.5+ns(vW.xz*.55)*.5; c*=.66+.6*n; }
+  if(vM==1){ float n=ns(vW.xz*.045)*.6+ns(vW.xz*.31)*.4; c*=.88+.24*n; }
+  else if(vM==2){ float n=ns(vW.xz*1.7)*.5+ns(vW.xz*.06)*.5; c*=.94+.12*n; spec=.10; gl=20.; }
+  else if(vM==7){ float n=ns(vW.xz*.09)*.5+ns(vW.xz*.55)*.5; c*=.82+.34*n; }
   else if(vM==4){ spec=1.5; gl=220.; } else if(vM==5){ spec=1.2; gl=160.; } else if(vM==6){ spec=.8; gl=40.; }
   if(sp.x>0.&&sp.x<1.&&sp.y>0.&&sp.y<1.&&sp.z<1.){ float b=.0012; sh=0.; for(int i=0;i<4;i++) sh+=texture(uMap,vec3(sp.xy+vec2(float(i&1)-.5,float(i>>1)-.5)*1.6*uTexel,sp.z-b)); sh*=.25;
     vec2 e=abs(sp.xy-.5)*2.; sh=mix(sh,1.,smoothstep(.85,1.,max(e.x,e.y))); }
@@ -1807,7 +1950,7 @@ function polyCabin(b, c) {
   for (const s of [-1, 1]) b.beam([xf + 0.3, yb + 0.1, wb * s * 0.99], [rf, yt, wt * s], 0.35, 0.45, PAINT, M_PAINT); // A-pillars
 }
 function refreshOutfit(){
- R3.vehicles.forEach((v,i)=>{if(i<2)return;const spec=VEHICLE_ART[i],key=spec.rider?'rider':'body';releaseOutfitMesh(v[key]);v[key]=R3.mesh((spec.rider?spec.rider():spec.build()).data())})
+ R3.vehicles.forEach((v,i)=>{if(!v.bike)return;const spec=VEHICLE_ART[i],key=spec.rider?'rider':'body';releaseOutfitMesh(v[key]);v[key]=R3.mesh((spec.rider?spec.rider():spec.build()).data())})
 }
 function polyCar(d) {
   const b = new Mesher(9000);
@@ -1818,6 +1961,7 @@ function polyCar(d) {
     b.beam([x + 4.6, d.flare - 1.6, 8.3 * s], [x + 2.2, d.flare, 9.6 * s], 0.5, 1.0, PAINT, M_PAINT);
     b.beam([x + 2.2, d.flare, 9.6 * s], [x - 2.2, d.flare, 9.6 * s], 0.5, 1.0, PAINT, M_PAINT);
     b.beam([x - 2.2, d.flare, 9.6 * s], [x - 4.6, d.flare - 1.6, 8.3 * s], 0.5, 1.0, PAINT, M_PAINT);
+    b.beam([x + 3.6, d.flare - .45, 7.2 * s], [x - 3.6, d.flare - .45, 7.2 * s], .42, 1.9, PAINT, M_PAINT); // joins the arch to the body
     b.box(x, 3.2, 7.9 * s, 4.3, 3.0, 0.2, BLACK); }
   const nose=d.body[0],tail=d.body.at(-1),gt=!d.wing,F=nose[0],R=tail[0],C=d.cab;
   const ink=[.029,.04,.06], ice=[.78,.94,1], red=[1,.025,.012],bronze=[.93,.59,.2];
@@ -1859,6 +2003,7 @@ function polyCar(d) {
   }
   if(gt){b.box(-19.4,7.36,0,1.05,.36,7.8,PAINT,M_PAINT);b.box(F+.32,2.32,0,.28,.16,7.3,STEEL,M_METAL)}
   else {b.box(-18.9,9.64,0,1.45,.26,9.2,ink);for(let i=0;i<4;i++)b.box(-12.7-i*1.22,7.06,0,.4,.14,4.86,ink)}
+  if(d.extra)d.extra(b,ink);
   return b;
 }
 const POLY_A={
@@ -1871,6 +2016,52 @@ const POLY_B={
  body:[[21,7.6,1.65,4.76,5.24],[17.9,8.8,1.5,5.87,6.34],[12,8.96,1.5,6.36,6.8],[3,8.5,1.5,6.47,6.84],[-7,8.56,1.5,6.5,6.96],[-12.4,9.15,1.62,6.87,7.42],[-17.4,8.7,1.72,6.8,7.02],[-20.4,8,1.88,6.63,6.92]],
  cab:{xf:3,xr:-17.8,wb:7.1,yb:6.79,rf:-2.85,rr:-10.46,wt:5.74,yt:11.46}
 };
+const POLY_GT={ // long bonnet, cabin set back, slim roof
+ axle:[12.6,-11.8],flare:7.3,mir:2.9,
+ body:[[21.5,6.9,1.55,3.8,4.2],[18.7,8.7,1.45,5,5.4],[12.6,9.1,1.5,6.1,6.5],[4,8.5,1.5,6.2,6.75],[-6,8.6,1.5,6.5,7.05],[-12.5,9.4,1.6,7,7.55],[-17.5,8.9,1.7,6.75,7.2],[-20.6,7.8,1.9,6.4,6.9]],
+ cab:{xf:4.6,xr:-16.4,wb:6.9,yb:6.65,rf:-1.9,rr:-8.6,wt:5.1,yt:10.75}
+};
+const POLY_IRON={ // square shoulders, bonnet scoop, twin stripes
+ axle:[12.2,-12],flare:7.9,mir:1.2,
+ body:[[20.7,8.3,1.9,5.7,6.4],[18,9,1.7,6.4,7.1],[12,9.2,1.7,6.9,7.6],[3,8.9,1.7,6.9,7.6],[-7,8.9,1.7,6.9,7.6],[-12.4,9.3,1.8,7.2,8],[-18,9,1.9,7.1,7.8],[-20.6,8.5,2.1,6.8,7.4]],
+ cab:{xf:2.6,xr:-14.4,wb:7.3,yb:7.5,rf:-2.5,rr:-9.8,wt:6,yt:12},
+ extra(b,ink){for(const s of [-1,1]){b.beam([17.8,7.22,2.5*s],[12,7.7,2.5*s],.08,1.05,[.95,.95,.93]);b.beam([12,7.7,2.5*s],[3,7.7,2.5*s],.08,1.05,[.95,.95,.93]);b.beam([-2.6,12.06,2.5*s],[-9.7,12.06,2.5*s],.08,1.05,[.95,.95,.93]);b.beam([-14.8,8.02,2.5*s],[-18,7.9,2.5*s],.08,1.05,[.95,.95,.93]);b.beam([-18,7.9,2.5*s],[-20.5,7.52,2.5*s],.08,1.05,[.95,.95,.93]);b.beam([3,1.9,9*s],[-8,1.9,9.1*s],.6,.5,STEEL,M_METAL)}
+  b.box(8.6,8.2,0,3.2,.75,1.5,ink);b.box(11.8,8.25,0,.15,.5,1.2,[.4,.42,.45],M_METAL)}
+};
+const POLY_RALLY={ // short, tall hatchback with lamp pod and roof wing
+ axle:[11.8,-11.8],flare:8.2,mir:4.6,
+ body:[[19.9,7.9,2.2,5.5,6.1],[17.2,8.9,2,6.3,6.9],[11.8,9.4,2,7,7.6],[4,8.8,2,7.1,7.8],[-7,8.8,2,7.4,8],[-11.8,9.5,2.1,7.8,8.4],[-17,9,2.2,7.8,8.3],[-20,8.3,2.4,7.4,7.9]],
+ cab:{xf:6.4,xr:-18.8,wb:7.4,yb:7.75,rf:.4,rr:-14.2,wt:6.1,yt:13.2},
+ extra(b,ink){b.box(19.9,6.9,0,.8,1.25,6.2,ink);for(const z of [-4.6,-1.55,1.55,4.6])b.box(20.8,6.95,z,.18,.98,1.1,[1,.95,.75],M_GLOW);
+  b.box(-1.8,13.7,0,1.8,.5,1.5,ink);b.box(-16.4,14.2,0,2.2,.3,6.9,PAINT,M_PAINT);for(const s of [-1,1]){b.box(-16,13.6,5.6*s,1.5,.6,.25,ink);b.box(-15.9,2.6,8.9*s,.2,1.8,1.3,[.85,.12,.1]);b.beam([3,5.2,8.92*s],[-7,5.6,8.95*s],.8,.1,[.95,.95,.95])}}
+};
+const POLY_PULSE={ // cab-forward teardrop with lit sills
+ axle:[12.3,-12],flare:7.2,mir:7,wing:true,
+ body:[[21.4,6.3,1.5,3.2,3.6],[18.6,9,1.4,4.4,4.8],[12.3,9.4,1.45,5.7,6],[5,8.2,1.4,5.5,6.1],[-3,8,1.4,5.5,6.2],[-11.4,9.5,1.5,6.8,7.1],[-17.3,9.2,1.6,6.3,6.8],[-20.5,8,1.9,6.2,6.5]],
+ cab:{xf:10,xr:-13.6,wb:6.7,yb:6,rf:2.4,rr:-4.2,wt:4.7,yt:9.9},
+ extra(b,ink){const c=[.25,.95,1];for(const s of [-1,1]){b.beam([7.4,2.5,8.75*s],[-7.4,2.5,8.85*s],.16,.12,c,M_GLOW);b.beam([17,5.2,3.4*s],[10.6,6.12,5.2*s],.1,.22,c,M_GLOW)}b.box(21.45,3.1,0,.12,.12,5.8,c,M_GLOW)}
+};
+/** Open-wheel racer: needle nose, side pods, halo, and wings front and rear. */
+function formulaCar(){
+ const b=new Mesher(7000),ink=[.03,.035,.045],carbon=[.1,.105,.12];
+ polyLoft(b,[[20.6,1,2.5,3.4,3.9],[14.5,1.7,2.6,4.7,5.3],[8,2.5,1.9,5.6,6.3],[3,3.1,1.7,5.9,6.6],[-3,3.1,1.7,6.3,7.4],[-10,2.3,1.8,6,7.1],[-17.6,1.2,2.2,4.5,5]],PAINT,M_PAINT,ink);
+ b.box(-2.5,1.45,0,12.5,.22,6.3,carbon);
+ b.box(20.6,1.85,0,1.5,.2,8.7,PAINT,M_PAINT);b.box(19,2.55,0,.8,.16,8.4,carbon);
+ b.box(-19,10.1,0,1.7,.28,6.7,PAINT,M_PAINT);b.box(-20.4,11.1,0,.8,.24,6.7,carbon);
+ b.box(-18.4,4.9,0,.3,.5,.5,[1,.03,.02],M_GLOW);
+ b.box(.8,6.75,0,2.7,.3,1.75,ink);
+ b.blob(.1,8.2,0,1.75,1.75,[.95,.95,.92],()=>0,0,10,M_PAINT);b.box(1.55,8.25,0,.35,.5,1.05,[.03,.04,.06],M_GLASS);
+ polyLoft(b,[[-1.9,1.35,6.6,8.9,9.9],[-6.5,1.1,6.4,8.4,9.2],[-13,.35,5.6,6.9,7.5]],PAINT,M_PAINT,ink);
+ b.beam([4.8,6.5,0],[3.6,9,0],.28,.28,ink);
+ for(const s of [-1,1]){
+  b.beam([4.4,3.8,4.7*s],[-9,3.2,3.6*s],1.75,1.9,PAINT,M_PAINT,.62);b.box(4.55,3.9,4.7*s,.12,1.2,1.4,ink);
+  b.box(20.1,2.7,8.7*s,2,1,.16,carbon);b.box(-19.2,8.4,6.8*s,2.2,2.9,.18,carbon);b.beam([-16.4,4.6,.7*s],[-18.9,10,.9*s],.5,.16,carbon);
+  b.beam([3.6,9,.2*s],[-.6,9.1,1.9*s],.26,.26,ink);b.beam([-.6,9.1,1.9*s],[-2.2,8,1.7*s],.26,.26,ink);
+  for(const [x,h,w] of [[12.5,4.4,1.9],[12.5,2.9,1.9],[-12,4.6,1.8],[-12,2.9,1.8]]){b.beam([x+2.4,h,w*s],[x,h*.93,7.2*s],.16,.3,carbon);b.beam([x-2.4,h,w*s],[x,h*.93,7.2*s],.16,.3,carbon)}
+  b.beam([5.4,6.6,2.4*s],[5,7.3,4*s],.14,.14,ink);b.box(4.9,7.5,4.4*s,.4,.42,.75,PAINT,M_PAINT);
+ }
+ return b;
+}
 /** MotoGP-style prototype: full fairing with winglets, tail hump, rider tucked in. */
 function gpBike(alt) {
   const b = new Mesher(5000), suit = wardrobe(1), dark = [0.07, 0.07, 0.08], R = 3.5, both = f => { f(-1); f(1); };
@@ -1955,6 +2146,12 @@ VEHICLE_ART[2] = { build: () => gpBike(false), r: 3.5, w: 0.7, bike: true, wheel
 VEHICLE_ART[3] = { build: () => gpBike(true), r: 3.5, w: 0.75, bike: true, wheels: [[8.6, 0], [-8.6, 0]] };
 VEHICLE_ART[4] = { build: () => motoBike(false), rider: () => motoRider(false), r: 4.2, w: 0.8, bike: true, wheels: [[9.4, 0], [-9.4, 0]] };
 VEHICLE_ART[5] = { build: () => motoBike(true), rider: () => motoRider(true), r: 4.2, w: 0.8, bike: true, wheels: [[9.4, 0], [-9.4, 0]] };
+const onAxles = (f, r, z = 9.15) => [[f, z], [f, -z], [r, z], [r, -z]];
+VEHICLE_ART[6] = { build: () => polyCar(POLY_GT), r: 3.3, w: 1.6, wheels: onAxles(12.6, -11.8) };
+VEHICLE_ART[7] = { build: () => polyCar(POLY_IRON), r: 3.5, w: 1.7, wheels: onAxles(12.2, -12) };
+VEHICLE_ART[8] = { build: () => polyCar(POLY_RALLY), r: 3.6, w: 1.5, wheels: onAxles(11.8, -11.8) };
+VEHICLE_ART[9] = { build: formulaCar, r: 3.5, w: 1.9, wheels: onAxles(12.5, -12, 8.6) };
+VEHICLE_ART[10] = { build: () => polyCar(POLY_PULSE), r: 3.3, w: 1.6, wheels: onAxles(12.3, -12) };
 
 /* ==========================================================================
    7b. SANDBOX - build tracks from pieces and drive them with full 3D physics.
@@ -2445,7 +2642,7 @@ const UI = {
       const [v, t] = o.split(':'), b = document.createElement('button'), k = p.dataset.set, val = typeof DEFAULTS[k] === 'string' ? v : JSON.parse(v); b.textContent = t; b.val = val; b.key = k;
       b.onpick = () => { settings[k] = val; saveSettings(); this.sync(); Sound.volume(); R3.cam.snap = true; if (k === 'gfx') Gov.apply(); if (G.mode === 'trial') pickGhosts(); }; p.append(b); }
     TRACKS.forEach((t, i) => { const b = document.createElement('button'); b.className = 'card'; b.innerHTML = `<canvas></canvas><div><b>${t.name}</b><span><i></i><i class="medal"></i></span></div>`; b.onpick = () => { if (settings.track === i && b.getAttribute('aria-pressed') === 'true' && b.__again) return act('start'); for (const c of $('tracks').children) c.__again = false; b.__again = true; settings.track = i; saveSettings(); showroom(); }; $('tracks').append(b); this.preview(b.firstChild, built(i)); });
-    CONFIG.vehicles.forEach((v, i) => { const b = document.createElement('button'); b.innerHTML = `${v.name}<small>${v.note}</small>`; b.onpick = () => { settings.vehicle = i; saveSettings(); if (this.open === 'sandbox') sandHub(); else showroom(); }; $('vehicles').append(b); });
+    CONFIG.vehicles.forEach((v, i) => { const b = document.createElement('button'); b.style.order = v.kind === 'car' ? 0 : 1; b.innerHTML = `${v.name}<small>${v.note}</small>`; b.onpick = () => { settings.vehicle = i; saveSettings(); if (this.open === 'sandbox') sandHub(); else showroom(); }; $('vehicles').append(b); });
     PAINTS.forEach((p, i) => { const b = document.createElement('button'); b.style.background = p.hex; b.setAttribute('aria-label', p.name); b.title = p.name; b.onpick = () => { settings.color = i; saveSettings(); G.player.paint = new Float32Array(hex(p.hex)); this.sync(); }; $('paints').append(b); });
     this.sync();
   },
@@ -2526,7 +2723,7 @@ function gridUp() { const n = G.cars.length; G.cars.forEach((c, i) => placeCar(c
 function rivalBrain(i) { const base = [0.985, 0.955, 0.925, 0.895, 0.86][i] + [-0.05, 0, 0.025][settings.rivals]; return makeBrain(G.trk, { pace: base, wobble: 4 + i * 2, phase: i * 1.7 }, SPECS[settings.vehicle]); }
 
 function attract() { // menu backdrop: rivals circulating
-  setTrack(settings.track); G.phase = 'attract'; G.paused = false; G.mode = 'race'; G.cars = []; for (let i = 0; i < 4; i++) { const c = newCar(i, (settings.color + i) % 6); c.brain = makeBrain(G.trk, { pace: i > 1 && !G.trk.dirt ? 1 : 0.9, phase: i * 2, wobble: 8 }, c.spec); G.cars.push(c); }
+  setTrack(settings.track); G.phase = 'attract'; G.paused = false; G.mode = 'race'; G.cars = []; for (let i = 0; i < 4; i++) { const c = newCar(G.trk.dirt ? [4, 8, 5, 8][i] : [0, 9, 6, 10][i], (settings.color + i) % 6); c.brain = makeBrain(G.trk, { pace: 0.92, phase: i * 2, wobble: 8 }, c.spec); G.cars.push(c); }
   G.cars.forEach((c, i) => placeCar(c, G.trk, 900 - i * 90, (i & 1 ? 1 : -1) * 24)); G.player = G.cars[0]; clearFx(); $('hud').hidden = true;
 }
 function showroom() { // track select backdrop: your ride on the start line
@@ -2812,5 +3009,7 @@ UI.show = (id, push) => { if (id === 'select') { $('garage').insertBefore($('pai
   }
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>
+<script src="session.js" data-page="race" defer></script>
 </body>
 </html>

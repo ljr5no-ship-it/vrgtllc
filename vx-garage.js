@@ -41,7 +41,7 @@ const css = `
 @media (prefers-reduced-motion:reduce){#vxgarage *{animation:none!important;transition:none!important}}
 
 `;
-document.head.append(el('style', null, css)); if (!document.querySelector('link[href="vx-ui.css"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = 'vx-ui.css'; document.head.prepend(l); }
+document.head.append(el('style', null, css)); if (!document.querySelector('link[href="vx-ui.css?v=20261217b"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = 'vx-ui.css'; document.head.prepend(l); }
 
 /* ---------- icons ---------- */
 const I = {

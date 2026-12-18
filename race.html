@@ -2904,13 +2904,13 @@ function boot() {
 // Boot after the vx-*.js extension scripts below have run.
 document.addEventListener('DOMContentLoaded', () => { for (const f of VX.beforeBoot) try { f(); } catch (e) { console.error(e); } boot(); for (const f of VX.afterBoot) try { f(); } catch (e) { console.error(e); } });
 </script>
-<script src="vx-cars.js"></script>
-<script src="vx-garage.js"></script>
-<script src="vx-shell.js"></script>
-<script src="vx-feel.js"></script>
-<script src="vx-prog.js"></script>
+<script src="vx-cars.js?v=20261217b"></script>
+<script src="vx-garage.js?v=20261217b"></script>
+<script src="vx-shell.js?v=20261217b"></script>
+<script src="vx-feel.js?v=20261217b"></script>
+<script src="vx-prog.js?v=20261217b"></script>
 <!--vx-game-->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>
-<script src="session.js" data-page="race" defer></script>
+<script src="session.js?v=20261217b" data-page="race" defer></script>
 </body>
 </html>

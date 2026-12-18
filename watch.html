@@ -35,8 +35,10 @@
 <link rel="stylesheet" href="vx-community.css?v=20261218e">
 <link rel="stylesheet" href="vx-release.css?v=20261219b">
 <link rel="stylesheet" href="vx-theme.css?v=20261220a">
+<link rel="stylesheet" href="vx-site2.css?v=20261222a">
 </head>
-<body class="vx-community vx-site vx-watch vx-release">
+<body class="vx-community vx-site vx-watch vx-release site2">
+<div id="lobby">
 <header class="top">
   <a class="logo" data-text="VergentX" href="index.html"><span>Vergent<b>X</b></span></a>
   <nav aria-label="Main"><a href="index.html#play">Play</a><a href="watch.html" aria-current="page">Watch</a><a href="index.html#settings">Settings</a></nav>
@@ -44,20 +46,21 @@
 </header>
 <main>
   <section>
-    <div class="community-title"><h1 class="watch-title">Watch</h1></div>
+    <div class="w-head"><small>Watch</small><h1 class="watch-title">Watch together</h1><p>Paste a YouTube link. Copy the page link to send it to a friend.</p></div>
     <form id="open">
       <input class="input" id="link" aria-label="YouTube link" placeholder="Paste a YouTube link" autocomplete="off" spellcheck="false">
-      <button class="btn go">Watch</button>
+      <button class="btn go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch</button>
     </form>
     <p id="msg" class="error" role="status"></p>
-    <div id="screen"><p class="watch-empty">Your video will appear here.</p></div>
+    <div id="screen"><p class="watch-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg>Your video will appear here.</p></div>
     <div id="under" hidden><h1 id="title"></h1><button class="btn small" id="copy">Copy link to this page</button><a class="btn small" id="out" target="_blank" rel="noopener">Open on YouTube</a></div>
     <div id="past" hidden><h2>Recently watched</h2><div id="recent"></div></div>
   </section>
   <aside><div class="plate"><header><h2>Online now</h2><span id="whoCount"></span></header><ul class="people" id="who"></ul><p class="empty" id="whoNote"></p></div></aside>
 </main>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="session.js?v=20261218g" data-page="watch"></script>
+<script src="session.js?v=20261222a" data-page="watch"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), KEY = 'vrgtllc.watch';

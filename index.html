@@ -123,14 +123,15 @@
 </style>
 <link rel="stylesheet" href="vx-release.css?v=20261219b">
 <link rel="stylesheet" href="vx-theme.css?v=20261220a">
+<link rel="stylesheet" href="vx-site2.css?v=20261222a">
 </head>
-<body class="vx-release">
+<body class="vx-release site2">
 <section id="login" hidden>
   <div class="bg" role="img" aria-label="Racing cars on the start line of Sunset Coast"></div>
   <div class="rail"></div>
   <div class="side">
     <h1 class="logo"><span>Vergent<b>X</b></span></h1>
-    <p class="tag">Track racing and robot fights. One VergentX account.</p>
+    <p class="tag">Race supercars and dirt bikes, fight robots, and race your friends. One account for every game.</p>
     <form id="form" class="plate" novalidate>
       <div class="tabs" role="tablist"><button type="button" role="tab" id="tabIn" aria-selected="true">Sign in</button><button type="button" role="tab" id="tabUp" aria-selected="false">Create account</button></div>
       <label class="field"><span>Username</span><input id="user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20"></label>
@@ -139,6 +140,7 @@
       <p id="error" class="error" role="alert"></p>
       <button class="btn go" id="submit">Sign in</button>
     </form>
+    <ul class="l-feats" aria-label="What is inside"><li><b>8</b> race modes</li><li><b>Coins</b> for every win</li><li><b>Codes</b> to race friends</li></ul>
     <p class="foot" id="foot" hidden><i class="dot on"></i><span id="count"></span></p>
   </div>
 </section>
@@ -147,17 +149,18 @@
   <header class="top">
     <a class="logo" data-text="VergentX" href="#play"><span>Vergent<b>X</b></span></a>
     <nav aria-label="Main"><a href="#play">Play</a><a href="watch.html">Watch</a><a href="#settings">Settings</a><a id="adminLink" href="#admin" hidden>Admin</a></nav>
-    <div class="me"><i class="ava" id="myFace" aria-hidden="true"></i><b id="name"></b><span class="admin" id="adminTag" hidden>Admin</span><button class="btn small" id="leave">Sign out</button></div>
+    <div class="me"><i class="ava" id="myFace" aria-hidden="true"></i><span class="me-stats" id="meStats" hidden></span><b id="name"></b><span class="admin" id="adminTag" hidden>Admin</span><button class="btn small" id="leave">Sign out</button></div>
   </header>
   <main>
     <div>
       <section class="view" id="play">
         <h2>Games</h2>
         <div id="tiles">
-          <a class="tile big" href="race.html" style="background-image:url(art-apex-lobby.jpg)"><i class="stat" id="race"></i><b>Apex Riot</b><span>Race rivals and chase lap times across paved circuits and dirt tracks.</span><span class="tile-actions"><span class="btn go">Play Apex Riot <span aria-hidden="true">↗</span></span><small data-plays="race" hidden></small></span></a>
+          <a class="tile big" href="race.html" style="background-image:url(art-apex-lobby.jpg)"><i class="stat" id="race"></i><span class="hero-chips" id="heroChips"></span><b>Apex Riot</b><span>Start in the Revuelto, win races for coins, and level up to the Jesko and the Chiron.</span><span class="tile-actions"><span class="btn go">Play Apex Riot <span aria-hidden="true">↗</span></span><small data-plays="race" hidden></small></span></a>
           <a class="tile" href="shooter.html" style="background-image:url(art-boltbreakers-arena.jpg)"><i class="stat" id="shoot" hidden></i><b>Boltbreakers</b><span>Survive waves of robots or race the clock.</span><span class="tile-actions"><span class="btn go">Play Boltbreakers <span aria-hidden="true">↗</span></span><small data-plays="shooter" hidden></small></span></a>
 
-          <a class="tile wide" id="tube" href="watch.html" style="background-image:url(art-watch.jpg)"><b>Watch</b><span>Paste a YouTube link and play it here.</span><span class="tile-actions"><span class="btn go">Watch</span></span></a>
+          <a class="tile plain" href="race.html?duel=1"><span class="card-ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c.6-3.6 2.8-5.6 5.5-5.6s4.9 2 5.5 5.6M14 15c.9-.6 1.9-.9 3-.9 2.3 0 4 1.6 4.5 4.9"/></svg></span><b>Race a friend</b><span>Make a race, send the code, race head to head.</span><span class="tile-actions"><span class="btn go">Get a code</span></span></a>
+          <a class="tile" id="tube" href="watch.html"><span class="card-ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><b>Watch</b><span>Paste a YouTube link and play it here.</span><span class="tile-actions"><span class="btn go">Watch</span></span></a>
         </div>
       </section>
 
@@ -166,6 +169,7 @@
       <section class="view" id="settings" hidden>
         <h2>Settings</h2>
         <div class="settings-layout">
+          <section class="plate settings-panel" aria-labelledby="acctSettings"><h3 id="acctSettings">Account</h3><div class="acct-row"><i class="ava" id="acctFace"></i><div><b id="acctName"></b><small id="acctLine"></small></div><button type="button" id="acctOut">Sign out</button></div></section>
           <section class="plate settings-panel" aria-labelledby="displaySettings">
             <h3 id="displaySettings">Display</h3>
             <label class="settings-toggle">
@@ -174,7 +178,7 @@
             </label>
           </section>
           <section class="plate settings-panel" aria-labelledby="gameSettings">
-            <h3 id="gameSettings">Game settings</h3>
+            <h3 id="gameSettings">Games</h3>
             <a class="settings-link" href="race.html#settings"><span><strong>Apex Riot</strong><small>Graphics, audio, and driving controls</small></span><span aria-hidden="true">&#8250;</span></a>
             <a class="settings-link" href="shooter.html#settings"><span><strong>Boltbreakers</strong><small>Graphics, audio, and controls</small></span><span aria-hidden="true">&#8250;</span></a>
           </section>
@@ -196,7 +200,7 @@
 <p id="toast" class="plate" role="status" hidden></p>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="session.js?v=20261218g" data-page="home"></script>
+<script src="session.js?v=20261222a" data-page="home"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), el = (t, cls, text) => { const e = document.createElement(t); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -207,8 +211,8 @@ let toastT; function toast(t) { $('toast').textContent = t; $('toast').hidden = 
 /* ---------- scores on the game tiles ---------- */
 function scores() {
   let n = 0, best = null; const g = read('afterimage.v2.goals') || {}, dirt = ['mx', 'timber', 'quarry', 'dunes'];
-  for (const id of ['meadow', 'canyon', 'glacier', 'neon', 'coast', 'sakura', 'bowl', ...dirt]) if (Array.isArray(g[id])) for (const k of dirt.includes(id) ? ['win', 'flips', 'air', 'combo'] : ['win', 'clean', 'gold', 'combo']) if (g[id].includes(k)) n++;
-  $('race').textContent = n + ' / 44 goals';
+  for (const id of ['meadow', 'canyon', 'glacier', 'coast', 'sakura', 'bowl', ...dirt]) if (Array.isArray(g[id])) for (const k of dirt.includes(id) ? ['win', 'flips', 'air', 'combo'] : ['win', 'clean', 'gold', 'combo']) if (g[id].includes(k)) n++;
+  $('race').textContent = n + ' / 40 goals';
   for (const m of ['canyon', 'neon', 'snow']) { const b = read('scrapstorm.v1.best.waves.' + m); if (b && Number.isFinite(b.s) && Number.isFinite(b.w) && (!best || b.s > best.s)) best = b; }
   $('shoot').hidden = !best; if (best) $('shoot').textContent = 'Best ' + best.s.toLocaleString('en') + ' / wave ' + best.w;
 }
@@ -298,8 +302,18 @@ Site.onUser(async u => {
   const avatar = Site.Look.face(me && me.avatar_url, Site.user.id);
   face($('myFace'), avatar);
   $('adminTag').hidden = $('adminLink').hidden = $('announce').hidden = !Site.isAdmin;
-  refreshPlays();
+  refreshPlays(); stats();
+  face($('acctFace'), avatar); $('acctName').textContent = $('name').textContent;
 });
+$('acctOut').onclick = () => $('leave').click();
+/* level and coins from Apex Riot, shown in the top bar and on the hero card */
+function stats() {
+  const p = read('vx.prog') || {}, xp = +p.xp || 0, coins = +p.coins || 0; let l = 1, x = xp; while (x >= 500 + 220 * (l - 1) && l < 99) { x -= 500 + 220 * (l - 1); l++; }
+  const s = $('meStats'); s.hidden = false; s.innerHTML = '<span>Level <b></b></span><span class="coin"></span>'; s.querySelector('b').textContent = l; s.lastChild.textContent = coins.toLocaleString('en');
+  const h = $('heroChips'); h.textContent = ''; for (const [t, c] of [['Level ' + l, 'acc'], [coins.toLocaleString('en') + ' coins', ''], [l >= 10 ? 'Chiron unlocked' : l >= 5 ? 'Jesko unlocked' : 'Jesko at level 5', '']]) h.append(el('em', c, t));
+  $('acctLine').textContent = 'Level ' + l + ' · ' + coins.toLocaleString('en') + ' coins';
+}
+addEventListener('pageshow', () => { if (Site.user) stats(); });
 </script>
 </body>
 </html>

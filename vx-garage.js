@@ -118,11 +118,15 @@ const RIMS = ['#c9ccd1', '#8a8f98', '#3a3d44', '#15171c', '#e0a100', '#b87333', 
 const NAMES = { '#15171c': 'Gloss black', '#eef0ee': 'White', '#ffd02e': 'Vergent yellow', '#e0a100': 'Gold', '#d81f26': 'Red', '#1668e0': 'Blue', '#45e6c8': 'Mint', '#ff6a13': 'Orange', '#ff3d9a': 'Pink', '#7a3cff': 'Violet', '#12683f': 'Green', '#8a8f98': 'Gunmetal', '#c9ccd1': 'Silver', '#3a3d44': 'Graphite', '#b87333': 'Bronze' };
 PAINTS.forEach(p => { NAMES[p.hex.toLowerCase()] = p.name; });
 const colName = h => NAMES[h] || 'Custom ' + h.toUpperCase();
+const tuneOf = v => (VX.Prog && VX.Prog.tuned ? VX.Prog.tuned(v) : { ...CONFIG.car, ...CONFIG.vehicles[v].tune });
+const baseOf = v => ({ ...CONFIG.car, ...CONFIG.vehicles[v].tune });
+const kmhOf = (v, boost) => Math.round(tuneOf(v)[boost ? 'boostMaxSpeed' : 'maxSpeed'] * CONFIG.car.kmh);
 const KINDS = { car: 'Car', formula: 'Open-wheel racer', gp: 'Superbike', moto: 'Dirt bike' };
 
 /* ---------- state ---------- */
 const STEPS = [
   { id: 'ride', name: 'Ride', icon: I.car, sub: v => CONFIG.vehicles[v].name, cam: { yaw: 0.78, pitch: 0.2 } },
+  { id: 'tune', name: 'Upgrades', icon: I.bolt, sub: v => kmhOf(v) + ' km/h', cam: { yaw: 0.95, pitch: 0.16 } },
   { id: 'paint', name: 'Paint', icon: I.drop, sub: (v, L) => colName(L.paint), cam: { yaw: 0.62, pitch: 0.26 } },
   { id: 'accent', name: 'Accent', icon: I.stripe, sub: (v, L) => colName(L.accent), cam: { yaw: 1.4, pitch: 0.22 } },
   { id: 'wheels', name: 'Wheels', icon: I.wheel, sub: (v, L) => VX.Car.options(v).rims[L.rims], cam: { yaw: 1.05, pitch: 0.08, zoom: 0.84, wheel: true } },
@@ -206,8 +210,23 @@ function body() {
   if (id === 'ride') {
     add(el('div', 'gx-h', 'Cars'));
     const list = (kind) => { const w = el('div'); w.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 4px 8px';
-      CONFIG.vehicles.forEach((o, i) => { if ((o.kind === 'car') !== (kind === 'car')) return; const b = el('button', 'gx-pill'); b.style.cssText = 'border-radius:6px;padding:8px 10px;text-align:left;font-size:14px'; b.textContent = o.name; b.setAttribute('aria-pressed', String(i === S.veh)); b.onpick = () => setRide(i); w.append(b); }); return w; };
+      CONFIG.vehicles.forEach((o, i) => { if ((o.kind === 'car') !== (kind === 'car') || !usable(i)) return; const b = el('button', 'gx-pill'); b.style.cssText = 'border-radius:6px;padding:8px 10px;text-align:left;font-size:14px'; b.textContent = o.name; b.setAttribute('aria-pressed', String(i === S.veh)); b.onpick = () => setRide(i); w.append(b); }); return w; };
     add(list('car')); add(el('div', 'gx-h', 'Bikes')); add(list('bike'));
+  } else if (id === 'tune') {
+    const b = baseOf(S.veh), u = tuneOf(S.veh), up = n => Math.round(n * CONFIG.car.kmh);
+    const hero = add(el('div', 'gx-speed', `<div><small>Top speed</small><b>${up(u.maxSpeed)}</b><em>km/h</em></div><div><small>With boost</small><b>${up(u.boostMaxSpeed)}</b><em>km/h</em></div>`));
+    const gain = up(u.maxSpeed) - up(b.maxSpeed); if (gain > 0) hero.append(el('p', 'gx-gain', `+${gain} km/h from upgrades`));
+    const bars = add(el('div', 'gx-perf'));
+    [['Speed', u.maxSpeed / 700], ['Acceleration', u.accel / 900], ['Grip', u.gripMax / 2400], ['Braking', u.brake / 1300]].forEach(([n, f]) => { const r = el('div', '', `<span>${n}</span><i><s style="--v:${Math.round(Math.min(1, f) * 100)}%"></s></i>`); bars.append(r); });
+    if (!VX.Prog || !VX.Prog.UPG) return;
+    const ups = VX.Prog.upgrades(S.veh), coins = VX.Prog.coins;
+    add(el('div', 'gx-h', VX.Prog.vip ? 'Upgrades · maxed on your account' : `Upgrades · <b class="gx-coin">${coins.toLocaleString()}</b> coins`));
+    VX.Prog.UPG.forEach((g, i) => { const lv = ups[g.id], cost = VX.Prog.upgCost(S.veh, g.id);
+      const r = add(el('div', 'gx-upg', `<div><b></b><small></small></div><span class="gx-pips">${Array.from({ length: VX.Prog.UPG_MAX }, (_, k) => `<i class="${k < lv ? 'on' : ''}"></i>`).join('')}</span><button class="gx-pill"></button>`));
+      r.style.animationDelay = i * 0.05 + 's'; r.querySelector('b').textContent = g.name; r.querySelector('small').textContent = g.note;
+      const btn = r.querySelector('button'); btn.textContent = cost == null ? 'Maxed' : `${cost.toLocaleString()} coins`; btn.disabled = cost == null || coins < cost;
+      if (cost != null && coins < cost) btn.title = 'Win races and set records to earn coins';
+      btn.onpick = () => { if (VX.Prog.buyUpg(S.veh, g.id)) { if (G.player && G.player.veh === S.veh) G.player.spec = VX.Prog.spec(S.veh); toast(`${g.name} upgraded to stage ${lv + 1}`); change(); } }; });
   } else if (id === 'paint') {
     add(el('div', 'gx-h', 'Factory paints'));
     add(swatches(PAINTS.map(p => p.hex), L.paint, h => { L.paint = h; change(); }, PAINT_AT));
@@ -240,7 +259,8 @@ function body() {
 function holdRepeat(row) { for (const b of row.querySelectorAll('.gx-pm')) { let t = null; const stop = () => { clearTimeout(t); clearInterval(t); t = null; };
   b.addEventListener('pointerdown', () => { stop(); t = setTimeout(() => { t = setInterval(() => b.onpick(), 70); }, 380); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, stop); } }
 function right(animate) {
-  const v = CONFIG.vehicles[S.veh], kind = VX.Car.kind(S.veh), st = VX.Car.stats(S.veh), L = draft(), op = VX.Car.options(S.veh), t = { ...CONFIG.car, ...v.tune };
+  const v = CONFIG.vehicles[S.veh], kind = VX.Car.kind(S.veh), st0 = VX.Car.stats(S.veh), L = draft(), op = VX.Car.options(S.veh), t = tuneOf(S.veh), b0 = baseOf(S.veh);
+  const st = { ...st0, top: Math.min(100, Math.round(st0.top * t.maxSpeed / b0.maxSpeed)), accel: Math.min(100, Math.round(st0.accel * t.accel / b0.accel)), grip: Math.min(100, Math.round(st0.grip * t.gripMax / b0.gripMax)) };
   q('.gx-embw').innerHTML = emblem(kind);
   q('.gx-name').textContent = v.name; q('.gx-kind').textContent = KINDS[kind] + ' · ' + v.note;
   const S2 = q('.gx-stats'); if (!S2.children.length) S2.innerHTML = ['TOP', 'ACC', 'GRIP', 'DRIFT', 'DIRT'].map(k => `<div><small>${k}</small><b>0</b><i></i></div>`).join('');
@@ -252,12 +272,12 @@ function right(animate) {
     .map(([a, b]) => `<div>${esc(a)} - <span>${esc(b)}</span></div>`).join('');
 }
 function head(animate) {
-  const st = STEPS[S.step], v = CONFIG.vehicles[S.veh], subs = { ride: `${CONFIG.vehicles.length} rides · <b>${CONFIG.vehicles.filter(o => o.kind === 'car').length}</b> cars, <b>${CONFIG.vehicles.filter(o => o.kind !== 'car').length}</b> bikes`, paint: 'Body colour', accent: 'Stripes, trim and calipers', wheels: 'Rim style and colour', aero: 'Wings and body kits', livery: 'Graphics and race number', review: 'Check it over, then save' };
+  const st = STEPS[S.step], v = CONFIG.vehicles[S.veh], subs = { tune: 'Speed, and coin upgrades for this ride', ride: `<b>${CONFIG.vehicles.filter((o, i) => o.kind === 'car' && usable(i)).length}</b> cars, <b>${CONFIG.vehicles.filter((o, i) => o.kind !== 'car' && usable(i)).length}</b> bikes in your garage`, paint: 'Body colour', accent: 'Stripes, trim and calipers', wheels: 'Rim style and colour', aero: 'Wings and body kits', livery: 'Graphics and race number', review: 'Check it over, then save' };
   q('.gx-title').textContent = st.name === 'Ride' ? 'Choose your ride' : st.name;
   q('.gx-sub').innerHTML = subs[st.id];
   q('.gx-box h3').textContent = v.name; const p = q('.gx-box p'); p.textContent = v.note + ' ' + tip();
 }
-const tip = () => ({ ride: 'Every ride keeps its own build.', paint: 'More factory paints unlock as you finish goals.', accent: 'The accent colour paints stripes, numbers and brake calipers.', wheels: 'Drag the car to look around it.', aero: 'Aero parts are cosmetic: handling stays fair online.', livery: 'Hold + or - to spin through numbers.', review: 'Your build is saved to your account.' })[STEPS[S.step].id];
+const tip = () => ({ tune: 'Upgrades stay with this ride and work in every mode.', ride: 'Every ride keeps its own build.', paint: 'More factory paints unlock as you finish goals.', accent: 'The accent colour paints stripes, numbers and brake calipers.', wheels: 'Drag the car to look around it.', aero: 'Aero parts are cosmetic: handling stays fair online.', livery: 'Hold + or - to spin through numbers.', review: 'Your build is saved to your account.' })[STEPS[S.step].id];
 function render(animate) { rail(); head(animate); body(); right(animate); }
 
 /* ---------- actions ---------- */
@@ -275,7 +295,8 @@ function setRide(i) {
   if (i === S.veh) return; S.veh = i; settings.vehicle = i; saveSettings(); VX.Car.wantModel(i); if (VX.GAME === 'gtk' && VX.gtkSetRide) VX.gtkSetRide(i); else showroom(); VX.Car.dress(G.player, draft());
   S.hist = [JSON.stringify(draft())]; S.histAt = 0; syncTools(); fitCam(); render(true);
 }
-const pickRide = d => setRide((S.veh + d + CONFIG.vehicles.length) % CONFIG.vehicles.length);
+const usable = i => !CONFIG.vehicles[i].hidden && (!VX.Prog || VX.Prog.owns(i));
+const pickRide = d => { const n = CONFIG.vehicles.length; let i = S.veh; for (let k = 0; k < n; k++) { i = (i + d + n) % n; if (usable(i)) return setRide(i); } };
 function save() {
   if (VX.Prog) for (const [v, L] of Object.entries(S.drafts)) for (const k of ['rims', 'livery', 'spoiler', 'kit']) if (VX.Prog.locked(k, L[k]) && VX.Car.get(+v)[k] !== L[k]) { toast('Reach level ' + VX.Prog.needFor(k, L[k]) + ' to unlock that ' + VX.Prog.PARTS[k]); return; }
   for (const [v, L] of Object.entries(S.drafts)) VX.Car.set(+v, L);
@@ -357,3 +378,27 @@ VX.afterBoot.push(() => {
   if (hdr) { const b = el('button', 'btn slim', 'Garage'); b.id = 'gxSelBtn'; b.style.marginLeft = 'auto'; b.onpick = () => open(); hdr.append(b); }
 });
 })();
+
+/* speed readout and upgrades */
+(() => { const s = document.createElement('style'); s.textContent = `
+.gx-speed{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 4px 6px}
+.gx-speed div{padding:14px 16px;border-radius:12px;background:linear-gradient(150deg,rgba(255,208,46,.16),rgba(255,255,255,.03));border:1px solid rgba(255,208,46,.22);animation:gxRise .45s both}
+.gx-speed div+div{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);animation-delay:.06s}
+.gx-speed small{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#aab0c4}
+.gx-speed b{font-size:40px;font-weight:800;line-height:1.05;color:#fff;font-variant-numeric:tabular-nums}
+.gx-speed em{margin-left:6px;font-style:normal;font-size:13px;font-weight:700;color:#ffd02e}
+.gx-gain{grid-column:1/-1;margin:0;font-size:13px;font-weight:700;color:#57e39a}
+.gx-perf{display:grid;gap:8px;margin:12px 4px 16px}
+.gx-perf div{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#cfd3e0}
+.gx-perf i{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.gx-perf s{display:block;height:100%;width:var(--v);border-radius:4px;background:linear-gradient(90deg,#ffb100,#ffd02e);animation:gxGrow .7s cubic-bezier(.2,.8,.2,1) both}
+.gx-upg{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;margin:0 4px 8px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);animation:gxRise .4s both;transition:background .18s,transform .18s}
+.gx-upg:hover{background:rgba(255,255,255,.07);transform:translateX(3px)}
+.gx-upg{grid-template-columns:minmax(0,1fr) auto auto!important;gap:8px!important}.gx-upg b{display:block;font-size:15px;color:#fff}.gx-upg small{display:block;font-size:11.5px;line-height:1.25;color:#9aa1b5}
+.gx-pips{display:flex;gap:4px}.gx-pips i{width:7px;height:16px;border-radius:3px;background:rgba(255,255,255,.12);transform:skewX(-12deg)}
+.gx-pips i.on{background:#ffd02e;box-shadow:0 0 8px rgba(255,208,46,.5)}
+.gx-upg .gx-pill{min-width:0;margin:0!important;padding:8px 10px!important;font-size:12px!important;white-space:nowrap}
+.gx-coin{color:#ffd02e}
+@keyframes gxRise{from{opacity:0;transform:translateY(10px)}}
+@keyframes gxGrow{from{width:0}}
+@media (prefers-reduced-motion:reduce){.gx-speed div,.gx-perf s,.gx-upg{animation:none}}`; document.head.append(s); })();

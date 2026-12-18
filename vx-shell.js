@@ -116,7 +116,7 @@ function setStep(name) {
   if (name === 'track') group = roadGroup(getRide());
   step = name;
   setup.dataset.step = name;
-  tabs.hidden = name !== 'ride';
+  tabs.hidden = true; // one list for every ride
   list.hidden = name !== 'ride';
   $('tracks').hidden = name !== 'track';
   details.hidden = name !== 'track';
@@ -158,18 +158,23 @@ function buildSelect() {
     button.dataset.group = key;
     button.onpick = () => {
       group = key;
-      const chosen = CONFIG.vehicles.findIndex(v => roadGroup(v) === key);
+      const chosen = CONFIG.vehicles.findIndex((v, i) => roadGroup(v) === key && !v.hidden && (!VX.Prog || VX.Prog.owns(i)));
       if (roadGroup(getRide()) !== key && chosen >= 0) choose(chosen);
       syncSelect();
     };
     tabs.append(button);
   }
   list = el('div','setup-rides');
-  for (const [index, vehicle] of CONFIG.vehicles.entries()) {
+  const rank = v => v.kind === 'car' ? 0 : v.moto ? 2 : 1, heads = ['Cars', 'Road bikes', 'Dirt bikes']; let lastRank = -1;
+  for (const [index, vehicle] of [...CONFIG.vehicles.entries()].sort((a, b) => rank(a[1]) - rank(b[1]) || a[0] - b[0])) {
+    if (vehicle.hidden) continue;
+    if (rank(vehicle) !== lastRank) { lastRank = rank(vehicle); list.append(el('div','setup-group',heads[lastRank])); }
     const b = el('button','setup-ride');
+    b.dataset.index = index;
     b.type = 'button';
     b.dataset.group = roadGroup(vehicle);
-    b.append(el('strong','',vehicle.name),el('small','',vehicle.moto ? 'Dirt bike' : vehicle.kind === 'car' ? 'Car' : vehicle.kind === 'formula' ? 'Formula' : 'Road bike'));
+    const tn = VX.Prog && VX.Prog.tuned ? VX.Prog.tuned(index) : { ...CONFIG.car, ...vehicle.tune }; b.append(el('strong','',vehicle.name),el('small','',(vehicle.moto ? 'Dirt bike' : vehicle.kind === 'car' ? 'Car' : vehicle.kind === 'formula' ? 'Formula' : 'Road bike') + ' · ' + Math.round(tn.maxSpeed * CONFIG.car.kmh) + ' km/h'));
+    b.dataset.kind = b.lastChild.textContent;
     b.onpick = () => choose(index);
     list.append(b);
   }
@@ -188,7 +193,9 @@ function buildSelect() {
   g.onpick = () => VX.garage?.open();
   next = el('button','btn go','Choose track');
   next.type = 'button';
-  next.onpick = () => { setStep('track'); title.setAttribute('tabindex','-1'); title.focus(); };
+  next.onpick = () => { const lock = VX.Prog && VX.Prog.price(settings.vehicle);
+    if (lock) { if (lock.coins && VX.Prog.coins >= lock.coins && VX.Prog.buy(settings.vehicle)) { UI.toast(getRide().name + ' is yours.'); try { Sound.jingle(true); } catch (e) { /* muted */ } syncSelect(); } return; }
+    setStep('track'); title.setAttribute('tabindex','-1'); title.focus(); };
   drive = foot.querySelector('[data-a=start]');
   drive.removeAttribute('data-a');
   drive.onpick = () => {
@@ -235,13 +242,21 @@ function syncSelect() {
   if (!list || UI.open !== 'select') return;
   const ride = getRide();
   for (const button of tabs.children) button.setAttribute('aria-pressed', String(button.dataset.group === group));
-  for (const [i, button] of [...list.children].entries()) {
-    button.hidden = button.dataset.group !== group;
+  for (const button of list.querySelectorAll('.setup-ride')) {
+    const i = +button.dataset.index, lock = VX.Prog && VX.Prog.price(i);
+    button.hidden = false;
     button.setAttribute('aria-pressed', String(i === settings.vehicle));
+    button.classList.toggle('locked', !!lock);
+    button.querySelector('small').textContent = lock ? (lock.lvl ? 'Level ' + lock.lvl + (lock.coins ? ' or ' + lock.coins.toLocaleString('en') + ' coins' : '') : lock.coins.toLocaleString('en') + ' coins') : button.dataset.kind;
   }
+  const lock = VX.Prog && VX.Prog.price(settings.vehicle);
+  next.textContent = !lock ? 'Choose track' : lock.coins && VX.Prog.coins >= lock.coins ? 'Buy for ' + lock.coins.toLocaleString('en') + ' coins' : lock.lvl ? 'Locked: level ' + lock.lvl : 'Need ' + lock.coins.toLocaleString('en') + ' coins';
+  next.disabled = !!lock && !(lock.coins && VX.Prog.coins >= lock.coins);
+  next.classList.toggle('buy', !!lock);
+  setup.querySelector('.setup-garage').disabled = !!lock;
   const track = built(settings.track);
-  title.textContent = step === 'ride' ? 'Select a ride' : group === 'dirt' ? 'Dirt tracks' : 'Paved circuits';
-  description.textContent = step === 'ride' ? 'Choose a ride to preview it.' : track.def.name + ' / ' + (track.L * .00011).toFixed(1) + ' km' + (levels[track.def.level] ? ' / ' + levels[track.def.level] : '');
+  title.textContent = step === 'ride' ? 'Choose your ride' : group === 'dirt' ? 'Dirt tracks' : 'Paved circuits';
+  description.textContent = step === 'ride' ? 'Cars race the paved circuits, dirt bikes the dirt tracks.' : track.def.name + ' / ' + (track.L * .00011).toFixed(1) + ' km' + (levels[track.def.level] ? ' / ' + levels[track.def.level] : '');
   stage.firstElementChild.textContent = ride.name;
   const state = VX.Car.modelState(settings.vehicle);
   drive.disabled = state === 'loading';
@@ -251,7 +266,7 @@ function syncSelect() {
 const prevSync = UI.sync.bind(UI);
 UI.sync = function () { const result = prevSync.apply(this, arguments); syncSelect(); syncModel(); return result; };
 const prevShow = UI.show;
-UI.show = function (id) { const from = this.open; const result = prevShow.apply(this, arguments); syncModel();
+UI.show = function (id) { const from = this.open; if (from === 'select' && id !== 'select' && id !== 'vxgarage') VX.Prog?.keepLegal(); const result = prevShow.apply(this, arguments); syncModel();
   if (id === 'pause') { const ghosts = document.querySelector('#pause .pause-ghosts'); if (ghosts) { ghosts.hidden = G.mode !== 'trial'; ghosts.parentElement.classList.toggle('no-ghosts', ghosts.hidden); } }
   if (id === 'select') {
     buildSelect();

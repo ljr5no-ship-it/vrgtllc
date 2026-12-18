@@ -448,20 +448,6 @@ const TRACKS = [
     revision: 2
   },
   {
-    id: "neon",
-    name: "Neon Switchback",
-    theme: "neon",
-    level: 3,
-    grip: 1,
-    hills: 12,
-    blurb: "A long lit straight, a heavy braking zone and two linked direction changes.",
-    half: 103,
-    wall: 176,
-    start: [2000,2560],
-    pts: [[2000,2560],[1050,2560],[460,2340],[280,1810],[450,1320],[930,1110],[1470,1190],[1860,1010],[1980,560],[2400,320],[3010,340],[3550,620],[3890,1050],[3740,1450],[3330,1670],[3210,2060],[3460,2350],[2930,2540]],
-    revision: 2
-  },
-  {
     id: "mx",
     name: "Dust Devil MX",
     theme: "mx",
@@ -1302,7 +1288,7 @@ function loadSettings() {
   if (!['off', 'next', ...MEDALS].includes(s.ghostMedal)) s.ghostMedal = 'next'; if (!['auto', 'low', 'med', 'high'].includes(s.gfx)) s.gfx = 'auto';
   return s;
 }
-let settings = loadSettings();
+let settings = loadSettings(); if (!TRACKS[settings.track]) settings.track = 0; // a saved circuit that was removed
 const saveSettings = () => Store.set('settings', settings);
 
 /** Best laps, one record per track and vehicle. */
@@ -1676,7 +1662,7 @@ void main(){
   if(sp.x>0.&&sp.x<1.&&sp.y>0.&&sp.y<1.&&sp.z<1.){ float b=.0012; sh=0.; for(int i=0;i<4;i++) sh+=texture(uMap,vec3(sp.xy+vec2(float(i&1)-.5,float(i>>1)-.5)*1.6*uTexel,sp.z-b)); sh*=.25;
     vec2 e=abs(sp.xy-.5)*2.; sh=mix(sh,1.,smoothstep(.85,1.,max(e.x,e.y))); }
 #endif
-  float nl=max(dot(N,uSun),0.); vec3 light=uAmb*(.62+.38*N.y)+uSunC*nl*sh;
+  float nl=max(dot(N,uSun),0.); vec3 skyT=mix(vec3(1.),normalize(uSky*uSky+.02)*1.6,.32), gnd=uHor*uHor*.6+.06; float hy=N.y*.5+.5; vec3 light=uAmb*mix(gnd*1.1,skyT,hy)*(.8+.06*hy)+uSunC*1.16*nl*sh; /* sky-tinted shadows, warm bounce from the ground, a harder sun */
   if(uHead>0.){ vec3 d=vW-uHeadP; float l=length(d); float cone=smoothstep(.80,.97,dot(d/l,uHeadD)); light+=vec3(1.,.93,.78)*uHead*cone*1.7*exp(-l*.0042)*(.35+.65*max(dot(N,-d/l),0.)); }
   vec3 col=c*light;
 #ifdef LOW
@@ -1725,8 +1711,10 @@ void main(){ vec2 q=gl_FragCoord.xy*uD; vec2 px=1./vec2(textureSize(uT,0)); vec3
   else { vec2 d=uCut<-1.5?vec2(0.,px.y):vec2(px.x,0.); float w=0.; for(int i=-5;i<=5;i++){ float k=exp(-float(i*i)*.09); c+=texture(uT,q+d*float(i)*1.35).rgb*k; w+=k; } c/=w; } o=vec4(c,1.); }`;
 const FS_F = `#version 300 es
 precision highp float; uniform sampler2D uT,uB1,uB2; uniform vec2 uD; out vec4 o;
-void main(){ vec2 q=gl_FragCoord.xy*uD; vec3 c=texture(uT,q).rgb+texture(uB1,q).rgb*.35+texture(uB2,q).rgb*.45; vec2 v=q-.5; c*=1.-dot(v,v)*.5; c*=1.08;
-  c=clamp((c*(2.2*c+.08))/(c*(2.05*c+.62)+.13),0.,1.); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.1); o=vec4(pow(max(c,0.),vec3(.4545)),1.); }`;
+void main(){ vec2 q=gl_FragCoord.xy*uD; vec3 c=texture(uT,q).rgb+texture(uB1,q).rgb*.35+texture(uB2,q).rgb*.45; vec2 v=q-.5; c*=1.-dot(v,v)*.42; c*=1.16;
+  c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.14);
+  c+=vec3(.014,.005,-.008)*smoothstep(.35,.9,l)+vec3(-.006,0.,.012)*(1.-smoothstep(.04,.35,l)); /* warm highlights, cool shadows */
+  vec3 g=pow(clamp(c,0.,1.),vec3(.4545)); g=mix(g,g*g*(3.-2.*g),.16); o=vec4(g,1.); }`;
 
 /* ---------- pooled particles ---------- */
 const PMAX = 900;
@@ -1894,12 +1882,22 @@ const R3 = {
     const d = c.sus ? -c.sus * 2.6 : 0; m[12] += m[4] * d; m[13] += m[5] * d; m[14] += m[6] * d; // suspension moves the chassis, not the wheels
     gl.uniformMatrix4fv(U.uM, false, m); gl.bindVertexArray(v.body.vao); gl.drawArrays(gl.TRIANGLES, 0, v.body.n);
     if (v.rider) { pose(this.m2, -1, 4.6 + (c.rLift || 0), 0, 0, c.rPitch || 0, c.rRoll || 0); mul(this.m3, m, this.m2); gl.uniformMatrix4fv(U.uM, false, this.m3); gl.bindVertexArray(v.rider.vao); gl.drawArrays(gl.TRIANGLES, 0, v.rider.n); }
+    const R = v.front && v.axis ? this.steerM(v.axis, (c.steer || 0) * 0.34) : null; // dirt bikes: forks and bars turn with the wheel
+    if (R) { mul(this.m3, m, R); gl.uniformMatrix4fv(U.uM, false, this.m3); gl.bindVertexArray(v.front.vao); gl.drawArrays(gl.TRIANGLES, 0, v.front.n); }
     if (far) return;
     m[12] -= m[4] * d; m[13] -= m[5] * d; m[14] -= m[6] * d;
     for (let i = 0; i < v.wheels.length; i++) { const w = v.wheels[i], front = w[0] > 0;
       const wheel = v.wheelPair?.[i] || v.wheel; gl.bindVertexArray(wheel.vao);
-      pose(this.m2, w[0], v.wheelPair ? v.wheelCenters[i] : v.r, w[1], front ? c.steer * 0.42 : 0, 0, 0); pose(this.m3, 0, 0, 0, 0, -c.spin, 0); mul(this.id2 || (this.id2 = mat()), this.m2, this.m3); mul(this.m2, m, this.id2);
+      pose(this.m2, w[0], v.wheelPair ? v.wheelCenters[i] : v.r, w[1], front && !R ? c.steer * 0.42 : 0, 0, 0); pose(this.m3, 0, 0, 0, 0, -c.spin, 0); mul(this.id2 || (this.id2 = mat()), this.m2, this.m3);
+      if (front && R) { mul(this.m3, R, this.id2); mul(this.m2, m, this.m3); } else mul(this.m2, m, this.id2);
       gl.uniformMatrix4fv(U.uM, false, this.m2); gl.drawArrays(gl.TRIANGLES, 0, wheel.n); }
+  },
+  /** Rotation by angle a about the axis {p, d} (d a unit vector), as a column-major matrix. */
+  steerM(ax, a) {
+    const o = this.mR || (this.mR = mat()), [x, y, z] = ax.d, [px, py, pz] = ax.p, c = Math.cos(a), s = Math.sin(a), k = 1 - c;
+    const r00 = k * x * x + c, r01 = k * x * y - s * z, r02 = k * x * z + s * y, r10 = k * x * y + s * z, r11 = k * y * y + c, r12 = k * y * z - s * x, r20 = k * x * z - s * y, r21 = k * y * z + s * x, r22 = k * z * z + c;
+    o[0] = r00; o[1] = r10; o[2] = r20; o[3] = 0; o[4] = r01; o[5] = r11; o[6] = r21; o[7] = 0; o[8] = r02; o[9] = r12; o[10] = r22; o[11] = 0;
+    o[12] = px - (r00 * px + r01 * py + r02 * pz); o[13] = py - (r10 * px + r11 * py + r12 * pz); o[14] = pz - (r20 * px + r21 * py + r22 * pz); o[15] = 1; return o;
   },
   /** Is this vehicle worth drawing, and near enough for wheels? 0 no, 1 far, 2 near. */
   carLod(c) { const B = this.ball || (this.ball = { cx: 0, cy: 0, cz: 0, r: 26 }), C = this.cam; B.cx = c.rx; B.cy = c.rz + 8; B.cz = c.ry; if (!this.visible(B)) return 0; return Math.hypot(c.rx - C.x, c.ry - C.z) > (this.tier ? 1300 : 650) ? 1 : 2; },
@@ -2740,10 +2738,12 @@ function setTrack(i) { const t = built(i); if (G.trk !== t) { SB.env = null; R3.
 function newCar(veh, color) { const c = makeCar(veh); Object.assign(c, { rx: 0, ry: 0, rz: 0, ra: 0, pitch: 0, roll: 0, spin: 0, braking: false, paint: new Float32Array(hex(PAINTS[color].hex)), color, skX: 0, skY: 0, skZ: 0, skOn: false, emit: 0 }); if (VX.dressCar) VX.dressCar(c); return c; }
 /** Grid slot k, counted from the front, staggered in two columns. */
 function gridUp() { const n = G.cars.length; G.cars.forEach((c, i) => placeCar(c, G.trk, n === 1 ? -30 : -36 - i * 40, n === 1 ? 0 : (i & 1 ? 1 : -1) * G.trk.half * 0.4)); }
-function rivalBrain(i) { const base = [0.985, 0.955, 0.925, 0.895, 0.86][i] + [-0.05, 0, 0.025][settings.rivals]; return makeBrain(G.trk, { pace: base, wobble: 4 + i * 2, phase: i * 1.7 }, SPECS[settings.vehicle]); }
+function rivalBrain(i, spec) { const base = [0.985, 0.955, 0.925, 0.895, 0.86][i] + [-0.05, 0, 0.025][settings.rivals]; return makeBrain(G.trk, { pace: base, wobble: 4 + i * 2, phase: i * 1.7 }, spec || SPECS[settings.vehicle]); }
+/** Rivals ride a mix: cars and road bikes on paved circuits, dirt bikes on dirt. Never all the same as yours. */
+function rivalVeh(i) { const dirt = !!G.trk.dirt, pool = CONFIG.vehicles.map((v, k) => [v, k]).filter(([v, k]) => !v.hidden && (dirt ? !!v.moto : !v.moto) && (!VX.Car || VX.Car.modelState(k) !== 'error')).map(([, k]) => k); if (!pool.length) return settings.vehicle; const others = pool.filter(k => k !== settings.vehicle), list = others.length >= 3 ? others : pool, seed = (G.trk.id.length * 7 + settings.track * 3) % list.length; return list[(seed + i) % list.length]; }
 
 function attract() { // menu backdrop: rivals circulating
-  setTrack(settings.track); G.phase = 'attract'; G.paused = false; G.mode = 'race'; G.cars = []; for (let i = 0; i < 4; i++) { const c = newCar(G.trk.dirt ? [4, 8, 5, 8][i] : [0, 9, 6, 10][i], (settings.color + i) % 6); c.brain = makeBrain(G.trk, { pace: 0.92, phase: i * 2, wobble: 8 }, c.spec); G.cars.push(c); }
+  setTrack(settings.track); G.phase = 'attract'; G.paused = false; G.mode = 'race'; G.cars = []; for (let i = 0; i < 4; i++) { const c = newCar(G.trk.dirt ? [4, 5, 4, 5][i] : [0, 10, 6, 0][i], (settings.color + i) % 6); c.brain = makeBrain(G.trk, { pace: 0.92, phase: i * 2, wobble: 8 }, c.spec); G.cars.push(c); }
   G.cars.forEach((c, i) => placeCar(c, G.trk, 900 - i * 90, (i & 1 ? 1 : -1) * 24)); G.player = G.cars[0]; clearFx(); $('hud').hidden = true;
 }
 function showroom() { // track select backdrop: your ride on the start line
@@ -2755,7 +2755,7 @@ function queueMedals() { const v = settings.vehicle, med = medalsFor(G.trk, v), 
 function startSession(mode) {
   if (typeof Site !== 'undefined') Site.recordPlay().catch(() => {});
   G.mode = mode; setTrack(settings.track); $('apexTrackLabel').textContent = G.trk.def.name; medalsFor(G.trk, settings.vehicle); G.cars = [];
-  if (mode === 'race') for (let i = 0; i < CONFIG.race.rivals; i++) { const c = newCar(settings.vehicle, (settings.color + 1 + i) % 6); c.brain = rivalBrain(i); c.name = ['Okafor', 'Lindqvist', 'Moreau', 'Tanaka', 'Reyes'][i]; G.cars.push(c); }
+  if (mode === 'race') for (let i = 0; i < CONFIG.race.rivals; i++) { const c = newCar(rivalVeh(i), (settings.color + 1 + i) % 6); c.brain = rivalBrain(i, c.spec); c.name = ['Okafor', 'Lindqvist', 'Moreau', 'Tanaka', 'Reyes'][i]; G.cars.push(c); }
   G.player = newCar(settings.vehicle, settings.color); G.player.name = 'You'; G.cars.push(G.player);
   G.laps = []; G.lastGhost = null; G.lastTime = null; G.sessionBest = null; G.startMedal = medalOf(medalsFor(G.trk, settings.vehicle), recordFor(G.trk, settings.vehicle).time); UI.show(null, false); $('hud').hidden = false; UI.buildMap(G.trk); buildRacingLine(G.trk); restart(false);
   if(!Store.get('tip.'+mode)){UI.toast('Drift: hold Space into a turn, or hold gas and tap brake. Release a charged drift for boost.');Store.set('tip.'+mode,1);}
@@ -3058,15 +3058,18 @@ function boot() {
 // Boot after the vx-*.js extension scripts below have run.
 document.addEventListener('DOMContentLoaded', () => { for (const f of VX.beforeBoot) try { f(); } catch (e) { console.error(e); } boot(); for (const f of VX.afterBoot) try { f(); } catch (e) { console.error(e); } });
 </script>
-<script src="vx-cars.js?v=20261220b"></script>
-<script src="vx-net.js?v=20261218d"></script>
-<script src="vx-garage.js?v=20261220a"></script>
-<script src="vx-shell.js?v=20261220a"></script>
+<script src="vx-cars.js?v=20261222a"></script>
+
+<script src="vx-garage.js?v=20261222a"></script>
+<script src="vx-shell.js?v=20261222a"></script>
 <script src="vx-feel.js?v=20261218d"></script>
-<script src="vx-prog.js?v=20261218d"></script>
+<script src="vx-prog.js?v=20261222a"></script>
+<script src="vx-modes.js?v=20261222a"></script>
+<script src="vx-ui2.js?v=20261222a"></script>
+<script src="vx-duel.js?v=20261222a"></script>
 
 <!--vx-game-->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>
-<script src="session.js?v=20261218g" data-page="race" defer></script>
+<script src="session.js?v=20261222a" data-page="race" defer></script>
 </body>
 </html>

@@ -164,16 +164,19 @@ const Site = (() => {
     }
   };
   function show(text, revision) {
-    let bar = document.getElementById('vx-notice'); const seen = (() => { try { return localStorage.getItem('vx.notice.seen'); } catch (e) { return null; } })();
-    if (!text || seen === revision) { if (bar) bar.hidden = true; return; }
+    // the current announcement shows on every page load; dismissing it only hides it on this page
+    let bar = document.getElementById('vx-notice');
+    if (!text) { if (bar) bar.hidden = true; return; }
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'vx-notice'; bar.setAttribute('role', 'status');
       bar.innerHTML = '<b>Announcement</b><p></p><button type="button" aria-label="Dismiss announcement">OK</button>';
-      const css = document.createElement('style'); css.textContent = '#vx-notice{position:fixed;z-index:2147483000;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + var(--vx-notice-top,0px));transform:translateX(-50%);width:min(620px,calc(100vw - 24px));display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:12px 12px 13px 20px;background:rgba(9,13,34,.94);border-radius:10px;box-shadow:inset 0 0 0 1px rgba(170,185,255,.16),inset 3px 0 #ffd02e,0 14px 40px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#f3f5fb;font:600 15px/1.4 Bahnschrift,"DIN Alternate","Segoe UI",Arial,sans-serif;font-stretch:88%;animation:vxdrop .45s cubic-bezier(.2,.8,.2,1)}#vx-notice b{color:#ffd02e;text-transform:uppercase;letter-spacing:.16em;font-size:11px}#vx-notice p{grid-column:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#vx-notice button{grid-row:1/3;grid-column:2;border:0;border-radius:6px;padding:9px 16px;background:#141b44;box-shadow:inset 0 0 0 1px rgba(170,185,255,.22);color:#f3f5fb;font:700 12px Bahnschrift,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}#vx-notice button:hover{background:#ffd02e;color:#151000}@keyframes vxdrop{from{translate:0 -24px;opacity:0}}';
+      const css = document.createElement('style'); css.textContent = '#vx-notice{position:fixed;z-index:2147483000;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + var(--vx-notice-top,0px));transform:translateX(-50%);width:min(620px,calc(100vw - 24px));display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:12px 12px 13px 20px;background:rgba(9,13,34,.94);border-radius:10px;box-shadow:inset 0 0 0 1px rgba(170,185,255,.16),inset 3px 0 #ffd02e,0 14px 40px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#f3f5fb;font:600 15px/1.4 Bahnschrift,"DIN Alternate","Segoe UI",Arial,sans-serif;font-stretch:88%;animation:vxdrop .45s cubic-bezier(.2,.8,.2,1)}#vx-notice b{color:#ffd02e;text-transform:uppercase;letter-spacing:.16em;font-size:11px}#vx-notice p{grid-column:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#vx-notice button{grid-row:1/3;grid-column:2;border:0;border-radius:6px;padding:9px 16px;background:#141b44;box-shadow:inset 0 0 0 1px rgba(170,185,255,.22);color:#f3f5fb;font:700 12px Bahnschrift,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}#vx-notice button:hover{background:#ffd02e;color:#151000}@keyframes vxdrop{from{translate:0 -24px;opacity:0}}#vx-notice.vx-out{animation:vxup .42s cubic-bezier(.5,0,.8,.4) forwards}@keyframes vxup{to{translate:0 -28px;opacity:0}}';
       document.head.append(css); const lobbyHeader = page === 'home' && document.querySelector('#lobby .top'); if (lobbyHeader) lobbyHeader.after(bar); else document.body.append(bar);
       bar.querySelector('button').onclick = () => { bar.hidden = true; try { localStorage.setItem('vx.notice.seen', bar.dataset.t); } catch (e) { /* storage off */ } };
     }
-    bar.dataset.t = revision; bar.querySelector('p').textContent = text; bar.hidden = false;
+    bar.dataset.t = revision; bar.querySelector('p').textContent = text; bar.hidden = false; bar.classList.remove('vx-out');
+    // slide in, stay a few seconds, slide away; a new announcement brings it back
+    clearTimeout(bar._t); clearTimeout(bar._h); bar._t = setTimeout(() => { bar.classList.add('vx-out'); bar._h = setTimeout(() => { bar.hidden = true; bar.classList.remove('vx-out'); }, 420); }, 5000);
   }
 
   /* ---------- your look: an avatar picture, and rider and car colours the games read ---------- */

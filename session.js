@@ -70,7 +70,7 @@ const Site = (() => {
   function gate(u) {
     if (!gated) return true;
     if (u && !u.is_anonymous) { document.documentElement.classList.remove('vx-wait'); return true; }
-    location.replace('index.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search + location.hash));
+    location.replace('index.html?v=20261222b&next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search + location.hash));
     return false;
   }
   if (gated && !db) { document.documentElement.classList.remove('vx-wait'); addEventListener('DOMContentLoaded', () => { document.body.innerHTML = '<p style="font:600 20px/1.5 sans-serif;color:#fff;padding:40px;max-width:36em">VergentX needs its account service, which could not be loaded. Check your connection, then reload.</p>'; }); }

@@ -1,38 +1,46 @@
 'use strict';
-/* Accounts and "who is online", shared by every page.
+/* VergentX accounts, shared by every page: sign-in, who is online, friends, chat, announcements and your look.
    Uses the same backend as the VergentGames community site, so one account works on both.
-   The key below is the public browser key; access is controlled by the database's own rules. */
+   The key below is the public browser key; what each person may read or change is enforced by the database's own rules. */
 const Site = (() => {
   const URL_ = 'https://nduqwzfszygscsdmkxlp.supabase.co', KEY = 'sb_publishable_s26i_co_VWYz01Exw1J2lg_nodyE_Wo';
-  const DOING = { home: 'In the lobby', race: 'Racing in Apex Riot', shooter: 'Playing Boltbreakers', watch: 'Watching YouTube' };
-  const page = document.currentScript.dataset.page;
+  const ADMIN = 'kryzixs'; // this account's announcements reach everyone; only its owner can change them
+  const DOING = { home: 'In the lobby', race: 'Racing in Apex Riot', gtk: 'Cruising in GTK', shooter: 'Playing Boltbreakers', watch: 'Watching YouTube' };
+  const script = document.currentScript, page = script.dataset.page, gated = page !== 'home';
   let db = null;
-  try { db = window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }); } catch (e) { /* the library was blocked: pages still work, without accounts */ }
+  try { db = window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }); } catch (e) { /* the library was blocked */ }
 
-  const people = new Map(), watchers = new Set();
-  let user = null, channel = null, channelFor, online = [], live = false;
+  const people = new Map(), watchers = new Set(), userFns = new Set();
+  let user = null, me = null, channel = null, channelFor, online = [], live = false, extra = {};
 
   const need = () => { if (!db) throw new Error('The sign-in service could not be loaded. Check your connection and reload.'); };
   const tell = () => { for (const f of watchers) f(online, live); };
+  const ok = async q => { const { data, error } = await q; if (error) throw new Error(friendly(error)); return data; };
 
-  /** Look up names we have not seen yet. Only signed-in visitors may read them. */
+  /* ---------- profiles ---------- */
+  const COLS = 'id,username,display_name,avatar_url,is_guest,status';
   async function names(ids) {
-    const want = user ? ids.filter(id => !people.has(id)) : [];
-    if (!want.length) return;
-    const { data } = await db.from('profiles').select('id,username,display_name,is_guest').in('id', want.slice(0, 200));
-    for (const p of data || []) people.set(p.id, p);
+    const want = user ? [...new Set(ids)].filter(id => id && !people.has(id)) : [];
+    for (let i = 0; i < want.length; i += 150) { const data = await ok(db.from('profiles').select(COLS).in('id', want.slice(i, i + 150))); for (const p of data || []) people.set(p.id, p); }
   }
+  const nameOf = p => p ? p.display_name || p.username : 'Player';
+  async function byName(name) {
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return null;
+    const rows = await ok(db.from('profiles').select(COLS).ilike('username', name.replace(/_/g, '\\_')).limit(2));
+    const p = (rows || []).find(r => r.username.toLowerCase() === name.toLowerCase()); if (p) people.set(p.id, p); return p || null;
+  }
+
+  /* ---------- presence: one shared channel, also tells others which race room you are in ---------- */
   async function sync(ch) {
     const state = ch.presenceState(), ids = Object.keys(state);
     try { await names(ids); } catch (e) { /* show them without a name */ }
     if (ch !== channel) return;
     online = ids.map(id => {
-      const p = people.get(id), at = state[id].map(m => m.page).filter(k => Object.hasOwn(DOING, k)).pop();
-      return { id, name: p ? p.display_name || p.username : 'Player', guest: !!(p && p.is_guest), me: !!user && id === user.id, doing: at ? DOING[at] : 'On VergentGames' };
+      const p = people.get(id), metas = state[id], m = metas[metas.length - 1] || {}, at = metas.map(x => x.page).filter(k => Object.hasOwn(DOING, k)).pop();
+      return { id, name: nameOf(p), avatar: p && p.avatar_url || '', guest: !!(p && p.is_guest), me: !!user && id === user.id, page: at || '', room: typeof m.room === 'string' ? m.room.slice(0, 12) : '', doing: at ? DOING[at] : 'On VergentGames' };
     }).sort((a, b) => b.me - a.me || a.guest - b.guest || a.name.localeCompare(b.name));
     live = true; tell();
   }
-  /** Join the shared presence channel. Signed-out visitors only listen. */
   function connect() {
     const who = user ? user.id : null;
     if (!db || (channel && channelFor === who)) return;
@@ -41,44 +49,214 @@ const Site = (() => {
     const ch = channel = db.channel('vg-presence', who ? { config: { presence: { key: who } } } : undefined);
     ch.on('presence', { event: 'sync' }, () => { sync(ch); }).subscribe(status => {
       if (ch !== channel) return;
-      if (status === 'SUBSCRIBED') { if (who) ch.track({ at: Date.now(), page }); }
-      else { live = false; tell(); }
+      if (status === 'SUBSCRIBED') { if (who) ch.track({ at: Date.now(), page, ...extra }); } else { live = false; tell(); }
     });
   }
 
+  /* ---------- sign-in ---------- */
   const email = name => name.toLowerCase() + '@vergent.local';
-  const friendly = error => {
+  function friendly(error) {
     const m = error && error.message || '';
     if (/invalid login/i.test(m)) return 'Wrong username or password.';
     if (/already registered/i.test(m)) return 'That username is taken.';
-    if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a minute, then try again.';
-    if (/fetch|network|timeout/i.test(m)) return 'The sign-in server could not be reached. Check your connection.';
+    if (/rate.?limit|too many/i.test(m)) return 'Too many tries. Wait a minute, then try again.';
+    if (/fetch|network|timeout/i.test(m)) return 'The server could not be reached. Check your connection.';
+    if (/row-level|permission/i.test(m)) return 'You are not allowed to do that.';
     return m || 'Something went wrong. Try again.';
-  };
+  }
   const run = async job => { need(); const { data, error } = await job(); if (error) throw new Error(friendly(error)); return data; };
 
-  return {
-    ok: !!db,
-    get user() { return user; },
-    /** Calls back with the user, or null, now and whenever it changes. */
-    onUser(fn) {
-      if (!db) { fn(null); return; }
-      let last;
-      const set = session => { const next = session ? session.user : null, id = next ? next.id : null; user = next; if (id === last) return; last = id; connect(); fn(next); };
-      db.auth.onAuthStateChange((event, session) => setTimeout(() => set(session), 0)); // the library asks for no calls inside this callback
+  /** Pages other than the sign-in page need a real account: anyone else is sent there and comes back after. */
+  function gate(u) {
+    if (!gated) return true;
+    if (u && !u.is_anonymous) { document.documentElement.classList.remove('vx-wait'); return true; }
+    location.replace('index.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search + location.hash));
+    return false;
+  }
+  if (gated && !db) { document.documentElement.classList.remove('vx-wait'); addEventListener('DOMContentLoaded', () => { document.body.innerHTML = '<p style="font:600 20px/1.5 sans-serif;color:#fff;padding:40px;max-width:36em">VergentX needs its account service, which could not be loaded. Check your connection, then reload.</p>'; }); }
+
+  let lastId, started = false;
+  function start() {
+    if (started || !db) return; started = true;
+    db.auth.onAuthStateChange((event, session) => setTimeout(async () => { // the library asks for no calls inside this callback
+      let next = session ? session.user : null;
+      if (next && next.is_anonymous) { await db.auth.signOut({ scope: 'local' }).catch(() => {}); next = null; } // guests must now make an account
+      if (!gate(next)) return;
+      const id = next ? next.id : null; user = next; if (id === lastId) return; lastId = id; me = null;
+      if (id) { try { await names([id]); me = people.get(id) || null; } catch (e) { /* keep going */ } }
+      connect(); Social.reset(); Notice.check();
+      for (const f of userFns) f(next);
+    }, 0));
+  }
+
+  /* ---------- friends ---------- */
+  const Social = {
+    list: [], fns: new Set(), ch: null, dmFns: new Set(),
+    reset() {
+      if (this.ch) { db.removeChannel(this.ch); this.ch = null; } this.list = [];
+      if (!user) return this.tell();
+      this.ch = db.channel('vx-mine-' + user.id)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, () => this.load())
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'recipient_id=eq.' + user.id }, async e => { const m = e.new; try { await names([m.author_id]); } catch (x) { /* nameless */ } for (const f of this.dmFns) f(m); })
+        .subscribe();
+      this.load();
     },
-    onOnline(fn) { watchers.add(fn); fn(online, live); },
-    async myName() {
-      for (let i = 0; i < 5 && user; i++) { await names([user.id]); const p = people.get(user.id); if (p) return p.display_name || p.username; await new Promise(r => setTimeout(r, 400)); }
-      return 'Player';
+    async load() {
+      if (!user) return;
+      try { const rows = await ok(db.from('friendships').select('id,requester_id,addressee_id,status,created_at')); await names(rows.flatMap(r => [r.requester_id, r.addressee_id]));
+        this.list = rows.map(r => { const other = r.requester_id === user.id ? r.addressee_id : r.requester_id, p = people.get(other); return { id: r.id, user: other, name: nameOf(p), avatar: p && p.avatar_url || '', state: r.status === 'accepted' ? 'friend' : r.requester_id === user.id ? 'sent' : 'asked' }; }).sort((a, b) => a.name.localeCompare(b.name));
+      } catch (e) { /* keep the old list */ }
+      this.tell();
     },
+    tell() { for (const f of this.fns) f(this.list); }
+  };
+
+  /* ---------- chat: the shared lobby room, and private messages between friends ---------- */
+  const Chat = {
+    room: null,
+    async lobby() {
+      if (this.room) return this.room;
+      const rows = await ok(db.from('rooms').select('id,name,is_private').eq('is_private', false).order('created_at', { ascending: true }).limit(20));
+      const r = (rows || []).find(x => /lobby/i.test(x.name)) || (rows || [])[0]; if (!r) throw new Error('There is no public chat room yet.'); return this.room = r;
+    },
+    async history(q) {
+      let s = db.from('messages').select('id,author_id,recipient_id,room_id,body,created_at,deleted_at').order('created_at', { ascending: false }).limit(60);
+      s = q.room ? s.eq('room_id', q.room) : s.is('room_id', null).or(`and(author_id.eq.${user.id},recipient_id.eq.${q.dm}),and(author_id.eq.${q.dm},recipient_id.eq.${user.id})`);
+      const rows = (await ok(s)).reverse(); await names(rows.map(m => m.author_id)); return rows;
+    },
+    listen(q, fn) {
+      const ch = db.channel('vx-chat-' + (q.room || q.dm) + '-' + Math.random().toString(36).slice(2, 8));
+      if (q.room) ch.on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: 'room_id=eq.' + q.room }, async e => { const m = e.new; if (!m || !m.id) return; try { await names([m.author_id]); } catch (x) { /* nameless */ } fn(m, e.eventType); });
+      else ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'author_id=eq.' + user.id }, e => { if (e.new.recipient_id === q.dm) fn(e.new, 'INSERT'); });
+      ch.subscribe(); const mine = m => { if (!q.room && m.author_id === q.dm) fn(m, 'INSERT'); }; Social.dmFns.add(mine);
+      return () => { db.removeChannel(ch); Social.dmFns.delete(mine); };
+    },
+    send(q, body) {
+      body = String(body).trim().slice(0, 500); if (!body) return Promise.resolve();
+      return ok(db.from('messages').insert(q.room ? { room_id: q.room, body } : { recipient_id: q.dm, body })).catch(e => { if (/rate_limited/.test(e.message)) throw new Error('Slow down a little.'); throw e; });
+    }
+  };
+
+  /* ---------- announcements: stored in the admin account's own profile, which only its owner can change ---------- */
+  const Notice = {
+    text: '', admin: null, timer: 0, ch: null, fns: new Set(),
+    async check() {
+      if (!user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.check(), 45000);
+      try { const p = this.admin ? await ok(db.from('profiles').select('id,username,about').eq('id', this.admin.id).maybeSingle()) : await byName(ADMIN).then(r => r && ok(db.from('profiles').select('id,username,about').eq('id', r.id).maybeSingle()));
+        if (!p || p.username.toLowerCase() !== ADMIN) return; this.admin = p; const t = (p.about || '').startsWith('📢') ? p.about.slice(2).trim() : '';
+        if (t !== this.text) { this.text = t; for (const f of this.fns) f(t); show(t); }
+      } catch (e) { /* try again later */ }
+      if (!this.ch) { this.ch = db.channel('vx-announce'); this.ch.on('broadcast', { event: 'ping' }, () => setTimeout(() => this.check(), 300)).subscribe(); }
+    },
+    async post(text) {
+      if (!Site.isAdmin) throw new Error('Only the admin can post announcements.');
+      text = String(text).trim().slice(0, 290); await ok(db.from('profiles').update({ about: text ? '📢 ' + text : '' }).eq('id', user.id));
+      if (this.ch) this.ch.send({ type: 'broadcast', event: 'ping', payload: {} }); await this.check();
+    }
+  };
+  function show(text) {
+    let bar = document.getElementById('vx-notice'); const seen = (() => { try { return localStorage.getItem('vx.notice.seen'); } catch (e) { return null; } })();
+    if (!text || seen === text) { if (bar) bar.hidden = true; return; }
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'vx-notice'; bar.setAttribute('role', 'status');
+      bar.innerHTML = '<b>Announcement</b><p></p><button type="button" aria-label="Dismiss announcement">OK</button>';
+      const css = document.createElement('style'); css.textContent = '#vx-notice{position:fixed;z-index:2147483000;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + var(--vx-notice-top,0px));transform:translateX(-50%);width:min(620px,calc(100vw - 24px));display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:12px 12px 13px 20px;background:rgba(9,13,34,.94);border-radius:10px;box-shadow:inset 0 0 0 1px rgba(170,185,255,.16),inset 3px 0 #ffd02e,0 14px 40px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#f3f5fb;font:600 15px/1.4 Bahnschrift,"DIN Alternate","Segoe UI",Arial,sans-serif;font-stretch:88%;animation:vxdrop .45s cubic-bezier(.2,.8,.2,1)}#vx-notice b{color:#ffd02e;text-transform:uppercase;letter-spacing:.16em;font-size:11px}#vx-notice p{grid-column:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#vx-notice button{grid-row:1/3;grid-column:2;border:0;border-radius:6px;padding:9px 16px;background:#141b44;box-shadow:inset 0 0 0 1px rgba(170,185,255,.22);color:#f3f5fb;font:700 12px Bahnschrift,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}#vx-notice button:hover{background:#ffd02e;color:#151000}@keyframes vxdrop{from{translate:0 -24px;opacity:0}}';
+      document.head.append(css); document.body.append(bar);
+      bar.querySelector('button').onclick = () => { bar.hidden = true; try { localStorage.setItem('vx.notice.seen', bar.dataset.t); } catch (e) { /* storage off */ } };
+    }
+    bar.dataset.t = text; bar.querySelector('p').textContent = text; bar.hidden = false;
+  }
+
+  /* ---------- your look: an avatar picture, and rider and car colours the games read ---------- */
+  const Look = {
+    COLORS: ['#13bcb2', '#ffac23', '#dc3159', '#9983ff', '#eff5ff', '#202431', '#ffd02e', '#1668e0', '#12a84f', '#ff6a13', '#ff3d9a', '#7a3cff'],
+    DEFAULT: { helmet: 6, visor: 1, suit: 7, stripe: 4, pattern: 0, num: 7, boots: 5, build: 1 },
+    read() { try { const o = JSON.parse(localStorage.getItem('vx.look')); if (o && typeof o === 'object') return this.clean(o); } catch (e) { /* none yet */ } return { ...this.DEFAULT }; },
+    clean(o) { const r = { ...this.DEFAULT }, n = this.COLORS.length; for (const k of ['helmet', 'visor', 'suit', 'stripe', 'boots']) if (Number.isInteger(o[k]) && o[k] >= 0 && o[k] < n) r[k] = o[k]; if (Number.isInteger(o.pattern) && o.pattern >= 0 && o.pattern < 4) r.pattern = o.pattern; if (Number.isInteger(o.num) && o.num >= 0 && o.num <= 99) r.num = o.num; if (Number.isInteger(o.build) && o.build >= 0 && o.build < 3) r.build = o.build; return r; },
+    /** A helmet badge as an SVG picture: shown in lists here and as the profile picture on VergentGames. */
+    svg(L) {
+      const c = i => this.COLORS[i], H = c(L.helmet), V = c(L.visor), S = c(L.suit), T = c(L.stripe);
+      // a three-quarter racing helmet over the rider's shoulders, shaded with colour-free overlays
+      const shell = 'M25 62C21 33 39 13 63 13c24 0 39 19 36 45-1 13-6 22-12 27l-46 2c-9-5-15-14-16-25z';
+      const pat = [`<path d="M52 8c8 0 14 2 18 4l-6 76H50z" fill="${T}"/><path d="M76 10l3 2-8 76h-3z" fill="${T}"/>`,
+        `<path d="M16 44 62 16l46 26v12L62 30 16 58z" fill="${T}"/>`,
+        `<circle cx="47" cy="34" r="10" fill="${T}"/><circle cx="72" cy="28" r="5" fill="${T}"/><circle cx="31" cy="50" r="4" fill="${T}"/>`,
+        `<path d="M18 60C20 26 46 12 70 14c18 2 30 14 32 30l-5 2C93 30 82 21 68 20 47 18 28 32 25 60z" fill="${T}"/>`][L.pattern];
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs>`
+        + `<radialGradient id="bg" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#22306e"/><stop offset="1" stop-color="#090d24"/></radialGradient>`
+        + `<radialGradient id="hi" cx=".32" cy=".22" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`
+        + `<linearGradient id="sh" x1="0" y1="0" x2=".35" y2="1"><stop offset=".45" stop-opacity="0"/><stop offset="1" stop-opacity=".55"/></linearGradient>`
+        + `<linearGradient id="vz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".5"/></linearGradient>`
+        + `<linearGradient id="su" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-opacity=".45"/><stop offset=".5" stop-opacity="0"/><stop offset="1" stop-opacity=".5"/></linearGradient>`
+        + `<clipPath id="cl"><path d="${shell}"/></clipPath></defs>`
+        + `<rect width="120" height="120" fill="url(#bg)"/>`
+        // shoulders, collar and chest number
+        + `<path d="M4 120c2-20 12-30 30-34l26-4 26 4c18 4 28 14 30 34z" fill="${S}"/><path d="M4 120c2-20 12-30 30-34l26-4 26 4c18 4 28 14 30 34z" fill="url(#su)"/>`
+        + `<path d="M22 120c2-14 8-24 16-28l6 28zM98 120c-2-14-8-24-16-28l-6 28z" fill="${T}" opacity=".9"/>`
+        + `<path d="M40 86c10 6 30 6 40 0l2 8c-12 6-32 6-44 0z" fill="#111521"/>`
+        + `<text x="60" y="114" text-anchor="middle" font-family="Bahnschrift,'Arial Narrow',Arial,sans-serif" font-weight="700" font-style="italic" font-size="17" fill="#fff" stroke="#000" stroke-opacity=".35" stroke-width="2" paint-order="stroke">${L.num}</text>`
+        // helmet shell with design, light and shadow
+        + `<path d="${shell}" fill="${H}"/><g clip-path="url(#cl)">${pat}</g><path d="${shell}" fill="url(#hi)"/><path d="${shell}" fill="url(#sh)"/>`
+        // chin bar and vents
+        + `<path d="M33 66c16 6 44 6 64-2l-5 16c-4 6-10 8-18 8H46c-7 0-12-4-14-10z" fill="${H}"/><path d="M33 66c16 6 44 6 64-2l-5 16c-4 6-10 8-18 8H46c-7 0-12-4-14-10z" fill="#000" opacity=".28"/>`
+        + `<path d="M55 78h20M57 82h16" stroke="#0b0e18" stroke-width="2.4" stroke-linecap="round"/>`
+        // visor with a sky reflection and a gloss line
+        + `<path d="M29 50c14-10 52-12 70-3l-2 16c-20 8-50 8-66 2z" fill="#0b0e18"/><path d="M31 51c14-9 50-11 66-3l-2 13c-19 7-46 7-62 2z" fill="${V}"/><path d="M31 51c14-9 50-11 66-3l-2 13c-19 7-46 7-62 2z" fill="url(#vz)"/>`
+        + `<path d="M38 52c12-5 34-6 48-2" stroke="#fff" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round" fill="none"/>`
+        + `<circle cx="27" cy="56" r="4" fill="#1b2030"/><circle cx="27" cy="56" r="1.6" fill="#8a93a8"/>`
+        + `<path d="${shell}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.2"/></svg>`;
+    },
+    url(L) { return 'data:image/svg+xml,' + encodeURIComponent(this.svg(L)); },
+    /** A picture for anyone: their own avatar if it is a safe kind of link, else a helmet made from their id. */
+    face(url, id) {
+      if (typeof url === 'string' && /^(data:image\/svg\+xml,|https:\/\/)/.test(url)) return url;
+      let h = 7; for (const ch of String(id || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const n = this.COLORS.length;
+      return this.url({ helmet: h % n, visor: 5, suit: (h >> 4) % n, stripe: 4, pattern: (h >> 8) % 4, num: (h >> 12) % 100 });
+    },
+    async save(L) {
+      L = this.clean(L); try { localStorage.setItem('vx.look', JSON.stringify(L)); localStorage.setItem('vrgtllc.style', JSON.stringify([0, [0, 1, 2, 3, 4, 5].includes(L.suit) ? L.suit : 5, [0, 1, 2, 3, 4, 5].includes(L.stripe) ? L.stripe : 4])); } catch (e) { /* storage off */ }
+      if (!user) return; await ok(db.from('profiles').update({ avatar_url: this.url(L) }).eq('id', user.id)); await ok(db.auth.updateUser({ data: { vx_look: L } }));
+      people.set(user.id, { ...people.get(user.id), avatar_url: this.url(L) }); if (me) me.avatar_url = this.url(L);
+    },
+    /** Picks up a look saved on another device. */
+    fromAccount() { const o = user && user.user_metadata && user.user_metadata.vx_look; if (o) { const L = this.clean(o); try { localStorage.setItem('vx.look', JSON.stringify(L)); } catch (e) { /* storage off */ } } }
+  };
+
+  let carT = 0; const metaT = {};
+  const api = {
+    ok: !!db, get db() { return db; }, page, ADMIN, Look, Chat,
+    get user() { return user; }, get me() { return me; },
+    get isAdmin() { return !!(me && !me.is_guest && me.username.toLowerCase() === ADMIN); },
+    profile: id => people.get(id) || null, names, nameOf, byName,
+    onUser(fn) { if (!db) { fn(null); return; } userFns.add(fn); if (lastId !== undefined) fn(user); start(); },
+    onOnline(fn) { watchers.add(fn); fn(online, live); start(); },
+    onFriends(fn) { Social.fns.add(fn); fn(Social.list); },
+    onDirect(fn) { Social.dmFns.add(fn); return () => Social.dmFns.delete(fn); },
+    onNotice(fn) { Notice.fns.add(fn); fn(Notice.text); },
+    /** Extra presence details, such as the race room you are in. */
+    setStatus(o) { extra = o || {}; if (channel && user) channel.track({ at: Date.now(), page, ...extra }); },
+    async myName() { for (let i = 0; i < 5 && user; i++) { if (me) return nameOf(me); await names([user.id]).catch(() => {}); me = people.get(user.id) || null; if (me) return nameOf(me); await new Promise(r => setTimeout(r, 400)); } return 'Player'; },
     signIn: (name, password) => run(() => db.auth.signInWithPassword({ email: email(name), password })),
     async signUp(name, password) {
       if (!await run(() => db.rpc('username_available', { _username: name }))) throw new Error('That username is taken.');
       return run(() => db.auth.signUp({ email: email(name), password, options: { data: { username: name } } }));
     },
-    guest: () => run(() => db.auth.signInAnonymously()),
-    signOut: () => run(() => db.auth.signOut({ scope: 'local' }))
+    signOut: () => run(() => db.auth.signOut({ scope: 'local' })),
+    async addFriend(name) {
+      need(); const p = await byName(name.trim()); if (!p) throw new Error('Nobody is called ' + name.trim() + '.'); if (p.id === user.id) throw new Error('That is you.');
+      if (Social.list.some(f => f.user === p.id)) throw new Error('Already on your list.'); await ok(db.from('friendships').insert({ addressee_id: p.id })); await Social.load();
+    },
+    acceptFriend: async id => { await ok(db.from('friendships').update({ status: 'accepted' }).eq('id', id)); await Social.load(); },
+    removeFriend: async id => { await ok(db.from('friendships').delete().eq('id', id)); await Social.load(); },
+    postNotice: t => Notice.post(t),
+    /** Car builds from the garage, kept on the account so they follow you to other devices. */
+    saveMeta(key, value) { if (!user || !/^vx_[a-z]+$/.test(key)) return; clearTimeout(metaT[key]); const data = JSON.parse(JSON.stringify(value)); metaT[key] = setTimeout(() => db.auth.updateUser({ data: { [key]: data } }).catch(() => {}), 1500); },
+    saveCar(store) { if (!user) return; clearTimeout(carT); const data = JSON.parse(JSON.stringify(store)); carT = setTimeout(() => db.auth.updateUser({ data: { vx_car: data } }).catch(() => {}), 1500); },
+    get notice() { return Notice.text; }
   };
+  if (gated) start(); // game pages check the account straight away
+  api.onUser(u => { if (!u) return; Look.fromAccount();
+    // redraw a picture saved by the old helmet drawing, once the profile row is in
+    setTimeout(() => { const a = me && me.avatar_url; if (user && typeof a === 'string' && a.startsWith('data:image/svg+xml,') && !a.includes('clipPath') && u.user_metadata && u.user_metadata.vx_look) { const url = Look.url(Look.clean(u.user_metadata.vx_look)); db.from('profiles').update({ avatar_url: url }).eq('id', user.id).then(() => { me.avatar_url = url; people.set(user.id, { ...people.get(user.id), avatar_url: url }); }, () => {}); } }, 4000); const c = u.user_metadata && u.user_metadata.vx_car; if (c && window.VX && VX.Car) VX.Car.load(c); const pr = u.user_metadata && u.user_metadata.vx_prog; if (pr && window.VX && VX.Prog) VX.Prog.load(pr); });
+  return api;
 })();
-if (document.currentScript.dataset.page === 'race' || document.currentScript.dataset.page === 'shooter') Site.onUser(() => {});

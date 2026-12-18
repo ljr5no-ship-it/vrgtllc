@@ -672,7 +672,7 @@ const modelBase = new URL('models/', document.currentScript?.src || location.hre
 const modelJobs = new Map();
 const modelFiles = {gt:'gt-chiron', c8:'c8-revuelto-cc', pulse:'pulse-jesko-cc', iron:'iron-refit', rally:'rally-refit'};
 
-const MODEL_VERSION = '20261220a', MODEL_TIMEOUT = 60000, modelListeners = new Set();
+const MODEL_VERSION = '20261220b', MODEL_TIMEOUT = 60000, modelListeners = new Set();
 const modelQueue = [];
 let modelsActive = 0;
 const tellModel = index => { for (const f of modelListeners) try { f(index, modelJobs.get(index)); } catch (e) { console.error(e); } if (R3.gl && (UI.open === 'select' || UI.open === 'vxgarage')) UI.sync(); };
@@ -701,15 +701,17 @@ async function fetchModel(job) {
   try {
     const response = await fetch(url, { cache: job.retry ? 'reload' : 'default', signal: abort.signal });
     if (!response.ok) throw new Error('HTTP ' + response.status);
-    job.total = +response.headers.get('content-length') || 0;
+    // GitHub Pages gzips .glb files: Content-Length is then the compressed size, so it only drives progress for plain responses.
+    const encoded = !!(response.headers.get('content-encoding') || '').replace(/identity/i, '').trim();
+    job.total = encoded ? 0 : +response.headers.get('content-length') || 0;
     let buffer;
-    if (response.body && response.body.getReader && job.total) {
-      const reader = response.body.getReader(), out = new Uint8Array(job.total); let at = 0, lastTell = 0;
+    if (response.body && response.body.getReader) {
+      const reader = response.body.getReader(), parts = []; let at = 0, lastTell = 0;
       for (;;) { const { done, value } = await reader.read(); if (done) break;
-        if (at + value.length > out.length) throw new Error('Size changed while downloading');
-        out.set(value, at); at += value.length; job.loaded = at;
+        parts.push(value); at += value.length; job.loaded = at;
         if (performance.now() - lastTell > 150) { lastTell = performance.now(); tellModel(index); } }
-      if (at !== job.total) throw new Error('Download ended early');
+      if (job.total && at < job.total) throw new Error('Download ended early');
+      const out = new Uint8Array(at); let o = 0; for (const part of parts) { out.set(part, o); o += part.length; }
       buffer = out.buffer;
     } else buffer = await response.arrayBuffer();
     const model = parseGLB(buffer);
@@ -890,7 +892,7 @@ const Car = VX.Car = {
   modelState: index => modelJobs.get(index)?.state || 'loading',
   modelFile: index => modelJobs.get(index)?.file || '',
   /** 0..1 while downloading, or -1 when the size is not known yet */
-  modelProgress: index => { const j = modelJobs.get(index); return !j ? -1 : j.state === 'ready' ? 1 : j.total ? j.loaded / j.total : -1; },
+  modelProgress: index => { const j = modelJobs.get(index); return !j ? -1 : j.state === 'ready' ? 1 : j.total ? Math.min(1, j.loaded / j.total) : -1; },
   modelError: index => modelJobs.get(index)?.error || '',
   retryModel: index => requestRideModel(index, true),
   wantModel: index => requestRideModel(index, false, true),

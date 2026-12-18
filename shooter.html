@@ -1447,7 +1447,7 @@ function frame(now) {
   if (dbg) { dbT += real; dbN++; dbW = Math.max(dbW, real); if (dbN >= 30) { put(dbg, `${Math.round(dbN / dbT)} fps  worst ${(dbW * 1000).toFixed(1)} ms  js ${(performance.now() - t0).toFixed(2)} ms  level ${R3.level}  ${R3.W}x${R3.H}  ${R3.stat[0]} draws  ${(R3.stat[1] / 1000).toFixed(0)}k tris`); dbT = dbN = dbW = 0; } }
 }
 UI.tick = function (dt) { if (this.msgT > 0 && (this.msgT -= dt) <= 0) $('msg').classList.remove('show'); if (this.toastT > 0 && (this.toastT -= dt) <= 0) $('toast').hidden = true; };
-if (R3.init($('view'))) { makeArt(); Goals.load(); if (SKINS[settings.skin][2] > Goals.done.length) settings.skin = 0; document.body.classList.toggle('calm', settings.reduced); Hud.init(); Gov.apply(); World.load(settings.map); if (/debug/.test(location.hash)) { dbg = $('debug'); dbg.hidden = false; } UI.show('menu'); requestAnimationFrame(frame); }
+if (R3.init($('view'))) { makeArt(); Goals.load(); if (SKINS[settings.skin][2] > Goals.done.length) settings.skin = 0; document.body.classList.toggle('calm', settings.reduced); Hud.init(); Gov.apply(); World.load(settings.map); if (/debug/.test(location.hash)) { dbg = $('debug'); dbg.hidden = false; } UI.show('menu'); if (location.hash === '#settings') act('settings'); requestAnimationFrame(frame); }
 else { $('menu').innerHTML = '<h2>Boltbreakers needs WebGL 2</h2><p class="lede">Turn on hardware acceleration in your browser settings, then reload.</p><button class="btn slim" data-act="all">All games</button>'; }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>

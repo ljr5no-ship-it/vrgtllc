@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if (new URLSearchParams(location.search).has('gtk')) location.replace('index.html#play');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <script>document.documentElement.classList.add('vx-wait')</script><style>.vx-wait body { visibility: hidden; }</style>
@@ -184,10 +185,9 @@
 
 <section class="screen" id="menu" hidden>
   <h1 aria-label="VergentX"><span aria-hidden="true">VergentX</span><span aria-hidden="true">VergentX</span><span aria-hidden="true">VergentX</span><em>Vergent<b style="color:var(--paint)">X</b></em></h1>
-    <p class="lede">APEX RIOT &nbsp; / &nbsp; 11 CIRCUITS &nbsp; / &nbsp; 11 RIDES &nbsp; / &nbsp; TRACK EDITOR</p>
+    <p class="lede">APEX RIOT &nbsp; / &nbsp; 11 CIRCUITS &nbsp; / &nbsp; 11 RIDES</p>
   <button class="btn go" data-a="trial" autofocus>Time trial<small>Unlimited laps against your ghost</small></button>
   <button class="btn" data-a="race">Race<small>3 laps, 5 rivals</small></button>
-  <button class="btn" data-a="sandbox">Sandbox<small>Build tracks with loops and jumps, then beat your time</small></button>
   <button class="btn" data-a="settings">Settings<small>Sound, ghosts, controls, data</small></button>
   <button class="btn slim" data-a="all" style="margin-top:8px">All games</button>
 </section>
@@ -2960,7 +2960,7 @@ function act(a) {
     case 'finish': trialTable(); UI.show('results', false); break;
     case 'quit': if (G.phase === 'sand') { G.paused = false; act('sbback'); break; } UI.mode = G.mode; UI.show('select', false); showroom(); break;
     case 'reset': UI.show('confirm'); break;
-    case 'sandbox': UI.show('sandbox', false); sandHub(); break;
+
     case 'sbplay': { const t = sbSel(); if (t) SB.play(t, 'hub'); break; }
     case 'sbedit': { let t = sbSel(); if (!t) break; if (!t.own) { t = { ...JSON.parse(JSON.stringify(t)), id: 'u' + Date.now().toString(36), name: (t.name + ' copy').slice(0, 24), own: true }; SB.list.unshift(t); SB.save(); UI.sbPick = t.id; } ED.open(t); break; }
     case 'sbnew': { const t = { id: 'u' + Date.now().toString(36), name: 'My track ' + (SB.list.length + 1), env: 'day', pieces: [], own: true }; SB.list.unshift(t); UI.sbPick = t.id; SB.save(); ED.open(t); break; }
@@ -3035,7 +3035,7 @@ function boot() {
   try { ok = R3.init($('view')); } catch (e) { console.error(e); }
   if (!ok) { $('nogl').hidden = false; return; }
   if (R3.touch) { Input.touchOn = true; document.body.classList.add('touching'); $('touch').hidden = false; }
-  SB.load(); Goals.load(); if (Goals.count() < PAINT_AT[settings.color]) settings.color = 0; UI.init(); buildPalette(); Gov.apply(); act('menu'); requestAnimationFrame(frame);
+  SB.load(); Goals.load(); if (Goals.count() < PAINT_AT[settings.color]) settings.color = 0; UI.init(); buildPalette(); Gov.apply(); act('menu'); if (location.hash === '#settings') act('settings'); requestAnimationFrame(frame);
   if (location.hash === '#debug') {
     const el = document.createElement('div'); el.style.cssText = 'position:fixed;left:50%;bottom:2px;transform:translateX(-50%);font:12px monospace;background:#000a;color:#8f8;padding:2px 8px;z-index:20;pointer-events:none;white-space:pre'; document.body.append(el); dbg = { el, n: 0, t: 0, js: 0, w: 0 };
     window.AFTERIMAGE = { G, SB, ED, R3, UI, Gov, Jobs, Input, Sound, TRACKS, CONFIG, SPECS, act, simStep, frame, built, recordFor, medalsFor, makeBrain, simulateLap, layoutKey, settings: () => settings,
@@ -3058,7 +3058,6 @@ document.addEventListener('DOMContentLoaded', () => { for (const f of VX.beforeB
 </script>
 <script src="vx-cars.js?v=20261218j"></script>
 <script src="vx-net.js?v=20261218d"></script>
-<script src="vx-gtk.js?v=20261218d"></script>
 <script src="vx-garage.js?v=20261218h"></script>
 <script src="vx-shell.js?v=20261218j"></script>
 <script src="vx-feel.js?v=20261218d"></script>

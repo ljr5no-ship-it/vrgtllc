@@ -1,16 +1,10 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GTK / VergentX</title>
-<script>
-const target = new URL('race.html', location.href);
-const room = new URLSearchParams(location.search).get('room');
-target.searchParams.set('gtk', '1');
-if (/^[A-Z0-9]{6,16}$/.test(room || '')) target.searchParams.set('room', room);
-location.replace(target);
-</script>
+<title>VergentX</title>
+<script>location.replace('index.html#play');</script>
 </head>
-<body><a href="race.html?gtk=1">Enter Harbor District</a></body>
+<body><a href="index.html#play">Back to VergentX</a></body>
 </html>

@@ -82,6 +82,44 @@
   #admin{position:static;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
   @media(max-width:600px){#tiles .tile:not(.big){grid-column:span 6}#lobby .top .me #name{display:none}}
   .reduce-motion *{animation:none!important;transition:none!important}
+
+  #lobby .top{background:#070a1c;border-bottom:1px solid rgba(170,185,255,.2);box-shadow:none}
+  #lobby .top .logo{font-size:clamp(25px,3vw,42px)}
+  #lobby .top nav{gap:4px}
+  #lobby .top nav [aria-current]{color:#ffd02e}
+  #lobby .top .me .ava{border:1px solid #ffd02e}
+  #lobby #leave{background:#070a1c;border:1px solid rgba(243,245,251,.45)}
+  #lobby .view>h2{font-size:clamp(23px,2.4vw,34px);letter-spacing:-.025em;text-transform:none}
+  #tiles .tile{justify-content:center;padding:clamp(20px,3.1vw,48px);border:1px solid rgba(170,185,255,.4);box-shadow:none}
+  #tiles .tile.big{min-height:clamp(315px,25vw,430px);background-position:64% center}
+  #tiles .tile:not(.big){min-height:clamp(215px,19vw,310px);background-position:75% center}
+  #tiles .tile::before,#tiles #tube::before{background:linear-gradient(90deg,rgba(7,10,28,.94) 0%,rgba(7,10,28,.69) 31%,rgba(7,10,28,.08) 74%)}
+  #tiles .tile.big::before{background:linear-gradient(90deg,rgba(7,10,28,.31),transparent 68%)}
+  #tiles .tile b{font-size:clamp(29px,4vw,55px);line-height:1}
+  #tiles .tile.big b{font-size:clamp(48px,6.4vw,96px)}
+  #tiles .tile span:not(.btn){font-size:clamp(14px,1.45vw,19px);color:#eef1fa}
+  #tiles .tile-actions{margin-top:20px}
+  #tiles .tile-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:126px;border-radius:7px;font-size:14px;font-weight:800;letter-spacing:.01em}
+  #tiles .tile-actions .btn span{margin:0;color:inherit;font-size:inherit}
+  #tiles .tile .stat{border:1px solid #ffd02e;background:#070a1cde;border-radius:7px}
+  #tiles .tile:focus-visible{outline:2px solid #ffd02e;outline-offset:3px}
+  .settings-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:1070px}
+  .settings-panel{align-self:start;background:#0c1130;border:1px solid rgba(170,185,255,.18);border-radius:10px;box-shadow:none;padding:22px}
+  .settings-panel h3{font-size:20px;color:#f3f5fb;margin:0 0 12px;text-transform:none;letter-spacing:0}
+  .settings-toggle,.settings-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:65px;padding:12px;color:#f3f5fb;text-decoration:none;background:#141b44;border:1px solid rgba(170,185,255,.13);border-radius:7px}
+  .settings-link+.settings-link{margin-top:8px}
+  .settings-toggle strong,.settings-link strong,.settings-toggle small,.settings-link small{display:block}
+  .settings-toggle small,.settings-link small{margin-top:4px;color:#97a1c6;font-size:13px}
+  .settings-toggle input{width:22px;height:22px;accent-color:#ffd02e;flex:none}
+  .settings-link:hover{border-color:rgba(170,185,255,.4)}
+  .settings-link>span:last-child{color:#ffd02e;font-size:25px}
+  @media(max-width:680px){
+    #tiles .tile{padding:18px;justify-content:flex-end}
+    #tiles .tile.big{min-height:345px;background-position:73% top}
+    #tiles .tile.big::before{background:linear-gradient(0deg,#070a1c 0%,#070a1cbd 32%,transparent 79%)}
+    #tiles .tile:not(.big){min-height:205px}
+    .settings-layout{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
@@ -114,10 +152,10 @@
       <section class="view" id="play">
         <h2>Games</h2>
         <div id="tiles">
-          <a class="tile big" href="race.html" style="background-image:url(art-race-chiron.jpg), url(art-race.jpg)"><i class="stat" id="race"></i><b>Apex Riot</b><span>Race rivals, chase lap times, and build your own circuits.</span><span class="tile-actions"><span class="btn go">Play Apex Riot <span aria-hidden="true">↗</span></span><small data-plays="race" hidden></small></span></a>
+          <a class="tile big" href="race.html" style="background-image:url(art-apex-lobby.jpg)"><i class="stat" id="race"></i><b>Apex Riot</b><span>Race rivals and chase lap times across paved circuits and dirt tracks.</span><span class="tile-actions"><span class="btn go">Play Apex Riot <span aria-hidden="true">↗</span></span><small data-plays="race" hidden></small></span></a>
           <a class="tile" href="shooter.html" style="background-image:url(art-boltbreakers-arena.jpg)"><i class="stat" id="shoot" hidden></i><b>Boltbreakers</b><span>Survive waves of robots or race the clock.</span><span class="tile-actions"><span class="btn go">Play Boltbreakers <span aria-hidden="true">↗</span></span><small data-plays="shooter" hidden></small></span></a>
 
-          <a class="tile wide" id="tube" href="watch.html" style="background-image:url(art-watch.jpg)"><b>Watch</b><span>Paste a YouTube link and play it here.</span></a>
+          <a class="tile wide" id="tube" href="watch.html" style="background-image:url(art-watch.jpg)"><b>Watch</b><span>Paste a YouTube link and play it here.</span><span class="tile-actions"><span class="btn go">Watch</span></span></a>
         </div>
       </section>
 
@@ -125,9 +163,19 @@
 
       <section class="view" id="settings" hidden>
         <h2>Settings</h2>
-        <div class="plate settings-panel">
-          <label><input id="reduceMotion" type="checkbox"> Reduce lobby motion</label>
-          
+        <div class="settings-layout">
+          <section class="plate settings-panel" aria-labelledby="displaySettings">
+            <h3 id="displaySettings">Display</h3>
+            <label class="settings-toggle">
+              <span><strong>Reduce motion</strong><small>Turn off lobby animations and transitions.</small></span>
+              <input id="reduceMotion" type="checkbox" role="switch">
+            </label>
+          </section>
+          <section class="plate settings-panel" aria-labelledby="gameSettings">
+            <h3 id="gameSettings">Game settings</h3>
+            <a class="settings-link" href="race.html#settings"><span><strong>Apex Riot</strong><small>Graphics, audio, and driving controls</small></span><span aria-hidden="true">&#8250;</span></a>
+            <a class="settings-link" href="shooter.html#settings"><span><strong>Boltbreakers</strong><small>Graphics, audio, and controls</small></span><span aria-hidden="true">&#8250;</span></a>
+          </section>
         </div>
       </section>
     </div>
@@ -188,7 +236,7 @@ $('leave').onclick = () => Site.signOut().catch(e => toast(e.message));
 if (!Site.ok) { $('error').textContent = 'The sign-in service could not be loaded. Check your connection and reload.'; $('submit').disabled = true; }
 
 /** After signing in, go back to the game that sent you here. Only our own pages are allowed. */
-function nextPage() { const n = new URLSearchParams(location.search).get('next') || ''; return /^(race|shooter|watch|gtk)\.html([?#][\w=&.#-]*)?$/.test(n) ? n : ''; }
+function nextPage() { const n = new URLSearchParams(location.search).get('next') || ''; return /^(race|shooter|watch)\.html([?#][\w=&.#-]*)?$/.test(n) ? n : ''; }
 
 /* ---------- lobby views ---------- */
 const VIEWS = ['play', 'admin', 'settings'];
@@ -206,7 +254,7 @@ const drawOnline = (people, live) => {
   for (const p of people) {
     const li = el('li'), box = el('div'), a = el('i', 'ava'); face(a, Site.Look.face(p.avatar, p.id));
     box.append(el('b', '', p.name + (p.me ? ' (you)' : '')), el('small', '', p.room ? 'In race room ' + p.room : p.doing)); li.append(a, box);
-    if (!p.me && p.room && /^[A-Z0-9]{4,8}$/.test(p.room)) { const j = el('a', 'btn small go', 'Join'); j.href = (p.page === 'gtk' ? 'gtk.html' : 'race.html') + '?room=' + p.room; li.append(j); }
+    if (!p.me && p.page !== 'gtk' && p.room && /^[A-Z0-9]{4,8}$/.test(p.room)) { const j = el('a', 'btn small go', 'Join'); j.href = 'race.html?room=' + p.room; li.append(j); }
     list.append(li);
   }
   $('whoCount').textContent = live ? people.length : ''; $('whoNote').hidden = live && people.length > 0;

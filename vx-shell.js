@@ -138,6 +138,7 @@ function choose(index) {
   const dirt = roadGroup(ride) === 'dirt';
   if (!!TRACKS[settings.track].dirt !== dirt) settings.track = TRACKS.findIndex(t => !!t.dirt === dirt);
   $('vehicles').children[index]?.onpick?.();
+  VX.Car.wantModel(index);
   syncSelect();
 }
 function buildSelect() {
@@ -201,6 +202,34 @@ function buildSelect() {
   $('gxSelBtn')?.remove();
   setStep(step);
 }
+/* While the chosen ride's body is still downloading, or failed, nothing stands in for it:
+   the stage stays empty and this panel says what is happening, with a Retry on failure. */
+let modelBox;
+function syncModel() {
+  const where = UI.open === 'select' ? 'select' : UI.open === 'vxgarage' ? 'garage' : '';
+  const index = settings.vehicle, state = where ? VX.Car.modelState(index) : 'ready';
+  if (!modelBox) {
+    if (state === 'ready') return;
+    modelBox = el('div', 'vx-model', '<b></b><p></p><div class="vx-model-bar"><i></i></div><button class="btn go" type="button">Retry</button>');
+    modelBox.setAttribute('role', 'status');
+    modelBox.lastElementChild.onclick = () => { VX.Car.retryModel(settings.vehicle); syncModel(); };
+    document.body.append(modelBox);
+  }
+  modelBox.hidden = state === 'ready';
+  if (modelBox.hidden) return;
+  modelBox.classList.toggle('on-setup', where === 'select');
+  const name = CONFIG.vehicles[index].name, failed = state === 'error', p = VX.Car.modelProgress(index);
+  modelBox.children[0].textContent = failed ? name + ' did not load' : 'Loading ' + name;
+  modelBox.children[1].textContent = failed
+    ? (VX.Car.modelError(index) === 'timeout' ? 'The download took too long.' : 'The download failed.') + ' Check your connection and try again.'
+    : p >= 0 ? 'Downloading the 3D model, ' + Math.round(p * 100) + '%.' : 'Downloading the 3D model.';
+  const bar = modelBox.children[2];
+  bar.hidden = failed;
+  bar.classList.toggle('spin', !failed && p < 0);
+  bar.firstElementChild.style.width = p >= 0 ? Math.round(p * 100) + '%' : '';
+  modelBox.lastElementChild.hidden = !failed;
+}
+VX.Car.onModel(() => syncModel());
 const levels = ['', 'Easy', 'Medium', 'Fast', 'Hard'];
 function syncSelect() {
   if (!list || UI.open !== 'select') return;
@@ -220,9 +249,10 @@ function syncSelect() {
   stage.lastElementChild.textContent = state === 'error' ? 'The ride model could not load.' : step === 'track' ? track.def.name : ride.note;
 }
 const prevSync = UI.sync.bind(UI);
-UI.sync = function () { const result = prevSync.apply(this, arguments); syncSelect(); return result; };
+UI.sync = function () { const result = prevSync.apply(this, arguments); syncSelect(); syncModel(); return result; };
 const prevShow = UI.show;
-UI.show = function (id) { const from = this.open; const result = prevShow.apply(this, arguments);
+UI.show = function (id) { const from = this.open; const result = prevShow.apply(this, arguments); syncModel();
+  if (id === 'pause') { const ghosts = document.querySelector('#pause .pause-ghosts'); if (ghosts) { ghosts.hidden = G.mode !== 'trial'; ghosts.parentElement.classList.toggle('no-ghosts', ghosts.hidden); } }
   if (id === 'select') {
     buildSelect();
     if (from !== 'vxgarage' && !G.paused) { group = roadGroup(getRide()); setStep('ride'); }

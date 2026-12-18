@@ -519,6 +519,9 @@ if (referenceBike) {
   settings.vehicle = CONFIG.vehicles.findIndex(v => v.id === 'ridge');
 }
 CONFIG.vehicles.forEach(v => { const n = NAMES[v.id]; if (n) { v.name = n[0]; v.note = n[1]; } });
+// Imported bodies with their aero built in: no separate spoilers or body kits to fit.
+const FIXED_BODY = new Set(['gt', 'c8', 'pulse']);
+const OPTS = i => { const op = OPTIONS[KIND(i)]; return FIXED_BODY.has(CONFIG.vehicles[i].id) ? { ...op, spoiler: ['Factory'], kit: ['Factory'] } : op; };
 const KIND = i => { const v = CONFIG.vehicles[i]; return v.kind === 'bike' ? (v.moto ? 'moto' : 'gp') : v.id === 'f10' ? 'formula' : 'car'; };
 const OPTIONS = {
   car: { rims: RIMS_CAR, livery: ['Clean', 'Twin stripes', 'Side flash', 'Two-tone', 'Race number', 'Bonnet & roof', 'Shards'], spoiler: ['None', 'Lip', 'Ducktail', 'GT wing', 'Swan neck'], kit: ['Stock', 'Wide body', 'Track aero'] },
@@ -541,7 +544,7 @@ const DEF = {
 };
 const HEX = /^#[0-9a-f]{6}$/i;
 function cleanLook(veh, o) {
-  const d = { ...DEF[CONFIG.vehicles[veh].id] }, op = OPTIONS[KIND(veh)], L = { ...d };
+  const d = { ...DEF[CONFIG.vehicles[veh].id] }, op = OPTS(veh), L = { ...d };
   if (o && typeof o === 'object') {
     for (const k of ['paint', 'accent', 'rim']) if (typeof o[k] === 'string' && HEX.test(o[k])) L[k] = o[k].toLowerCase();
     for (const k of ['rims', 'livery', 'spoiler', 'kit']) if (Number.isInteger(o[k]) && o[k] >= 0 && o[k] < op[k].length) L[k] = o[k];
@@ -562,11 +565,33 @@ function parseGLB(buf) {
     o += 8 + len; }
   const acc = i => { const a = json.accessors[i], v = json.bufferViews[a.bufferView], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type], T = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array }[a.componentType];
     return new T(bin, (v.byteOffset || 0) + (a.byteOffset || 0), a.count * n); };
-  const groups = {};
-  for (const node of json.nodes) { if (node.mesh == null) continue; const t = node.translation || [0, 0, 0], list = groups[node.name.split('.')[0]] = [];
-    for (const p of json.meshes[node.mesh].primitives) { const m = json.materials[p.material] || { name: 'm0' }, pbr = m.pbrMetallicRoughness || {};
-      const P = acc(p.attributes.POSITION); if (t[0] || t[1] || t[2]) for (let i = 0; i < P.length; i += 3) { P[i] += t[0]; P[i + 1] += t[1]; P[i + 2] += t[2]; }
-      list.push({ P, N: acc(p.attributes.NORMAL), vertexColor: p.attributes.COLOR_0 == null ? null : acc(p.attributes.COLOR_0), I: p.indices != null ? acc(p.indices) : null, id: +((/^m(\d+)_/.exec(m.name) || [0, 0])[1]), name: m.name.replace(/^m\d+_/, ''), col:(pbr.baseColorFactor || [1, 1, 1]).slice(0, 3) }); } }
+  // Walk only the default scene (some files hold one scene per ride), applying each node's full transform.
+  const groups = {}, scene = json.scenes ? json.scenes[json.scene || 0] : null;
+  const local = node => {
+    if (node.matrix) return node.matrix.slice();
+    const [x, y, z, w] = node.rotation || [0, 0, 0, 1], [sx, sy, sz] = node.scale || [1, 1, 1], [tx, ty, tz] = node.translation || [0, 0, 0];
+    return [(1 - 2 * (y * y + z * z)) * sx, 2 * (x * y + z * w) * sx, 2 * (x * z - y * w) * sx, 0,
+      2 * (x * y - z * w) * sy, (1 - 2 * (x * x + z * z)) * sy, 2 * (y * z + x * w) * sy, 0,
+      2 * (x * z + y * w) * sz, 2 * (y * z - x * w) * sz, (1 - 2 * (x * x + y * y)) * sz, 0, tx, ty, tz, 1];
+  };
+  const mul4 = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
+  const isId = m => m.every((v, i) => Math.abs(v - (i % 5 === 0 ? 1 : 0)) < 1e-9);
+  const visit = (index, parent) => {
+    const node = json.nodes[index], m = parent ? mul4(parent, local(node)) : local(node);
+    if (node.mesh != null) {
+      const name = (node.name || 'base').split('.')[0], list = groups[name] || (groups[name] = []), plain = isId(m);
+      for (const p of json.meshes[node.mesh].primitives) { const mat = json.materials && json.materials[p.material] || { name: 'm0' }, pbr = mat.pbrMetallicRoughness || {};
+        let P = acc(p.attributes.POSITION), N = acc(p.attributes.NORMAL);
+        if (!plain) { P = P.slice(); N = N.slice();
+          for (let i = 0; i < P.length; i += 3) { const x = P[i], y = P[i + 1], z = P[i + 2], a = N[i], b = N[i + 1], c = N[i + 2];
+            P[i] = m[0] * x + m[4] * y + m[8] * z + m[12]; P[i + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; P[i + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+            const nx = m[0] * a + m[4] * b + m[8] * c, ny = m[1] * a + m[5] * b + m[9] * c, nz = m[2] * a + m[6] * b + m[10] * c, l = Math.hypot(nx, ny, nz) || 1; N[i] = nx / l; N[i + 1] = ny / l; N[i + 2] = nz / l; } }
+        list.push({ P, N, vertexColor: p.attributes.COLOR_0 == null ? null : acc(p.attributes.COLOR_0), I: p.indices != null ? acc(p.indices) : null, id: +((/^m(\d+)_/.exec(mat.name || '') || [0, 0])[1]), name: (mat.name || '').replace(/^m\d+_/, ''), col: (pbr.baseColorFactor || [1, 1, 1]).slice(0, 3) }); }
+    }
+    for (const child of node.children || []) visit(child, m);
+  };
+  const roots = scene && scene.nodes ? scene.nodes : json.nodes.map((n, i) => i).filter(i => !json.nodes.some(n => (n.children || []).includes(i)));
+  for (const index of roots) visit(index, null);
   return groups;
 }
 const stAt = (st, x, k) => { if (x >= st[0][0]) return st[0][k]; for (let i = 0; i < st.length - 1; i++) if (x >= st[i + 1][0]) { const t = (st[i][0] - x) / (st[i][0] - st[i + 1][0]); return lerp(st[i][k], st[i + 1][k], t); } return st[st.length - 1][k]; };
@@ -647,32 +672,60 @@ const modelBase = new URL('models/', document.currentScript?.src || location.hre
 const modelJobs = new Map();
 const modelFiles = {gt:'gt-chiron', c8:'c8-revuelto-cc', pulse:'pulse-jesko-cc', iron:'iron-refit', rally:'rally-refit'};
 
-function requestRideModel(index, retry = false) {
+const MODEL_VERSION = '20261220a', MODEL_TIMEOUT = 60000, modelListeners = new Set();
+const modelQueue = [];
+let modelsActive = 0;
+const tellModel = index => { for (const f of modelListeners) try { f(index, modelJobs.get(index)); } catch (e) { console.error(e); } if (R3.gl && (UI.open === 'select' || UI.open === 'vxgarage')) UI.sync(); };
+/** Download one ride's body. Rides wait in a queue (two at a time) so the one on screen is never stuck behind the rest. */
+function requestRideModel(index, retry = false, urgent = false) {
   const vehicle = CONFIG.vehicles[index];
   const old = modelJobs.get(index);
-  if (old && !(retry && old.state === 'error')) return old.promise;
+  if (old && !(retry && old.state === 'error')) { if (urgent && old.queued) { modelQueue.splice(modelQueue.indexOf(old), 1); modelQueue.unshift(old); } return old.promise; }
   const file = vehicle.id === 'ridge' && referenceBike ? 'ridge-reference' : modelFiles[vehicle.id] || vehicle.id;
+  const job = { state: 'loading', file, index, retry, loaded: 0, total: 0, queued: true, promise: null, error: '' };
+  job.promise = new Promise(resolve => { job.resolve = resolve; });
+  modelJobs.set(index, job);
+  if (urgent || retry) modelQueue.unshift(job); else modelQueue.push(job);
+  pumpModels(); tellModel(index);
+  return job.promise;
+}
+function pumpModels() {
+  while (modelsActive < 2 && modelQueue.length) { const job = modelQueue.shift(); job.queued = false; modelsActive++; fetchModel(job).finally(() => { modelsActive--; pumpModels(); }); }
+}
+async function fetchModel(job) {
+  const { index, file } = job, vehicle = CONFIG.vehicles[index];
   const url = new URL(file + '.glb', modelBase);
-  url.searchParams.set('v','20261219b');
-  if (retry) url.searchParams.set('retry',String(Date.now()));
-  const job = { state:'loading', file, promise:null };
-  modelJobs.set(index,job);
-  job.promise = fetch(url,{cache:retry ? 'reload' : 'default'}).then(response => {
+  url.searchParams.set('v', MODEL_VERSION);
+  if (job.retry) url.searchParams.set('retry', String(Date.now()));
+  const abort = new AbortController(), timer = setTimeout(() => abort.abort(), MODEL_TIMEOUT);
+  try {
+    const response = await fetch(url, { cache: job.retry ? 'reload' : 'default', signal: abort.signal });
     if (!response.ok) throw new Error('HTTP ' + response.status);
-    return response.arrayBuffer();
-  }).then(buffer => {
+    job.total = +response.headers.get('content-length') || 0;
+    let buffer;
+    if (response.body && response.body.getReader && job.total) {
+      const reader = response.body.getReader(), out = new Uint8Array(job.total); let at = 0, lastTell = 0;
+      for (;;) { const { done, value } = await reader.read(); if (done) break;
+        if (at + value.length > out.length) throw new Error('Size changed while downloading');
+        out.set(value, at); at += value.length; job.loaded = at;
+        if (performance.now() - lastTell > 150) { lastTell = performance.now(); tellModel(index); } }
+      if (at !== job.total) throw new Error('Download ended early');
+      buffer = out.buffer;
+    } else buffer = await response.arrayBuffer();
     const model = parseGLB(buffer);
     if (!model.base?.length) throw new Error('Missing vehicle exterior');
     GLB[index] = model;
-    refresh(index);
     job.state = 'ready';
-    return true;
-  }).catch(error => {
+    refresh(index);
+  } catch (error) {
     job.state = 'error';
-    console.warn('model', vehicle.id, error);
-    return false;
-  }).finally(() => { if (R3.gl && UI.open === 'select') UI.sync(); });
-  return job.promise;
+    job.error = error.name === 'AbortError' ? 'timeout' : String(error.message || error);
+    console.warn('model', vehicle.id, job.error);
+  } finally {
+    clearTimeout(timer);
+    tellModel(index);
+    job.resolve(job.state === 'ready');
+  }
 }
 function loadModels() {
   fetch(new URL('props.glb', modelBase)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => {
@@ -682,7 +735,10 @@ function loadModels() {
       prims.top = top; (out[kind] = out[kind] || []).push(prims); }
     PROPS.g = out; PROPS.ready = true; rebuildWorld();
   }).catch(e => console.warn('props', e));
-  CONFIG.vehicles.forEach((_, i) => requestRideModel(i));
+  // the saved ride first, then the rides the menu shows, then the rest
+  const first = Number.isInteger(settings.vehicle) && CONFIG.vehicles[settings.vehicle] ? settings.vehicle : 0;
+  const order = [first, ...['c8', 'f10', 'gt', 'pulse'].map(id => CONFIG.vehicles.findIndex(v => v.id === id)), ...CONFIG.vehicles.keys()];
+  for (const index of order) if (index >= 0 && !modelJobs.has(index)) requestRideModel(index);
 }
 /** Rebuild the track scenery once the props are in (after the current race, never during one). */
 function rebuildWorld() {
@@ -789,7 +845,13 @@ function meshFromPrimitives(primitives) {
   return body;
 }
 
+/** Until a ride's own model has loaded (or after it failed), it is drawn as nothing at all: never as a stand-in body. */
 function buildArt(veh, look) {
+  const art = buildArtNow(veh, look);
+  if (GLB[veh]) return art;
+  return { ...art, b: new Mesher(4), riderB: null, wheels: [], pending: true };
+}
+function buildArtNow(veh, look) {
   const kind = KIND(veh), v = CONFIG.vehicles[veh];
   if (kind === 'car') { const spec = CARS[veh], b = GLB[veh] ? glbCar(veh, look) : buildCar(spec, look).b, wide = look.kit === 1, tw = spec.tw + (wide ? 0.7 : 0), ty = spec.ty + (wide ? 0.15 : 0);
     return { kind, b, wheelB: carWheel(spec.r, ty, look.rims), r: spec.r, w: ty, wheels: onAxles(spec.ax[0], spec.ax[1], tw) }; }
@@ -799,8 +861,8 @@ function buildArt(veh, look) {
 }
 // The renderer builds R3.vehicles from VEHICLE_ART at boot: give it the new default models.
 CONFIG.vehicles.forEach((v, i) => {
-  const look = () => cleanLook(i, null), probe = buildArt(i, look());
-  VEHICLE_ART[i] = { build: () => buildArt(i, look()).b, rider: probe.riderB ? () => motoRider(v.id) : undefined, r: probe.r, w: probe.w, bike: !!probe.bike, wheels: probe.wheels, wheelBuild: () => buildArt(i, look()).wheelB };
+  const look = () => cleanLook(i, null), probe = buildArtNow(i, look());
+  VEHICLE_ART[i] = { build: () => buildArt(i, look()).b, rider: probe.riderB ? () => motoRider(v.id) : undefined, r: probe.r, w: probe.w, bike: !!probe.bike, wheels: probe.wheels, wheelBuild: () => buildArtNow(i, look()).wheelB };
 });
 // The engine's default wheel mesh for each ride comes from wheelMesh(r, w, bike): route it to our wheels.
 const wheelFor = new Map(); VEHICLE_ART.forEach(a => wheelFor.set(a.r + '|' + a.w + '|' + !!a.bike, a));
@@ -817,7 +879,7 @@ function wardrobeKey() { try { return localStorage.getItem('vrgtllc.style') || '
 function artFor(veh, L) {
   const key = lookKey(veh, L); let a = cache.get(key);
   if (a) { cache.delete(key); cache.set(key, a); return a; }
-  const g = buildArt(veh, L); a = { source: GLB[veh] ? modelJobs.get(veh)?.file : null, r: g.r, w: g.w, bike: !!g.bike, wheels: g.wheels, body: R3.mesh(g.b.data()), rider: g.riderB ? R3.mesh(g.riderB.data()) : null, wheel: R3.mesh(g.wheelB.data()), wheelPair: L.rims === cleanLook(veh,null).rims ? wheelPair(veh) : null, wheelCenters: GLB[veh]?.frontwheel ? bikeWheelCenters[CONFIG.vehicles[veh].id] : null, key };
+  const g = buildArt(veh, L); a = { source: GLB[veh] ? modelJobs.get(veh)?.file : null, pending: !!g.pending, r: g.r, w: g.w, bike: !!g.bike, wheels: g.wheels, body: R3.mesh(g.b.data()), rider: g.riderB ? R3.mesh(g.riderB.data()) : null, wheel: R3.mesh(g.wheelB.data()), wheelPair: L.rims === cleanLook(veh,null).rims ? wheelPair(veh) : null, wheelCenters: GLB[veh]?.frontwheel ? bikeWheelCenters[CONFIG.vehicles[veh].id] : null, key };
   cache.set(key, a);
   if (cache.size > 40) for (const [k, old] of cache) { if (cache.size <= 32) break; if ((G.cars || []).some(c => c.art === old)) continue; cache.delete(k); for (const m of [old.body, old.rider, old.wheel]) if (m) releaseOutfitMesh(m); }
   return a;
@@ -827,7 +889,12 @@ const Car = VX.Car = {
   KEY,
   modelState: index => modelJobs.get(index)?.state || 'loading',
   modelFile: index => modelJobs.get(index)?.file || '',
+  /** 0..1 while downloading, or -1 when the size is not known yet */
+  modelProgress: index => { const j = modelJobs.get(index); return !j ? -1 : j.state === 'ready' ? 1 : j.total ? j.loaded / j.total : -1; },
+  modelError: index => modelJobs.get(index)?.error || '',
   retryModel: index => requestRideModel(index, true),
+  wantModel: index => requestRideModel(index, false, true),
+  onModel: fn => { modelListeners.add(fn); },
   DEFAULT: veh => cleanLook(veh, null),
   get: veh => cleanLook(veh, store[CONFIG.vehicles[veh].id]),
   set(veh, look) {
@@ -839,12 +906,12 @@ const Car = VX.Car = {
   /** replace the whole store (from the account) */
   load(all) { if (all && typeof all === 'object' && !Array.isArray(all) && (+all._t || 0) > (+store._t || 0)) { store = all; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* full */ } Car.dressPlayer(); } },
   all: () => JSON.parse(JSON.stringify(store)),
-  options: veh => OPTIONS[KIND(veh)],
+  options: veh => OPTS(veh),
   kind: KIND,
   dress(c, look) { const L = cleanLook(c.veh, look); c.look = L; c.paint = rgb(L.paint); c.accent = rgb(L.accent); c.rim = rgb(L.rim); if (R3.gl) c.art = artFor(c.veh, L); return c; },
   random(veh, seed) {
     const rnd = seed == null ? Math.random : (() => { let s = (seed * 9301 + 49297) % 233280; return () => (s = (s * 9301 + 49297) % 233280) / 233280; })();
-    const op = OPTIONS[KIND(veh)], pick = n => Math.floor(rnd() * n), P = PAINTS.map(p => p.hex), A = ['#15171c', '#eef0ee', '#e0a100', '#1a1d2b', '#ff6a13', '#45e6c8'], RM = ['#c9ccd1', '#15171c', '#e0a100', '#8a8f98'];
+    const op = OPTS(veh), pick = n => Math.floor(rnd() * n), P = PAINTS.map(p => p.hex), A = ['#15171c', '#eef0ee', '#e0a100', '#1a1d2b', '#ff6a13', '#45e6c8'], RM = ['#c9ccd1', '#15171c', '#e0a100', '#8a8f98'];
     return cleanLook(veh, { paint: P[pick(P.length)], accent: A[pick(A.length)], rim: RM[pick(RM.length)], rims: pick(op.rims.length), livery: pick(op.livery.length), spoiler: KIND(veh) === 'car' ? [0, 1, 3][pick(3)] : pick(op.spoiler.length), kit: KIND(veh) === 'car' ? (rnd() < 0.25 ? 2 : 0) : pick(op.kit.length), num: 1 + pick(98) });
   },
   stats(veh) {

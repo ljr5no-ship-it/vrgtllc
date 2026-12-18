@@ -1,0 +1,180 @@
+/* vx-theme.css - one look for every VergentX screen.
+   Dark navy surfaces, thin restrained borders, heavy upright headings, and yellow for the
+   one main action on each screen. Loaded last on every page so it settles older layers. */
+:root{--vt-ink:#070c18;--vt-panel:#0d1526;--vt-raised:#152036;--vt-hover:#1c2a45;--vt-line:rgba(150,166,198,.24);--vt-line2:rgba(150,166,198,.42);--vt-text:#f3f5fa;--vt-dim:#9aa6bf;--vt-acc:#ffd02e;--vt-acc2:#ffe066;--vt-accInk:#0b0f17}
+
+/* ---------- shared header and nav (lobby and Watch) ---------- */
+html body.vx-release .top{background:var(--vt-ink);border-bottom:1px solid var(--vt-line);box-shadow:none}
+html body.vx-release .top nav{gap:2px}
+html body.vx-release .top nav a,html body.vx-release #lobby .top nav a{position:relative;padding:10px 14px;border-radius:6px;background:none;color:var(--vt-dim);font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+html body.vx-release .top nav a:hover{color:var(--vt-text);background:var(--vt-raised)}
+html body.vx-release .top nav a[aria-current],html body.vx-release #lobby .top nav a[aria-current]{background:none;color:var(--vt-text)}
+html body.vx-release .top nav a[aria-current]::after{content:"";display:block;position:absolute;left:14px;right:14px;bottom:3px;height:3px;border-radius:2px;background:var(--vt-acc)}
+html body.vx-release #lobby #leave,html body.vx-release .top .btn:not(.go){background:var(--vt-raised);border:1px solid var(--vt-line2);color:var(--vt-text);border-radius:7px;box-shadow:none}
+
+/* ---------- buttons, everywhere ---------- */
+html body.vx-release .btn:not(.go),html.vx body.vx-release .btn:not(.go),html.vx body.vx-release .screen .btn.slim:not(.go),html.vx body.vx-release #menu .btn.slim{background:var(--vt-raised);background-image:none;border:1px solid var(--vt-line2);box-shadow:none;color:var(--vt-text);border-radius:7px}
+html body.vx-release .btn:not(.go):hover,html.vx body.vx-release .btn:not(.go):hover{background:var(--vt-hover);border-color:rgba(150,166,198,.6)}
+html body.vx-release .btn.go,html.vx body.vx-release .btn.go,html body.vx-release .tile-actions .btn{background:var(--vt-acc);color:var(--vt-accInk);border:1px solid var(--vt-acc);box-shadow:none;border-radius:7px}
+html body.vx-release .btn.go:hover,html.vx body.vx-release .btn.go:hover{background:var(--vt-acc2);box-shadow:none}
+html body.vx-release .btn:disabled{opacity:.6;cursor:progress}
+html.vx body.vx-release .pick button{background:var(--vt-raised);border:1px solid var(--vt-line);box-shadow:none;color:var(--vt-text);border-radius:6px}
+html.vx body.vx-release .pick button[aria-pressed=true]{background:var(--vt-acc);border-color:var(--vt-acc);color:var(--vt-accInk)}
+
+/* ---------- headings ---------- */
+html body.vx-release #lobby .view>h2,html body.vx-release #admin>h2{font-weight:900;letter-spacing:-.035em;text-transform:uppercase;color:var(--vt-text)}
+html body.vx-release #lobby .view>h2{font-size:clamp(28px,3vw,44px)}
+
+/* ---------- lobby: Settings and Admin panels ---------- */
+html body.vx-release .settings-panel,html body.vx-release #admin .plate{background:var(--vt-panel);border:1px solid var(--vt-line);border-radius:10px}
+html body.vx-release .settings-panel h3,html body.vx-release #admin .plate h2,html body.vx-release #admin .plate h3{font-weight:900;letter-spacing:-.01em;text-transform:uppercase;font-size:17px;color:var(--vt-text)}
+html body.vx-release :is(.settings-toggle,.settings-link){background:var(--vt-raised);border:1px solid var(--vt-line);border-radius:8px}
+html body.vx-release .settings-link:hover{border-color:var(--vt-line2)}
+html body.vx-release .settings-toggle small,html body.vx-release .settings-link small{color:var(--vt-dim)}
+html body.vx-release #tiles .tile{border:1px solid var(--vt-line)}
+html body.vx-release #tiles .tile .stat{background:rgba(7,12,24,.86);border:1px solid var(--vt-line2);color:var(--vt-text)}
+
+/* ---------- Watch ---------- */
+html body.vx-release.vx-watch .watch-title{font-weight:900;letter-spacing:-.04em}
+html body.vx-release.vx-watch #open{background:var(--vt-panel);border:1px solid var(--vt-line);border-radius:10px}
+html body.vx-release.vx-watch #open input{background:var(--vt-ink);border:1px solid var(--vt-line2);box-shadow:none;border-radius:7px;color:var(--vt-text)}
+html body.vx-release.vx-watch #open input:focus{outline:2px solid var(--vt-acc);outline-offset:1px;border-color:transparent}
+html body.vx-release.vx-watch #screen{background:var(--vt-panel);border:1px solid var(--vt-line);border-radius:10px}
+html body.vx-release.vx-watch .watch-empty{color:var(--vt-dim)}
+html body.vx-release .watch-empty::before{content:"";width:64px;height:64px;background:var(--vt-raised);border:1px solid var(--vt-line2);-webkit-mask:none;clip-path:none;box-shadow:inset 0 0 0 22px var(--vt-raised)}
+html body.vx-release .watch-empty::after{content:"";position:absolute;top:21px;left:calc(50% - 6px);width:0;height:0;border-left:18px solid var(--vt-acc);border-top:11px solid transparent;border-bottom:11px solid transparent}
+html body.vx-release.vx-watch #screen .watch-empty{position:relative}
+
+/* ---------- racing: main menu ---------- */
+html.vx body.vx-release #menu{background:linear-gradient(90deg,rgba(7,12,24,.96) 0,rgba(7,12,24,.86) 380px,rgba(7,12,24,0) 800px)}
+html.vx body.vx-release #menu h1 em{font-weight:900;letter-spacing:-.04em}
+html.vx body.vx-release #menu .btn:not(.slim),html.vx body.vx-release #menu .btn.go{background:none;border:0;border-radius:0;color:var(--vt-text)}
+html.vx body.vx-release #menu .btn.go{color:var(--vt-acc)}
+html.vx body.vx-release #menu .btn.slim{display:inline-block;width:max-content;max-width:max-content;align-self:flex-start;justify-self:start;min-width:0!important;padding:9px 16px;margin-top:24px;font-size:13px;letter-spacing:.14em}
+html.vx body.vx-release #menu .btn.slim::before{display:none}
+
+/* ---------- racing: ride and track setup ---------- */
+html.vx body.vx-release.vx-apex #select.setup-v3 header h2{font-weight:900;letter-spacing:-.035em}
+html.vx body.vx-release.vx-apex #select.setup-v3 :is(.setup-rail,footer){background:rgba(13,21,38,.94);border:1px solid var(--vt-line);border-radius:10px}
+html.vx body.vx-release #select.setup-v3 .setup-title{color:var(--vt-text);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;font-size:20px}
+#select.setup-v3 .setup-description{color:var(--vt-dim)}
+#select.setup-v3 .setup-tabs{background:var(--vt-ink);border:1px solid var(--vt-line)}
+#select.setup-v3 .setup-tabs button{text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+#select.setup-v3 .setup-tabs button[aria-pressed=true]{background:var(--vt-raised);color:var(--vt-text);box-shadow:inset 0 -2px var(--vt-acc)}
+html.vx body.vx-release.vx-apex #select.setup-v3 .setup-ride{background:var(--vt-raised);border:1px solid transparent}
+html.vx body.vx-release.vx-apex #select.setup-v3 .setup-ride:hover{border-color:var(--vt-line2)}
+html.vx body.vx-release.vx-apex #select.setup-v3 .setup-ride[aria-pressed=true]{background:var(--vt-hover);border-color:var(--vt-acc);box-shadow:inset 3px 0 var(--vt-acc)}
+#select.setup-v3 .setup-ride small{color:var(--vt-dim)}
+html.vx body.vx-release.vx-apex #select.setup-v3 #tracks .card[aria-pressed=true]{background:var(--vt-hover);box-shadow:inset 3px 0 var(--vt-acc)}
+#select.setup-v3 .setup-stage-copy strong{font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+/* model status over the stage: only while the chosen ride is loading or failed */
+.vx-model{position:fixed;z-index:3;left:50%;top:46%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 40px));padding:18px 20px;display:grid;gap:10px;justify-items:start;background:rgba(13,21,38,.96);border:1px solid var(--vt-line);border-radius:10px;color:var(--vt-text);pointer-events:auto}
+.vx-model[hidden]{display:none}
+.vx-model b{font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:.02em}
+.vx-model p{margin:0;color:var(--vt-dim);font-size:14px;line-height:1.4}
+.vx-model .vx-model-bar{width:100%;height:6px;border-radius:3px;background:var(--vt-raised);overflow:hidden}
+.vx-model .vx-model-bar i{display:block;height:100%;width:0;background:var(--vt-acc);border-radius:3px;transition:width .25s}
+.vx-model .vx-model-bar.spin i{width:35%;animation:vxModelSpin 1.2s ease-in-out infinite}
+.vx-model .btn{margin:2px 0 0}
+@keyframes vxModelSpin{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+@media(min-width:861px){html.vx body.vx-release #select.setup-v3 ~ .vx-model,.vx-model.on-setup{left:calc(50% + min(170px,18vw))}}
+@media(max-width:860px){
+ html.vx body.vx-release.vx-apex #select.setup-v3{grid-template-rows:auto minmax(250px,1fr) auto auto;height:100dvh;overflow:hidden;padding-bottom:10px}
+ html.vx body.vx-release.vx-apex #select.setup-v3 header .btn{padding:8px 14px;font-size:13px}
+ html.vx body.vx-release.vx-apex #select.setup-v3 header h2{font-size:26px}
+ #select.setup-v3 .setup-rail{max-height:min(44dvh,360px);overflow:auto;gap:8px;overscroll-behavior:contain}
+ html.vx body.vx-release #select.setup-v3 .setup-title{color:var(--vt-text);font-size:17px}
+ #select.setup-v3 .setup-description{display:none}
+ #select.setup-v3 .setup-ride{min-height:44px;padding:7px 9px}
+ #select.setup-v3 .setup-ride strong{font-size:14px}
+ html.vx body.vx-release.vx-apex #select.setup-v3 footer{position:static;grid-template-columns:minmax(0,1fr) auto auto}
+ html.vx body.vx-release.vx-apex #select.setup-v3 footer .btn{font-size:13px;padding:9px 12px}
+ #select.setup-v3 .setup-stage-copy strong{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .vx-model{top:27%}
+}
+
+/* ---------- racing: garage ---------- */
+html.vx body.vx-release.vx-apex #vxgarage .gx-panel{background:rgba(13,21,38,.95);border:1px solid var(--vt-line);border-radius:10px}
+html.vx body.vx-release.vx-apex #vxgarage .gx-left{bottom:auto;max-height:calc(100% - 136px - 90px);overflow:auto}
+html.vx body.vx-release.vx-apex #vxgarage .gx-title{font-weight:900;letter-spacing:-.03em}
+html.vx body.vx-release.vx-apex #vxgarage .gx-step[aria-current=true],html.vx body.vx-release.vx-apex #vxgarage .gx-step[aria-pressed=true],html.vx body.vx-release.vx-apex #vxgarage .gx-step.on{background:var(--vt-acc);color:var(--vt-accInk)}
+html.vx body.vx-release.vx-apex #vxgarage .gx-pill{background:var(--vt-raised);border:1px solid var(--vt-line);color:var(--vt-text);border-radius:6px;box-shadow:none}
+html.vx body.vx-release.vx-apex #vxgarage .gx-pill[aria-pressed=true]{background:var(--vt-acc);border-color:var(--vt-acc);color:var(--vt-accInk)}
+html.vx body.vx-release.vx-apex #vxgarage .gx-views{display:flex;gap:3px;background:var(--vt-panel);border:1px solid var(--vt-line);padding:4px}
+html.vx body.vx-release.vx-apex #vxgarage .gx-views button{flex:none;width:auto;min-width:58px;padding:6px 10px;border-radius:5px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+html.vx body.vx-release.vx-apex #vxgarage :is(.gx-tools button,.gx-rand){background:var(--vt-panel);border:1px solid var(--vt-line);box-shadow:none}
+html.vx body.vx-release.vx-apex #vxgarage .gx-actions .gx-big:not(.go){background:var(--vt-raised);border:1px solid var(--vt-line2);color:var(--vt-text)}
+html.vx body.vx-release.vx-apex #vxgarage .gx-actions .go{background:var(--vt-acc);color:var(--vt-accInk);border-color:var(--vt-acc);box-shadow:none;outline:0}
+@media(max-width:860px),(max-height:520px){
+ html.vx body.vx-release.vx-apex #vxgarage .gx-left{max-height:none;overflow:visible}
+ html.vx body.vx-release.vx-apex #vxgarage .gx-stage{height:40vh}
+ html.vx body.vx-release.vx-apex #vxgarage .gx-views{display:none}
+ html.vx body.vx-release.vx-apex #vxgarage .gx-tools{top:calc(40vh - 50px)}
+ html.vx body.vx-release.vx-apex #vxgarage .gx-tools button{width:38px;height:38px}
+ html.vx body.vx-release.vx-apex #vxgarage .gx-rail{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ html.vx body.vx-release.vx-apex #vxgarage .gx-step{flex:none;min-width:76px}
+}
+
+/* ---------- racing: settings ---------- */
+html.vx body.vx-release #settings h2{font-weight:900;letter-spacing:-.035em}
+html.vx body.vx-release #settings h3{color:var(--vt-dim)}
+html.vx body.vx-release #gear::before{content:"Rider outfit";width:100%;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--vt-dim);font-weight:700}
+html.vx body.vx-release #gear button{font:700 14px/1.2 inherit;font-style:normal;background:var(--vt-raised);border:1px solid var(--vt-line);border-radius:6px;padding:7px 12px}
+html.vx body.vx-release #gear button:hover{background:var(--vt-hover);color:var(--vt-text)}
+
+/* ---------- racing: HUD ---------- */
+html.vx body.vx-release.vx-apex :is(#times,#right,#speedo,#pos,#delta,#combo){background:rgba(13,21,38,.9);border:1px solid var(--vt-line);border-radius:9px;box-shadow:none}
+html.vx body.vx-release #toast{background:rgba(13,21,38,.96);color:var(--vt-text);border:1px solid var(--vt-line);border-left:3px solid var(--vt-acc);border-radius:8px;font-weight:600}
+html.vx body.vx-release #touch button{background:rgba(13,21,38,.62);border:2px solid rgba(243,245,250,.55)}
+html.vx body.vx-release #touch button.on{background:var(--vt-acc);color:var(--vt-accInk);border-color:var(--vt-acc)}
+html.vx body.vx-release.touching #touch .small{top:250px!important;left:auto!important;right:calc(max(18px,env(safe-area-inset-right)) + var(--vt-tx,0px));width:48px;height:48px;font-size:12px}
+html.vx body.vx-release.touching #touch .small[data-a=pause]{--vt-tx:56px}
+@media(max-width:700px){
+ html.vx body.vx-release.touching #touch .small{top:122px!important}
+ html.vx body.vx-release.vx-apex .apex-track-label{left:max(18px,env(safe-area-inset-left));top:104px;transform:none}
+ html.vx body.vx-release.touching #speedo{left:auto;right:max(18px,env(safe-area-inset-right));top:186px;bottom:auto;transform:none;width:118px;padding:6px 10px 8px}
+ html.vx body.vx-release.touching #speedo b{font-size:30px}
+ html.vx body.vx-release.touching #toast{bottom:auto;top:44%;width:min(320px,86vw);font-size:15px}
+}
+
+/* ---------- pause ---------- */
+html.vx body.vx-release #pause .pause-ghosts[hidden]{display:none}
+html.vx body.vx-release #pause .pause-panel.no-ghosts{grid-template-columns:minmax(245px,360px)}
+html.vx body.vx-release #pause .pause-panel h2{font-weight:900}
+html.vx body.vx-release #pause .pause-panel .btn:not(.go){background:var(--vt-raised);border:1px solid var(--vt-line2)}
+html.vx body.vx-release #pause .pause-ghosts{background:var(--vt-panel);border:1px solid var(--vt-line);align-self:center}
+html.vx body.vx-release #pause .pause-ghosts .pick button[aria-pressed=true],html body.vx-release #pause .pause-ghosts button[aria-pressed=true]{background:var(--vt-acc);color:var(--vt-accInk);border-color:var(--vt-acc)}
+
+/* ---------- Boltbreakers ---------- */
+html body.vx-release.vx-shooter :is(#select #tracks .card,#startGun button){background:var(--vt-raised);border:1px solid var(--vt-line);border-radius:8px}
+html body.vx-release.vx-shooter :is(#select #tracks .card[aria-pressed=true],#startGun button[aria-pressed=true]){background:var(--vt-acc);border-color:var(--vt-acc);color:var(--vt-accInk)}
+html body.vx-release.vx-shooter #menu .bb-hero h1{font-weight:900;text-shadow:none;filter:none}
+html body.vx-release.vx-shooter #menu .bb-hero h1 span[aria-hidden]{display:none}
+html body.vx-release.vx-shooter #menu .bb-modes .btn:not(.go),html body.vx-release.vx-shooter #menu .bb-top .btn{background:rgba(13,21,38,.94);border:1px solid var(--vt-line2);color:var(--vt-text)}
+html body.vx-release.vx-shooter #menu .bb-modes .btn:not(.go):hover{background:var(--vt-hover)}
+html body.vx-release.vx-shooter #menu .bb-modes .btn.go{background:var(--vt-acc);color:var(--vt-accInk)}
+html body.vx-release.vx-shooter #select{background:var(--vt-ink)}
+html body.vx-release.vx-shooter .bb-config>section{background:var(--vt-panel);border:1px solid var(--vt-line)}
+html body.vx-release.vx-shooter .bb-config h3,html body.vx-release.vx-shooter #select h2{font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+html body.vx-release.vx-shooter #tracks .card{background:var(--vt-raised);border:1px solid var(--vt-line)}
+html body.vx-release.vx-shooter #tracks .card[aria-pressed=true]{background:var(--vt-hover);border-color:var(--vt-acc);box-shadow:inset 3px 0 var(--vt-acc);color:var(--vt-text)}
+/* the gear readout gets its own column instead of sitting under the speed */
+html.vx body.vx-release.vx-apex #speedo{padding-left:66px;min-width:0}
+html.vx body.vx-release.vx-apex #speedo .vx-gear{left:14px;top:50%;transform:translateY(-50%)}
+html.vx body.vx-release.vx-apex #speedo .vx-gear b{font-size:28px}
+@media(max-width:700px){
+ html.vx body.vx-release.vx-apex.touching #speedo{padding-left:44px}
+ html.vx body.vx-release.vx-apex.touching #speedo .vx-gear{left:10px;font-size:8px}
+ html.vx body.vx-release.vx-apex.touching #speedo .vx-gear b{font-size:20px}
+}
+/* phone: the four driving pads no longer overlap on narrow screens */
+@media(max-width:430px){
+ html.vx body.vx-release.touching #touch button:not(.small){width:72px;height:72px;font-size:15px}
+ html.vx body.vx-release.touching #touch [data-t=left]{left:14px!important}
+ html.vx body.vx-release.touching #touch [data-t=right]{left:96px!important}
+ html.vx body.vx-release.touching #touch [data-t=brake]{right:96px!important}
+ html.vx body.vx-release.touching #touch [data-t=gas]{right:14px!important}
+ html.vx body.vx-release.touching #touch [data-t=hand]{right:14px!important;bottom:106px!important}
+ html.vx body.vx-release.vx-apex.touching #speedo>span{display:none}
+}
+@media(min-width:700px){html.vx body.vx-release #menu .lede{white-space:nowrap}}

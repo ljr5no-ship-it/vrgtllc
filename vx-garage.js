@@ -272,7 +272,7 @@ function change(live) {
 function syncTools() { q('[data-x=undo]').disabled = S.histAt <= 0; q('[data-x=redo]').disabled = S.histAt >= S.hist.length - 1; }
 function go(i) { S.seen.add(S.step); S.step = (i + STEPS.length) % STEPS.length; const c = STEPS[S.step].cam; S.cam.tyaw = c.yaw; S.cam.tpitch = c.pitch; S.cam.tzoom = c.zoom || 1; S.cam.spin = !!c.spin; S.cam.wheel = !!c.wheel; S.cam.idle = 0; render(true); }
 function setRide(i) {
-  if (i === S.veh) return; S.veh = i; settings.vehicle = i; saveSettings(); if (VX.GAME === 'gtk' && VX.gtkSetRide) VX.gtkSetRide(i); else showroom(); VX.Car.dress(G.player, draft());
+  if (i === S.veh) return; S.veh = i; settings.vehicle = i; saveSettings(); VX.Car.wantModel(i); if (VX.GAME === 'gtk' && VX.gtkSetRide) VX.gtkSetRide(i); else showroom(); VX.Car.dress(G.player, draft());
   S.hist = [JSON.stringify(draft())]; S.histAt = 0; syncTools(); fitCam(); render(true);
 }
 const pickRide = d => setRide((S.veh + d + CONFIG.vehicles.length) % CONFIG.vehicles.length);
@@ -338,7 +338,7 @@ R3.render = function (cars, n, gh, g, focus) {
     const L = mobile ? 0 : rebuilt ? 0 : q('.gx-left').getBoundingClientRect().right;
     const Rr = mobile ? W : q(rebuilt ? '.gx-left' : '.gx-right').getBoundingClientRect().left;
     const free = mobile ? W / 2 : (L + Rr) / 2, sx = (free - W / 2) / (W / 2), sy = mobile ? (H / 2 - H * 0.23) / (H / 2) : -0.04; // where the car should sit, in screen units (up is positive)
-    if (mobile) { const k2 = Math.max(1, 1.15 * (W / H) ** -0.6); C.x = cx + (C.x - cx) * k2; C.y = cy + (C.y - cy) * k2; C.z = cz + (C.z - cz) * k2; }
+    if (mobile) { const k2 = Math.max(1, 1.45 * (W / H) ** -0.6); C.x = cx + (C.x - cx) * k2; C.y = cy + (C.y - cy) * k2; C.z = cz + (C.z - cz) * k2; }
     const fw = [C.tx - C.x, C.ty - C.y, C.tz - C.z], fl = Math.hypot(fw[0], fw[1], fw[2]), rx = -fw[2] / Math.hypot(fw[0], fw[2]), rz = fw[0] / Math.hypot(fw[0], fw[2]);
     const th = Math.tan(C.fov / 2), sideK = -sx * fl * th * (W / H), upK = -sy * fl * th;
     for (const key of ['x', 'tx']) C[key] += rx * sideK; for (const key of ['z', 'tz']) C[key] += rz * sideK; C.ty += upK; // tilt rather than lift, so the camera never dips under the ground

@@ -107,45 +107,120 @@ html.vx #toast{border-radius:6px;clip-path:none}
 const st = document.createElement('style'); st.textContent = css; document.head.append(st);
 const $ = id => document.getElementById(id), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 
-/* ride carousel under the car, a garage shortcut, and a proper track panel */
-let ride = null;
-function buildSelect() {
-  const foot = document.querySelector('#select footer'); if (!foot || ride) return;
-  const g = el('button', 'btn vx-garagebtn', 'Garage'); g.onpick = () => VX.garage && VX.garage.open();
-  ride = el('div', 'vx-ride', `<div class="row"><button class="arr" aria-label="Previous ride">&#8249;</button><div class="nm"><select class="ride-select" aria-label="Select a ride"></select><small></small></div><button class="arr" aria-label="Next ride">&#8250;</button></div><div class="stats"></div><div class="dots"></div>`);
-  const [prev, next] = ride.querySelectorAll('.arr'), step = d => { const n = CONFIG.vehicles.length, b = $('vehicles').children[(settings.vehicle + d + n) % n]; if (b && b.onpick) b.onpick(); UI.sync(); };
-  prev.onpick = () => step(-1); next.onpick = () => step(1);
-  const picker = ride.querySelector('select');
-  for (const [index, vehicle] of CONFIG.vehicles.entries()) {
-    const option = el('option');
-    option.value = index;
-    option.textContent = vehicle.name;
-    picker.append(option);
+/* Race setup keeps the live vehicle visible for both choices. */
+const setup = $('select');
+const roadGroup = v => v.moto ? 'dirt' : 'paved';
+let step = 'ride', group = 'paved', list, title, description, next, drive, tabs, details, stage;
+const getRide = () => CONFIG.vehicles[settings.vehicle];
+function setStep(name) {
+  if (name === 'track') group = roadGroup(getRide());
+  step = name;
+  setup.dataset.step = name;
+  tabs.hidden = name !== 'ride';
+  list.hidden = name !== 'ride';
+  $('tracks').hidden = name !== 'track';
+  details.hidden = name !== 'track';
+  next.hidden = name !== 'ride';
+  drive.hidden = name !== 'track';
+  if (name === 'track') {
+    let fallback = null;
+    for (const card of $('tracks').children) {
+      card.hidden = card.dataset.surface !== group;
+      card.__again = false;
+      if (!card.hidden && !fallback) fallback = card;
+    }
+    if ($('tracks').children[settings.track]?.hidden && fallback) fallback.onpick();
   }
-  picker.onchange = () => {
-    $('vehicles').children[Number(picker.value)]?.onpick?.();
-    syncSelect();
-  };
-  picker.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') event.stopPropagation();
-  });
-  foot.prepend(g); foot.insertBefore(ride, foot.querySelector('.btn.go'));
-  const info = el('div', 'vx-trackhead', '<div class="vx-track"></div><div class="vx-blurb"></div><div class="vx-tags"></div>'); $('garage').prepend(info);
-  // the old header garage button is redundant here now
-  const old = $('gxSelBtn'); if (old) old.remove();
+  syncSelect();
 }
-const KIND = { car: 'Car', bike: 'Bike' }, LV = ['', 'Easy', 'Medium', 'Fast', 'Hard'];
+function choose(index) {
+  const ride = CONFIG.vehicles[index];
+  const dirt = roadGroup(ride) === 'dirt';
+  if (!!TRACKS[settings.track].dirt !== dirt) settings.track = TRACKS.findIndex(t => !!t.dirt === dirt);
+  $('vehicles').children[index]?.onpick?.();
+  syncSelect();
+}
+function buildSelect() {
+  if (list) return;
+  setup.classList.add('setup-v3');
+  const rail = el('aside','setup-rail');
+  const heading = el('h3','setup-title');
+  const note = el('p','setup-description');
+  title = heading;
+  description = note;
+  tabs = el('div','setup-tabs');
+  tabs.setAttribute('role','group');
+  tabs.setAttribute('aria-label','Ride category');
+  for (const [key,label] of [['paved','Road rides'],['dirt','Dirt bikes']]) {
+    const button = el('button','',label);
+    button.type = 'button';
+    button.dataset.group = key;
+    button.onpick = () => {
+      group = key;
+      const chosen = CONFIG.vehicles.findIndex(v => roadGroup(v) === key);
+      if (roadGroup(getRide()) !== key && chosen >= 0) choose(chosen);
+      syncSelect();
+    };
+    tabs.append(button);
+  }
+  list = el('div','setup-rides');
+  for (const [index, vehicle] of CONFIG.vehicles.entries()) {
+    const b = el('button','setup-ride');
+    b.type = 'button';
+    b.dataset.group = roadGroup(vehicle);
+    b.append(el('strong','',vehicle.name),el('small','',vehicle.moto ? 'Dirt bike' : vehicle.kind === 'car' ? 'Car' : vehicle.kind === 'formula' ? 'Formula' : 'Road bike'));
+    b.onpick = () => choose(index);
+    list.append(b);
+  }
+  details = el('details','setup-details','<summary>Goals and medals</summary>');
+  for (const id of ['goalTitle','goals','targetTitle','targets']) details.append($(id));
+  rail.append(heading,note,tabs,list,$('tracks'),details);
+  setup.insertBefore(rail,setup.querySelector('footer'));
+  $('garage').hidden = true;
+  const header = setup.querySelector('header');
+  header.querySelector('[data-a=menu]').removeAttribute('data-a');
+  header.querySelector('button').onpick = () => { if (step === 'track') { setStep('ride'); title.setAttribute('tabindex','-1'); title.focus(); } else act('menu'); };
+  const foot = setup.querySelector('footer');
+  stage = el('div','setup-stage-copy','<strong></strong><small></small>');
+  const g = el('button','btn setup-garage','Garage');
+  g.type = 'button';
+  g.onpick = () => VX.garage?.open();
+  next = el('button','btn go','Choose track');
+  next.type = 'button';
+  next.onpick = () => { setStep('track'); title.setAttribute('tabindex','-1'); title.focus(); };
+  drive = foot.querySelector('[data-a=start]');
+  foot.prepend(stage,g);
+  foot.insertBefore(next,drive);
+  $('trackinfo').hidden = true;
+  $('gxSelBtn')?.remove();
+  setStep(step);
+}
+const levels = ['', 'Easy', 'Medium', 'Fast', 'Hard'];
 function syncSelect() {
-  if (!ride || UI.open !== 'select') return;
-  const v = settings.vehicle, def = CONFIG.vehicles[v], st = VX.Car && VX.Car.stats ? VX.Car.stats(v) : null;
-  ride.querySelector('select').value = v; ride.querySelector('.nm small').textContent = (def.moto ? 'Dirt bike' : KIND[def.kind] || 'Car') + ' · ' + def.note.replace(/\.$/, '');
-  ride.querySelector('.stats').innerHTML = st ? [['Speed', st.top], ['Accel', st.accel], ['Grip', st.grip], ['Drift', st.drift]].map(([k, n]) => `<div>${k}<i style="--v:${n}%"></i></div>`).join('') : '';
-  ride.querySelector('.dots').innerHTML = CONFIG.vehicles.map((_, i) => `<i class="${i === v ? 'on' : ''}"></i>`).join('');
-  const t = TRACKS[settings.track], b = built(settings.track), head = document.querySelector('.vx-trackhead');
-  head.querySelector('.vx-track').textContent = t.name; head.querySelector('.vx-blurb').textContent = t.blurb || '';
-  head.querySelector('.vx-tags').innerHTML = [`${(b.L * 0.11 / 1000).toFixed(1)} km`, LV[t.level] || '', t.dirt ? 'Dirt' : 'Tarmac', t.open ? 'Jumps' : ''].filter(Boolean).map(s => `<span>${s}</span>`).join('');
+  if (!list || UI.open !== 'select') return;
+  const ride = getRide();
+  for (const button of tabs.children) button.setAttribute('aria-pressed', String(button.dataset.group === group));
+  for (const [i, button] of [...list.children].entries()) {
+    button.hidden = button.dataset.group !== group;
+    button.setAttribute('aria-pressed', String(i === settings.vehicle));
+  }
+  const track = built(settings.track);
+  title.textContent = step === 'ride' ? 'Select a ride' : group === 'dirt' ? 'Dirt tracks' : 'Paved circuits';
+  description.textContent = step === 'ride' ? 'Choose a ride to preview it.' : track.def.name + ' / ' + (track.L * .00011).toFixed(1) + ' km' + (levels[track.def.level] ? ' / ' + levels[track.def.level] : '');
+  stage.firstElementChild.textContent = ride.name;
+  stage.lastElementChild.textContent = step === 'track' ? track.def.name : ride.note;
 }
-const _sync = UI.sync.bind(UI); UI.sync = function () { const r = _sync.apply(this, arguments); try { syncSelect(); } catch (e) { console.error(e); } return r; };
-const _show = UI.show; UI.show = function (id) { const r = _show.apply(this, arguments); if (id === 'select') { buildSelect(); syncSelect(); } return r; };
-VX.afterBoot.push(() => { buildSelect(); const gt = $('goalTitle'); if (gt) gt.textContent = gt.textContent.replace('Â', ''); });
+const prevSync = UI.sync.bind(UI);
+UI.sync = function () { const result = prevSync.apply(this, arguments); syncSelect(); return result; };
+const prevShow = UI.show;
+UI.show = function (id) { const from = this.open; const result = prevShow.apply(this, arguments);
+  if (id === 'select') {
+    buildSelect();
+    if (from !== 'vxgarage' && !G.paused) { group = roadGroup(getRide()); setStep('ride'); }
+    else { group = roadGroup(getRide()); setStep(step); }
+  }
+  return result;
+};
+const prevBack = UI.back.bind(UI);
+UI.back = function () { if (this.open === 'select' && step === 'track') return setStep('ride'); return prevBack(); };
 })();

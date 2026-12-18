@@ -653,8 +653,8 @@ function loadModels() {
     PROPS.g = out; PROPS.ready = true; rebuildWorld();
   }).catch(e => console.warn('props', e));
   CONFIG.vehicles.forEach((v, i) => {
-    const reference = v.id === 'ridge' && referenceBike; const refit = v.id === 'gt' ? '-chiron' : reference ? '-reference' : ['c8','iron','pulse','rally'].includes(v.id) ? '-refit' : '';
-    fetch(base + v.id + refit + '.glb?v=20261218f').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => { GLB[i] = parseGLB(buf); refresh(i); }).catch(e => console.warn('model', v.id, e)); });
+    const reference = v.id === 'ridge' && referenceBike; const refit = v.id === 'gt' ? '-chiron' : v.id === 'c8' ? '-revuelto-cc' : v.id === 'pulse' ? '-jesko-cc' : reference ? '-reference' : ['iron','rally'].includes(v.id) ? '-refit' : '';
+    fetch(base + v.id + refit + '.glb?v=20261218j').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => { GLB[i] = parseGLB(buf); refresh(i); }).catch(e => console.warn('model', v.id, e)); });
 }
 /** Rebuild the track scenery once the props are in (after the current race, never during one). */
 function rebuildWorld() {

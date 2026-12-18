@@ -1,0 +1,5 @@
+Free Lamborghini Revuelto by ALIEEEN, CC BY 4.0.
+Original: https://sketchfab.com/3d-models/free-lamborghini-revuelto-cf52245eb68f48daa909c7ad2a8deaa3
+License: https://creativecommons.org/licenses/by/4.0/
+Source adaptation: https://getroadscape.com/assets/3d/realism/credits
+VergentX changes: axle alignment, lower-detail exterior, simplified materials, and removal of the custom rear kit and source wheels.

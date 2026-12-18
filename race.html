@@ -160,14 +160,8 @@
 <link rel="stylesheet" href="pause.css?v=20261218d">
 
 <link rel="stylesheet" href="vx-rework.css?v=20261218d">
-<link rel="stylesheet" href="apex-paddock.css?v=20261218h">
-<style>
-#select .course-filter{display:flex;gap:4px;padding:3px;border-radius:7px;background:#0c1130;border:1px solid rgba(170,185,255,.18)}
-#select .course-filter button{min-height:36px;padding:0 11px;border:0;border-radius:5px;background:transparent;color:#97a1c6;cursor:pointer;font-weight:700}
-#select .course-filter button[aria-pressed=true]{background:#ffd02e;color:#070a1c}
-#select #tracks .card[hidden]{display:none}
-@media(max-width:580px){#select header{flex-wrap:wrap}#select .course-filter{width:100%}#select .course-filter button{flex:1}}
-</style></head>
+<link rel="stylesheet" href="apex-paddock.css?v=20261218j">
+</head>
 <body class="vx-game vx-apex">
 <canvas id="view" aria-label="Apex Riot game view"></canvas>
 
@@ -198,7 +192,7 @@
   <button class="btn slim" data-a="all" style="margin-top:8px">All games</button>
 </section>
 <section class="screen" id="select" hidden>
-  <header><button class="btn slim" data-a="menu">Back</button><h2 id="selTitle">Time trial</h2><div class="course-filter" role="group" aria-label="Track surface"><button type="button" aria-pressed="true" data-surface="all">All</button><button type="button" aria-pressed="false" data-surface="paved">Paved</button><button type="button" aria-pressed="false" data-surface="dirt">Dirt</button></div></header>
+  <header><button class="btn slim" data-a="menu">Back</button><h2 id="selTitle">Time trial</h2></header>
   <div id="tracks"></div>
   <div id="garage"><h3>Ride</h3><div class="pick" id="vehicles"></div><h3>Paint</h3><div class="pick paints" id="paints"></div><h3 id="goalTitle">Goals</h3><div id="goals"></div><h3 id="targetTitle">Medal times</h3><table id="targets"></table></div>
   <footer><div id="trackinfo"></div><button class="btn go" data-a="start">Drive</button></footer>
@@ -2665,15 +2659,7 @@ const UI = {
     for (const p of document.querySelectorAll('[data-set]')) for (const o of p.dataset.opts.split(',')) {
       const [v, t] = o.split(':'), b = document.createElement('button'), k = p.dataset.set, val = typeof DEFAULTS[k] === 'string' ? v : JSON.parse(v); b.textContent = t; b.val = val; b.key = k;
       b.onpick = () => { settings[k] = val; saveSettings(); this.sync(); Sound.volume(); R3.cam.snap = true; if (k === 'gfx') Gov.apply(); if (G.mode === 'trial') pickGhosts(); }; p.append(b); }
-    TRACKS.forEach((t, i) => { const b = document.createElement('button'); b.className = 'card'; b.dataset.surface = t.dirt ? 'dirt' : 'paved'; b.innerHTML = `<canvas></canvas><div><b>${t.name}</b><span><i></i><i class="medal"></i></span></div>`; b.onpick = () => { if (settings.track === i && b.getAttribute('aria-pressed') === 'true' && b.__again) return act('start'); for (const c of $('tracks').children) c.__again = false; b.__again = true; settings.track = i; saveSettings(); showroom(); }; $('tracks').append(b); this.preview(b.firstChild, built(i)); });
-    const filters = document.querySelectorAll('.course-filter button');
-    for (const button of filters) button.onpick = () => {
-      const surface = button.dataset.surface;
-      for (const option of filters) option.setAttribute('aria-pressed', String(option === button));
-      const cards = [...$('tracks').children];
-      for (const card of cards) card.hidden = surface !== 'all' && card.dataset.surface !== surface;
-      if (cards[settings.track].hidden) cards.find(card => !card.hidden).onpick();
-    };
+    TRACKS.forEach((t, i) => { const b = document.createElement('button'); b.className = 'card'; b.dataset.surface = t.dirt ? 'dirt' : 'paved'; b.innerHTML = `<canvas></canvas><div><b>${t.name}</b><span><i></i><i class="medal"></i></span></div>`; b.onpick = () => { for (const c of $('tracks').children) c.__again = false; b.__again = true; settings.track = i; saveSettings(); showroom(); }; $('tracks').append(b); this.preview(b.firstChild, built(i)); });
     CONFIG.vehicles.forEach((v, i) => { const b = document.createElement('button'); b.style.order = v.kind === 'car' ? 0 : 1; b.innerHTML = `${v.name}<small>${v.note}</small>`; b.onpick = () => { settings.vehicle = i; saveSettings(); if (this.open === 'sandbox') sandHub(); else showroom(); }; $('vehicles').append(b); });
     PAINTS.forEach((p, i) => { const b = document.createElement('button'); b.style.background = p.hex; b.setAttribute('aria-label', p.name); b.title = p.name; b.onpick = () => { settings.color = i; saveSettings(); G.player.paint = new Float32Array(hex(p.hex)); this.sync(); }; $('paints').append(b); });
     this.sync();
@@ -2936,7 +2922,20 @@ function poseGhosts(al) {
 function camera(dt) {
   const C = R3.cam, c = G.player, calm = settings.reduced, asp = innerWidth / innerHeight, sp = Math.hypot(c.vx, c.vy), fast = smooth(120, 740, sp); C.t += dt; C.ux = 0; C.uy = 1; C.uz = 0; C.top = false;
   const snap = C.snap; C.snap = false; const ex = (r) => snap ? 1 : 1 - Math.exp(-r * dt);
-  if (G.phase === 'show') { const a = C.t * (calm ? 0 : 0.21) + c.ra + 0.86, d = (c.spec.bike ? 50 : 78) * (asp < 1 ? 1.6 : 1); C.x = c.rx + Math.cos(a) * d; C.z = c.ry + Math.sin(a) * d; C.y = c.rz + 24; C.tx = c.rx; C.ty = c.rz + (asp < 1 ? -14 : 7); C.tz = c.ry; C.fov = 0.8; return; }
+  if (G.phase === 'show') {
+    const setupActive = UI.open === 'select', narrow = asp < 1;
+    const a = c.ra + .84 + (calm ? 0 : Math.sin(C.t * .24) * .14);
+    const distance = setupActive ? (c.spec.bike ? 42 : 57) * (narrow ? Math.max(1, .95 / asp) : 1) : (c.spec.bike ? 50 : 78) * (narrow ? 1.6 : 1);
+    C.x = c.rx + Math.cos(a) * distance; C.z = c.ry + Math.sin(a) * distance; C.y = c.rz + (setupActive ? 15 : 24);
+    C.tx = c.rx; C.tz = c.ry; C.ty = c.rz + (setupActive ? narrow ? -distance * .19 : 6 : narrow ? -14 : 7); C.fov = .79;
+    if (setupActive && !narrow) {
+      const rail = $('select').querySelector('.setup-rail');
+      const shift = Math.min(rail?.offsetWidth || 0, innerWidth * .36) / innerWidth * distance * Math.tan(C.fov / 2) * asp * .78;
+      C.x -= Math.sin(a) * shift; C.tx -= Math.sin(a) * shift;
+      C.z += Math.cos(a) * shift; C.tz += Math.cos(a) * shift;
+    }
+    return;
+  }
   const want = sp > 60 && c.fwd > 0 ? c.ra + clamp(wrapAngle(Math.atan2(c.vy, c.vx) - c.ra), -0.9, 0.9) * 0.68 : c.ra; C.yaw = snap ? want : C.yaw + wrapAngle(want - C.yaw) * ex(5.8); C.kick = snap ? 0 : lerp(C.kick || 0, calm ? 0 : c.boost > 0 ? 0.16 : c.draft * 0.07, ex(c.boost > 0 ? 9 : 4)); C.air = snap ? 0 : lerp(C.air || 0, c.air > 0.15 ? 1 : 0, ex(c.air > 0.15 ? 4 : 5));
   C.look = snap ? 0 : lerp(C.look, clamp(c.yaw * 0.16, -0.3, 0.3), ex(4)); C.h = snap ? c.rz : lerp(C.h, c.rz, ex(c.air>.08?8:6)); C.f = snap ? fast : lerp(C.f, calm ? 0.3 : fast, ex(3)); C.shake = Math.max(0, C.shake - dt * 2.4);
   const sh = calm ? 0 : C.shake * C.shake * 3.2, s1 = Math.sin(C.t * 71) * sh, s2 = Math.sin(C.t * 93 + 1) * sh, portrait = asp < 1 ? 1.35 : 1;
@@ -3029,7 +3028,7 @@ function buildPalette() {
   $('edName').addEventListener('change', () => { if (ED.t) { ED.t.name = ($('edName').value || 'Untitled').slice(0, 24); SB.save(); } });
 }
 const _show = UI.show.bind(UI);
-UI.show = (id, push) => { if (id === 'select') { $('garage').insertBefore($('paints'), $('goalTitle')); $('garage').insertBefore($('vehicles'), $('paints').previousElementSibling); } _show(id, push); if (id === 'pause') $('finishBtn').hidden = G.mode !== 'trial'; };
+UI.show = (id, push) => { if (id === 'select') $('garage').append($('vehicles'), $('paints')); _show(id, push); if (id === 'pause') $('finishBtn').hidden = G.mode !== 'trial'; };
 
 function boot() {
   R3.touch = matchMedia('(pointer: coarse)').matches; let ok = false;
@@ -3057,11 +3056,11 @@ function boot() {
 // Boot after the vx-*.js extension scripts below have run.
 document.addEventListener('DOMContentLoaded', () => { for (const f of VX.beforeBoot) try { f(); } catch (e) { console.error(e); } boot(); for (const f of VX.afterBoot) try { f(); } catch (e) { console.error(e); } });
 </script>
-<script src="vx-cars.js?v=20261218i"></script>
+<script src="vx-cars.js?v=20261218j"></script>
 <script src="vx-net.js?v=20261218d"></script>
 <script src="vx-gtk.js?v=20261218d"></script>
 <script src="vx-garage.js?v=20261218h"></script>
-<script src="vx-shell.js?v=20261218e"></script>
+<script src="vx-shell.js?v=20261218j"></script>
 <script src="vx-feel.js?v=20261218d"></script>
 <script src="vx-prog.js?v=20261218d"></script>
 

@@ -1,0 +1,5 @@
+Koenigsegg Jesco by tdh082, CC BY 4.0.
+Original: https://sketchfab.com/3d-models/koenigsegg-jesco-328d8a2b5db14133a1544fe4a371e8c4
+License: https://creativecommons.org/licenses/by/4.0/
+Source adaptation: https://automotivaencyclopedia.com/cars/koenigsegg/jesko/
+VergentX changes: axis and wheelbase alignment, simplified exterior materials, and replacement with the game's animated wheels.

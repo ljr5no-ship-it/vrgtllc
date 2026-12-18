@@ -43,3 +43,56 @@ html.vx body.vx-apex #menu.screen { justify-content:stretch; }
 html.vx body.vx-apex #menu .apex-modes .btn { width:100%; }
 html.vx body.vx-apex #menu .vx-daily { bottom:clamp(130px,19vh,176px); right:clamp(14px,3vw,36px); }
 @media(max-width:940px){html.vx body.vx-apex #menu .vx-daily { display:none; }}
+html.vx body.vx-apex #select.setup-v3{
+  --setup-ink:#070a1c;
+  --setup-panel:#0c1130;
+  --setup-border:rgba(170,185,255,.2);
+  display:grid;grid-template-columns:minmax(245px,309px) minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;gap:14px 22px;
+  padding:22px clamp(16px,2.3vw,40px);
+  background:linear-gradient(180deg,#070a1ce8 0%,transparent 23%,transparent 72%,#070a1ce8 100%);
+}
+html.vx body.vx-apex #select.setup-v3 header{
+  grid-column:1/-1;gap:16px;align-items:center;flex-wrap:nowrap;
+  padding:0 0 14px;border-bottom:1px solid rgba(243,245,251,.21);
+}
+html.vx body.vx-apex #select.setup-v3 header h2{font-size:clamp(26px,3vw,42px);margin:0}
+#select.setup-v3 .setup-rail{
+  position:static;grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:10px;
+  min-height:0;align-self:start;max-height:100%;overflow:auto;
+  padding:17px;background:var(--setup-panel);border:1px solid var(--setup-border);border-radius:10px;
+}
+#select.setup-v3 .setup-title{font-size:22px;letter-spacing:0;margin:0;text-transform:none}
+#select.setup-v3 .setup-description{color:#97a1c6;font-size:13px;line-height:1.45;margin:0}
+#select.setup-v3 .setup-tabs{display:flex;gap:4px;padding:4px;background:#070a1c;border-radius:7px}
+#select.setup-v3 .setup-tabs button{flex:1;min-height:38px;border:0;border-radius:5px;background:transparent;color:#97a1c6;font:inherit;font-weight:700;cursor:pointer}
+#select.setup-v3 .setup-tabs button[aria-pressed=true]{background:#1c2558;color:#f3f5fb}
+#select.setup-v3 .setup-rides{display:grid;gap:5px}
+#select.setup-v3 .setup-ride{display:grid;gap:3px;text-align:left;min-height:49px;padding:8px 10px;background:#141b44;border:1px solid transparent;border-radius:6px;color:#f3f5fb;cursor:pointer;font:inherit}
+#select.setup-v3 .setup-ride strong{font-size:15px;line-height:1.2}
+#select.setup-v3 .setup-ride small{font-size:12px;color:#97a1c6}
+#select.setup-v3 .setup-ride[aria-pressed=true]{border-color:#ffd02e;background:#1c2558}
+#select.setup-v3 .setup-ride:hover{border-color:rgba(170,185,255,.4)}
+html.vx body.vx-apex #select.setup-v3 #tracks{display:grid;grid-template-columns:1fr;padding:0;background:none;box-shadow:none;overflow:visible}
+html.vx body.vx-apex #select.setup-v3 #tracks .card{grid-template-columns:59px minmax(0,1fr)}
+#select.setup-v3 .setup-details{padding-top:10px;border-top:1px solid var(--setup-border);font-size:14px}
+#select.setup-v3 .setup-details summary{cursor:pointer;font-weight:700}
+#select.setup-v3 .setup-details #goalTitle,#select.setup-v3 .setup-details #targetTitle{margin:10px 0 6px}
+html.vx body.vx-apex #select.setup-v3 footer{
+  grid-column:2;grid-row:3;display:grid;grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;gap:10px;position:static;padding:13px 15px;border:1px solid var(--setup-border);
+  border-radius:10px;background:var(--setup-panel);
+}
+#select.setup-v3 .setup-stage-copy{display:grid;gap:4px}
+#select.setup-v3 .setup-stage-copy strong{font-size:clamp(17px,2vw,29px);line-height:1.05;color:#f3f5fb}
+#select.setup-v3 .setup-stage-copy small{color:#97a1c6}
+html.vx body.vx-apex #select.setup-v3 footer .btn{grid-column:auto;white-space:nowrap;font-size:14px;width:auto;min-height:44px;margin:0;padding:9px 15px;letter-spacing:.02em}
+@media(max-width:760px){
+  html.vx body.vx-apex #select.setup-v3{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(220px,42dvh) auto auto;gap:9px;padding:10px 12px;align-content:start}
+  html.vx body.vx-apex #select.setup-v3 header{padding-bottom:8px}
+  #select.setup-v3 .setup-rail{grid-column:1;grid-row:3;max-height:none;padding:12px}
+  #select.setup-v3 .setup-rides{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.vx body.vx-apex #select.setup-v3 footer{grid-column:1;grid-row:4;position:sticky;bottom:0;gap:6px;padding:8px;background:var(--setup-panel)}
+  html.vx body.vx-apex #select.setup-v3 footer .btn{padding-inline:9px;font-size:12px}
+  #select.setup-v3 .setup-stage-copy small{display:none}
+}

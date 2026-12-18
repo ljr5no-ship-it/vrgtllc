@@ -8,7 +8,7 @@
 <link rel="icon" href="data:,">
 <script>document.documentElement.classList.add('vx-wait')</script>
 <style>.vx-wait body { visibility: hidden; }</style>
-<link rel="stylesheet" href="site.css?v=20261218c">
+<link rel="stylesheet" href="site.css?v=20261218d">
 <style>
   main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: clamp(18px, 2.6vw, 36px); padding: clamp(18px, 2.6vw, 34px) clamp(14px, 3.4vw, 48px) 48px; max-width: 1640px; margin: auto; align-items: start; }
   @media (max-width: 1000px) { main { grid-template-columns: minmax(0, 1fr); } }
@@ -30,29 +30,32 @@
   aside .plate { padding: 16px 24px 14px; } aside header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; } aside header span { color: var(--live); }
   @media (max-width: 560px) { #open { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="vx-polish.css?v=20261218c">
+<link rel="stylesheet" href="vx-polish.css?v=20261218d">
+<link rel="stylesheet" href="vx-rework.css?v=20261218d">
+<link rel="stylesheet" href="vx-community.css?v=20261218e">
 </head>
-<body class="vx-site">
+<body class="vx-community vx-site vx-watch">
 <header class="top">
   <a class="logo" data-text="VergentX" href="index.html"><span>Vergent<b>X</b></span></a>
-  <nav aria-label="Main"><a href="index.html#play">Play</a><a href="index.html#profile">Profile</a><a href="index.html#friends">Friends</a><a href="index.html#chat">Chat</a><a href="watch.html" aria-current="page">Watch</a></nav>
-  <div class="me"><a href="index.html#profile" aria-label="Your profile" style="display:flex"><i class="ava" id="myFace"></i></a><b id="name"></b></div>
+  <nav aria-label="Main"><a href="index.html#play">Play</a><a href="watch.html" aria-current="page">Watch</a></nav>
+  <div class="me"><i class="ava" id="myFace" aria-hidden="true"></i><b id="name"></b></div>
 </header>
 <main>
   <section>
+    <div class="community-title"><h1 class="watch-title">Watch</h1></div>
     <form id="open">
       <input class="input" id="link" aria-label="YouTube link" placeholder="Paste a YouTube link" autocomplete="off" spellcheck="false">
       <button class="btn go">Watch</button>
     </form>
     <p id="msg" class="error" role="status"></p>
-    <div id="screen"><p>Paste a link above and the video plays here.</p></div>
+    <div id="screen"><p>Your video will appear here.</p></div>
     <div id="under" hidden><h1 id="title"></h1><button class="btn small" id="copy">Copy link to this page</button><a class="btn small" id="out" target="_blank" rel="noopener">Open on YouTube</a></div>
     <div id="past" hidden><h2>Recently watched</h2><div id="recent"></div></div>
   </section>
   <aside><div class="plate"><header><h2>Online now</h2><span id="whoCount"></span></header><ul class="people" id="who"></ul><p class="empty" id="whoNote"></p></div></aside>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="session.js?v=20261218c" data-page="watch"></script>
+<script src="session.js?v=20261218g" data-page="watch"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), KEY = 'vrgtllc.watch';

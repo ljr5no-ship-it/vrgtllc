@@ -112,9 +112,23 @@ let ride = null;
 function buildSelect() {
   const foot = document.querySelector('#select footer'); if (!foot || ride) return;
   const g = el('button', 'btn vx-garagebtn', 'Garage'); g.onpick = () => VX.garage && VX.garage.open();
-  ride = el('div', 'vx-ride', `<div class="row"><button class="arr" aria-label="Previous ride">&#8249;</button><div class="nm"><b></b><small></small></div><button class="arr" aria-label="Next ride">&#8250;</button></div><div class="stats"></div><div class="dots"></div>`);
+  ride = el('div', 'vx-ride', `<div class="row"><button class="arr" aria-label="Previous ride">&#8249;</button><div class="nm"><select class="ride-select" aria-label="Select a ride"></select><small></small></div><button class="arr" aria-label="Next ride">&#8250;</button></div><div class="stats"></div><div class="dots"></div>`);
   const [prev, next] = ride.querySelectorAll('.arr'), step = d => { const n = CONFIG.vehicles.length, b = $('vehicles').children[(settings.vehicle + d + n) % n]; if (b && b.onpick) b.onpick(); UI.sync(); };
   prev.onpick = () => step(-1); next.onpick = () => step(1);
+  const picker = ride.querySelector('select');
+  for (const [index, vehicle] of CONFIG.vehicles.entries()) {
+    const option = el('option');
+    option.value = index;
+    option.textContent = vehicle.name;
+    picker.append(option);
+  }
+  picker.onchange = () => {
+    $('vehicles').children[Number(picker.value)]?.onpick?.();
+    syncSelect();
+  };
+  picker.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') event.stopPropagation();
+  });
   foot.prepend(g); foot.insertBefore(ride, foot.querySelector('.btn.go'));
   const info = el('div', 'vx-trackhead', '<div class="vx-track"></div><div class="vx-blurb"></div><div class="vx-tags"></div>'); $('garage').prepend(info);
   // the old header garage button is redundant here now
@@ -124,7 +138,7 @@ const KIND = { car: 'Car', bike: 'Bike' }, LV = ['', 'Easy', 'Medium', 'Fast', '
 function syncSelect() {
   if (!ride || UI.open !== 'select') return;
   const v = settings.vehicle, def = CONFIG.vehicles[v], st = VX.Car && VX.Car.stats ? VX.Car.stats(v) : null;
-  ride.querySelector('.nm b').textContent = def.name; ride.querySelector('.nm small').textContent = (def.moto ? 'Dirt bike' : KIND[def.kind] || 'Car') + ' · ' + def.note.replace(/\.$/, '');
+  ride.querySelector('select').value = v; ride.querySelector('.nm small').textContent = (def.moto ? 'Dirt bike' : KIND[def.kind] || 'Car') + ' · ' + def.note.replace(/\.$/, '');
   ride.querySelector('.stats').innerHTML = st ? [['Speed', st.top], ['Accel', st.accel], ['Grip', st.grip], ['Drift', st.drift]].map(([k, n]) => `<div>${k}<i style="--v:${n}%"></i></div>`).join('') : '';
   ride.querySelector('.dots').innerHTML = CONFIG.vehicles.map((_, i) => `<i class="${i === v ? 'on' : ''}"></i>`).join('');
   const t = TRACKS[settings.track], b = built(settings.track), head = document.querySelector('.vx-trackhead');

@@ -423,19 +423,52 @@ function motoBike(look, e) {
   if (L === 3 || L === 4) both(s => { const p = [-8.4, 11.6, 1.98 * s]; disc(b, p, [0, 0, s], 1.15, [.95, .95, .93], 0, 18); digits(b, look.num, add(p, [0, 0, 0.04 * s]), [s > 0 ? 1 : -1, 0, 0], [0, 1, 0], 1.4, INK, 0); });
   return { b };
 }
-function motoRider() {
-  const b = new Mesher(5000), suit = wardrobe(1), glove = wardrobe(2), dark = [.08, .08, .09], both = f => { f(-1); f(1); };
-  both(s => {
-    b.box(0.7, 0.6, 2.5 * s, 1.6, 0.8, 0.75, dark); b.beam([0.2, 1.0, 2.5 * s], [2.2, 5.6, 2.9 * s], 0.95, 0.85, dark); b.beam([2.2, 5.6, 2.9 * s], [-3, 9.6, 1.7 * s], 1.2, 1.05, suit);
-    b.box(2.4, 5.6, 3.0 * s, 0.7, 0.8, 0.7, WHITE, M_ACCENT);
-    b.beam([1.8, 14.8, 2.4 * s], [3.4, 12.2, 5.0 * s], 0.78, 0.78, suit); b.beam([3.4, 12.2, 5.0 * s], [6.4, 10.8, 3.9 * s], 0.62, 0.62, suit); b.box(6.5, 10.8, 3.9 * s, 0.9, 0.8, 0.8, glove); });
-  tube(b, [[-3.6, 1.7, 8.6, 10.8], [-2.2, 2.4, 9.4, 12.6], [0.6, 2.6, 11.0, 14.8], [2.4, 2.1, 13.0, 16.0]], suit, 0, { e: 2.3, n: 14 });
-  b.beam([-1.4, 10.2, 0], [2.0, 15.6, 0], 0.3, 0.9, glove);
-  b.blob(4.0, 17.8, 0, 2.2, 2.25, glove, () => 0, 0, 12, M_FLAT); b.box(5.8, 17.6, 0, 0.55, 0.75, 1.45, GLASS, M_GLASS); b.beam([4.6, 16.0, 0], [7.4, 15.6, 0], 0.55, 1.0, glove, 0, 0.6);
-  b.beam([3.6, 19.6, 0], [7.8, 19.9, 0], 0.16, 1.6, PAINT, M_PAINT, 0.8);
+function motoRider(id = 'ridge') {
+  const b = new Mesher(9000);
+  const cloth = wardrobe(1), trim = wardrobe(2), pants = [.075,.085,.108], boot = [.035,.042,.055];
+  const fit = { bee:[5.9,9.6,4.45,-2.7,.50], ridge:[6.6,10.45,3.75,-1.85,.86], volt:[6.67,11.15,4.35,-2.36,.88] }[id]
+    || [6.6,10.45,3.75,-1.85,.86];
+  const round = (a, r, color, mat = 0) => b.blob(...a, r, r, color, () => 0, 0, 14, mat);
+  const limb = (a, c, radius, color, taper = .8) => {
+    pipe(b, a, c, radius, color, 0, 12, radius * taper);
+
+  };
+  for (const side of [-1,1]) {
+    const ankle = [fit[3], fit[4]+.68, 2.02*side];
+    const knee = [1.03,5.23,3.03*side];
+    const hip = [-3.12,8.8,1.55*side];
+    const palm = [fit[0],fit[1],fit[2]*side];
+    const elbow = [3.55,11.75,4.62*side];
+    limb(hip,knee,1.02,pants,.88);
+    round(knee,.89,pants);
+    limb(knee,ankle,.88,pants,.74);
+    b.beam([ankle[0]-.35,ankle[1]-.37,ankle[2]],[ankle[0]+1.35,ankle[1]-.30,ankle[2]],.48,.62,boot,0,.82);
+    limb([1.7,13.25,2.16*side],elbow,.78,cloth,.77);
+    round(elbow,.59,cloth);
+    limb(elbow,palm,.59,cloth,.70);
+    round(palm,.49,trim);
+    b.beam([.7,5.75,2.97*side],[1.27,4.5,3.06*side],.45,.43,trim,0,.75);
+  }
+  tube(b,[[-4.0,1.41,7.65,9.92],[-2.16,2.26,8.50,11.84],[.25,2.33,10.08,13.93],[2.32,1.87,11.77,14.52]],cloth,0,{e:1.9,n:20});
+  b.beam([-.98,10.1,0],[1.78,13.87,0],.25,.93,trim,0,.82);
+  pipe(b,[1.84,13.22,0],[3.30,14.96,0],.81,boot,0,14,.71);
+  const helmet = Array.from({length:17}, (_, row) => {
+    const pitch = Math.PI * (row / 16 - .5);
+    return Array.from({length:33}, (_, col) => {
+      const yaw = TAU * (col / 32 - .5), radius = Math.cos(pitch);
+      return [3.65 + 1.78 * radius * Math.cos(yaw), 15.59 + 1.77 * Math.sin(pitch), 1.57 * radius * Math.sin(yaw)];
+    });
+  });
+  surf(b, helmet, (row, col) => {
+    const forward = Math.abs(col - 15.5);
+    if (row >= 7 && row <= 9 && forward < 6) return [GLASS, M_GLASS];
+    if (row >= 6 && row <= 10 && forward < 7) return [boot, M_FLAT];
+    return [trim, M_FLAT];
+  });
+  tube(b,[[3.95,1.59,13.51,14.72],[5.19,1.41,13.89,14.61],[6.00,.95,14.03,14.65],[6.20,.52,14.22,14.61]],trim,0,{e:2,n:16});
+  if (id !== 'bee') b.beam([4.16,16.99,0],[5.94,16.76,0],.12,.91,boot,0,.83);
   return b;
 }
-
 /* ---------- wheels ---------- */
 const RIMS_CAR = ['Five-spoke', 'Mesh', 'Deep dish', 'Turbofan', 'Split six'], RIMS_BIKE = ['Three-spoke', 'Seven-spoke', 'Wire spoke', 'Carbon disc'];
 function carWheel(r, w, style) {
@@ -474,12 +507,17 @@ function bikeWheel(r, w, style, road) {
 /* ---------- vehicle table ---------- */
 const onAxles = (f, r, z) => [[f, z], [f, -z], [r, z], [r, -z]];
 const NAMES = {
-  c8: ['Strix V10', 'Mid-engine wedge. Quick and balanced.'], ray: ["Corvane '68", 'Long-nose classic. Loves to slide.'],
+  c8: ['Lamborghini Revuelto', 'Angular V12 supercar. Quick and balanced.'], ray: ["Corvane '68", 'Long-nose classic. Loves to slide.'],
   bee: ['Hornet RR', 'Light superbike. Turns on a coin.'], mx: ['Corsa V4R', 'Factory GP bike. Brutal on tarmac.'],
   ridge: ['Ridgeback 450X', 'Motocross. Flips, whips, huge air.'], volt: ['Volt E-MX2', 'Electric dirt bike. Instant punch.'],
-  gt: ['Halcyon GT', 'Grand tourer. Huge top speed.'], iron: ['Ironclad 454', 'Muscle car. Loud, quick, sideways.'],
-  rally: ['Brawler RX', 'Rally hatch. At home on dirt.'], f10: ['Kestrel FX', 'Open-wheel racer. Glued to tarmac.'], pulse: ['Pulse Aether', 'Electric hypercar. Instant launch.']
+  gt: ['Bugatti Chiron', 'High-speed grand tourer.'], iron: ['Pagani Utopia', 'Lightweight V12 coupe. Drift-friendly setup.'],
+  rally: ['Brawler RX Rally', 'Full throttle on dirt and grass.'], f10: ['Kestrel FX', 'Open-wheel racer. Glued to tarmac.'], pulse: ['Koenigsegg Jesko', 'High-downforce hypercar. Quick off the line.']
 };
+const referenceBike = new URLSearchParams(location.search).get('bike') === 'reference';
+if (referenceBike) {
+  NAMES.ridge = ['Tevy 250 MX', 'CC0 model by Tevy, fitted for the VergentX preview.'];
+  settings.vehicle = CONFIG.vehicles.findIndex(v => v.id === 'ridge');
+}
 CONFIG.vehicles.forEach(v => { const n = NAMES[v.id]; if (n) { v.name = n[0]; v.note = n[1]; } });
 const KIND = i => { const v = CONFIG.vehicles[i]; return v.kind === 'bike' ? (v.moto ? 'moto' : 'gp') : v.id === 'f10' ? 'formula' : 'car'; };
 const OPTIONS = {
@@ -528,7 +566,7 @@ function parseGLB(buf) {
   for (const node of json.nodes) { if (node.mesh == null) continue; const t = node.translation || [0, 0, 0], list = groups[node.name.split('.')[0]] = [];
     for (const p of json.meshes[node.mesh].primitives) { const m = json.materials[p.material] || { name: 'm0' }, pbr = m.pbrMetallicRoughness || {};
       const P = acc(p.attributes.POSITION); if (t[0] || t[1] || t[2]) for (let i = 0; i < P.length; i += 3) { P[i] += t[0]; P[i + 1] += t[1]; P[i + 2] += t[2]; }
-      list.push({ P, N: acc(p.attributes.NORMAL), I: p.indices != null ? acc(p.indices) : null, id: +((/^m(\d+)_/.exec(m.name) || [0, 0])[1]), name: m.name.replace(/^m\d+_/, ''), col:(pbr.baseColorFactor || [1, 1, 1]).slice(0, 3) }); } }
+      list.push({ P, N: acc(p.attributes.NORMAL), vertexColor: p.attributes.COLOR_0 == null ? null : acc(p.attributes.COLOR_0), I: p.indices != null ? acc(p.indices) : null, id: +((/^m(\d+)_/.exec(m.name) || [0, 0])[1]), name: m.name.replace(/^m\d+_/, ''), col:(pbr.baseColorFactor || [1, 1, 1]).slice(0, 3) }); } }
   return groups;
 }
 const stAt = (st, x, k) => { if (x >= st[0][0]) return st[0][k]; for (let i = 0; i < st.length - 1; i++) if (x >= st[i + 1][0]) { const t = (st[i][0] - x) / (st[i][0] - st[i + 1][0]); return lerp(st[i][k], st[i + 1][k], t); } return st[st.length - 1][k]; };
@@ -615,7 +653,8 @@ function loadModels() {
     PROPS.g = out; PROPS.ready = true; rebuildWorld();
   }).catch(e => console.warn('props', e));
   CONFIG.vehicles.forEach((v, i) => {
-    fetch(base + v.id + '.glb?v=20261218c').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => { GLB[i] = parseGLB(buf); refresh(i); }).catch(e => console.warn('model', v.id, e)); });
+    const reference = v.id === 'ridge' && referenceBike; const refit = v.id === 'gt' ? '-chiron' : reference ? '-reference' : ['c8','iron','pulse','rally'].includes(v.id) ? '-refit' : '';
+    fetch(base + v.id + refit + '.glb?v=20261218f').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => { GLB[i] = parseGLB(buf); refresh(i); }).catch(e => console.warn('model', v.id, e)); });
 }
 /** Rebuild the track scenery once the props are in (after the current race, never during one). */
 function rebuildWorld() {
@@ -633,7 +672,7 @@ function refresh(veh) {
 /** Build geometry for one vehicle and look. Returns {body, rider, wheel, wheels, r, w, bike}. */
 const bikeWheelCenters = {
   bee: [3.651, 3.349], mx: [3.4063, 3.5937],
-  ridge: [4.321, 4.079], volt: [4.2843, 4.1157]
+  ridge: referenceBike ? [4.2428, 4.1572] : [4.321, 4.079], volt: [4.2843, 4.1157]
 };
 const importedWheels = new Map();
 function importedBody(veh, look) {
@@ -648,15 +687,15 @@ function importedBody(veh, look) {
   const livery = [null, stripe, kind === 'gp' ? flash : tail, null, stripe][look.livery];
   let number = null;
   for (const primitive of model.base) {
-    const { P,N,I,col,id:material } = primitive;
+    const { P,N,I,col,vertexColor,id:material } = primitive;
     const count = I ? I.length : P.length / 3;
     for (let i=0;i<count;i+=3) {
       const triangle = [0,1,2].map(k => {
         const at = 3 * (I ? I[i+k] : i+k);
-        return {p:[P[at],P[at+1],P[at+2]],n:[N[at],N[at+1],N[at+2]]};
+        return {p:[P[at],P[at+1],P[at+2]],n:[N[at],N[at+1],N[at+2]], color: primitiveColor(vertexColor, at / 3, P.length / 3, col)};
       });
       const emit = (vertices, accent) => {
-        for (const v of vertices) body.v(v.p,...v.n,col,accent ? M_ACCENT : material);
+        for (const v of vertices) body.v(v.p,...v.n,v.color || col,accent ? M_ACCENT : material);
       };
       if (livery && material === M_PAINT) clipTri(body, triangle, [[livery,1]], 0, emit);
       else emit(triangle, 0);
@@ -703,13 +742,20 @@ VX.importGeometry = async (url) => {
   return meshFromPrimitives(parseGLB(await response.arrayBuffer()).base);
 };
 
+function primitiveColor(colors, index, total, fallback) {
+  if (!colors) return fallback;
+  const offset = index * (colors.length / total);
+  const divisor = colors instanceof Uint8Array ? 255 : colors instanceof Uint16Array ? 65535 : 1;
+  return [colors[offset] / divisor, colors[offset + 1] / divisor, colors[offset + 2] / divisor];
+}
+
 function meshFromPrimitives(primitives) {
   const body = new Mesher(40000);
-  for (const { P, N, I, id, col } of primitives) {
+  for (const { P, N, I, id, col, vertexColor } of primitives) {
     const count = I ? I.length : P.length / 3;
     for (let i = 0; i < count; i++) {
       const at = 3 * (I ? I[i] : i);
-      body.v([P[at], P[at + 1], P[at + 2]], N[at], N[at + 1], N[at + 2], col, id);
+      body.v([P[at], P[at + 1], P[at + 2]], N[at], N[at + 1], N[at + 2], primitiveColor(vertexColor, at / 3, P.length / 3, col), id);
     }
   }
   return body;
@@ -720,13 +766,13 @@ function buildArt(veh, look) {
   if (kind === 'car') { const spec = CARS[veh], b = GLB[veh] ? glbCar(veh, look) : buildCar(spec, look).b, wide = look.kit === 1, tw = spec.tw + (wide ? 0.7 : 0), ty = spec.ty + (wide ? 0.15 : 0);
     return { kind, b, wheelB: carWheel(spec.r, ty, look.rims), r: spec.r, w: ty, wheels: onAxles(spec.ax[0], spec.ax[1], tw) }; }
   if (kind === 'formula') { const b = importedBody(veh, look) || formulaCar(look).b; return { kind, b, wheelB: carWheel(3.5, 1.9, look.rims), r: 3.5, w: 1.9, wheels: onAxles(12.5, -12, 8.6) }; }
-  if (kind === 'gp') { const imported = importedBody(veh, look); const { b } = v.id === 'bee' && imported ? {b:imported} : gpBike(look, v.id === 'mx', imported); return { kind, b, riderB: v.id === 'bee' && imported ? motoRider() : null, wheelB: bikeWheel(3.5, 0.72, look.rims, true), r: 3.5, w: 0.72, bike: true, wheels: [[8.6, 0], [-8.6, 0]] }; }
-  const b = importedBody(veh, look) || motoBike(look, v.id === 'volt').b; return { kind, b, riderB: motoRider(), wheelB: bikeWheel(4.2, 0.8, look.rims, false), r: 4.2, w: 0.8, bike: true, wheels: [[9.4, 0], [-9.4, 0]] };
+  if (kind === 'gp') { const imported = importedBody(veh, look); const { b } = v.id === 'bee' && imported ? {b:imported} : gpBike(look, v.id === 'mx', imported); return { kind, b, riderB: v.id === 'bee' && imported ? motoRider(v.id) : null, wheelB: bikeWheel(3.5, 0.72, look.rims, true), r: 3.5, w: 0.72, bike: true, wheels: [[8.6, 0], [-8.6, 0]] }; }
+  const b = importedBody(veh, look) || motoBike(look, v.id === 'volt').b; return { kind, b, riderB: motoRider(v.id), wheelB: bikeWheel(4.2, 0.8, look.rims, false), r: 4.2, w: 0.8, bike: true, wheels: [[9.4, 0], [-9.4, 0]] };
 }
 // The renderer builds R3.vehicles from VEHICLE_ART at boot: give it the new default models.
 CONFIG.vehicles.forEach((v, i) => {
   const look = () => cleanLook(i, null), probe = buildArt(i, look());
-  VEHICLE_ART[i] = { build: () => buildArt(i, look()).b, rider: probe.riderB ? () => motoRider() : undefined, r: probe.r, w: probe.w, bike: !!probe.bike, wheels: probe.wheels, wheelBuild: () => buildArt(i, look()).wheelB };
+  VEHICLE_ART[i] = { build: () => buildArt(i, look()).b, rider: probe.riderB ? () => motoRider(v.id) : undefined, r: probe.r, w: probe.w, bike: !!probe.bike, wheels: probe.wheels, wheelBuild: () => buildArt(i, look()).wheelB };
 });
 // The engine's default wheel mesh for each ride comes from wheelMesh(r, w, bike): route it to our wheels.
 const wheelFor = new Map(); VEHICLE_ART.forEach(a => wheelFor.set(a.r + '|' + a.w + '|' + !!a.bike, a));

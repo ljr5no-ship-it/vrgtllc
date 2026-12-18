@@ -10,6 +10,40 @@ const calm = () => settings.reduced || matchMedia('(prefers-reduced-motion: redu
 
 /* ---------- styles ---------- */
 const css = `
+html.vx body #vxgarage{--line:rgba(170,185,255,.16);background:none}
+html.vx body.vx-apex #vxgarage .gx-panel{background:#0c1130;box-shadow:none;border:1px solid var(--line);backdrop-filter:none}
+html.vx body.vx-apex #vxgarage .gx-right{left:22px;right:auto;top:24px;width:min(245px,20vw);padding:16px 18px}
+html.vx body.vx-apex #vxgarage .gx-right .gx-specs{display:none}
+html.vx body.vx-apex #vxgarage .gx-left{right:22px;left:auto;top:136px;width:min(376px,32vw);bottom:82px;padding:22px}
+html.vx body.vx-apex #vxgarage .gx-rail{left:auto;right:22px;top:24px;width:min(376px,32vw);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;gap:4px;box-sizing:border-box}
+html.vx body.vx-apex #vxgarage .gx-step{min-width:0;min-height:43px;padding:4px 2px;border-radius:6px;transform:none}
+html.vx body.vx-apex #vxgarage .gx-step b{font-size:12px;letter-spacing:.02em}
+html.vx body.vx-apex #vxgarage .gx-actions{left:auto;right:22px;bottom:20px;width:min(376px,32vw);gap:8px}
+html.vx body.vx-apex #vxgarage .gx-actions button{flex:1;min-width:0}
+html.vx body.vx-apex #vxgarage .gx-tools{left:22px;right:auto;bottom:20px;align-items:flex-start}
+html.vx body.vx-apex #vxgarage .gx-tools button{border-radius:6px;border-color:var(--line);background:#0c1130;box-shadow:none}
+html.vx body.vx-apex #vxgarage .gx-views{background:#0c1130;border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+html.vx body.vx-apex #vxgarage .gx-views button[aria-pressed=true]{background:#ffd02e;color:#070a1c}
+html.vx body.vx-apex #vxgarage .gx-rand{background:#0c1130;border:1px solid var(--line);box-shadow:none}
+html.vx body.vx-apex #vxgarage .gx-orn{display:none}
+html.vx body.vx-apex #vxgarage .gx-body{margin-top:10px}
+html.vx body.vx-apex #vxgarage .gx-title{font-size:clamp(24px,2.2vw,34px)}
+@media(max-width:860px),(max-height:520px){
+ html.vx body.vx-apex #vxgarage .gx-panel{box-sizing:border-box}
+ html.vx body.vx-apex #vxgarage .gx-right{display:none}
+ html.vx body.vx-apex #vxgarage .gx-rail,html.vx body.vx-apex #vxgarage .gx-left{position:relative;inset:auto;width:auto;margin:6px 12px 12px}
+ html.vx body.vx-apex #vxgarage .gx-left{padding:16px}
+ html.vx body.vx-apex #vxgarage .gx-actions{position:sticky;inset:auto 0 0;width:auto;padding:10px 12px;background:#070a1c}
+ html.vx body.vx-apex #vxgarage .gx-tools{left:12px;right:12px;bottom:auto;justify-content:space-between}
+}
+
+#vxgarage .gx-part{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 15px;padding:0;border:0;min-width:0}
+#vxgarage .gx-part legend{padding:0 0 8px}
+#vxgarage .gx-part .gx-pill{min-height:38px;margin:0;text-align:left;white-space:normal;font-size:13px}
+#vxgarage .gx-pill[aria-pressed=true]{background:#ffd02e;border-color:#ffd02e;color:#070a1c}
+#vxgarage .gx-box,#vxgarage .gx-embw{display:none}
+#vxgarage .gx-part button:disabled{opacity:.45}
+
 #vxgarage{padding:0;overflow:hidden;background:radial-gradient(70% 80% at 50% 55%,transparent 40%,rgba(6,10,30,.55) 100%);--gold:#ffd02e;--line:rgba(255,208,46,.38);--line2:rgba(120,240,218,.2);--ink:#0a1130;font-style:normal}
 #vxgarage *{font-style:normal}
 #vxgarage .gx-stage{position:absolute;inset:0;cursor:grab;touch-action:none}
@@ -41,7 +75,7 @@ const css = `
 @media (prefers-reduced-motion:reduce){#vxgarage *{animation:none!important;transition:none!important}}
 
 `;
-document.head.append(el('style', null, css)); if (!document.querySelector('link[href="vx-ui.css?v=20261217b"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = 'vx-ui.css'; document.head.prepend(l); }
+document.head.append(el('style', null, css)); if (!document.querySelector('link[href^="vx-ui.css"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = 'vx-ui.css?v=20261218e'; document.head.prepend(l); }
 
 /* ---------- icons ---------- */
 const I = {
@@ -91,23 +125,15 @@ const STEPS = [
   { id: 'ride', name: 'Ride', icon: I.car, sub: v => CONFIG.vehicles[v].name, cam: { yaw: 0.78, pitch: 0.2 } },
   { id: 'paint', name: 'Paint', icon: I.drop, sub: (v, L) => colName(L.paint), cam: { yaw: 0.62, pitch: 0.26 } },
   { id: 'accent', name: 'Accent', icon: I.stripe, sub: (v, L) => colName(L.accent), cam: { yaw: 1.4, pitch: 0.22 } },
-  { id: 'wheels', name: 'Wheels', icon: I.wheel, sub: (v, L) => VX.Car.options(v).rims[L.rims], cam: { yaw: 1.05, pitch: 0.08, zoom: 0.6, wheel: true } },
+  { id: 'wheels', name: 'Wheels', icon: I.wheel, sub: (v, L) => VX.Car.options(v).rims[L.rims], cam: { yaw: 1.05, pitch: 0.08, zoom: 0.84, wheel: true } },
   { id: 'aero', name: 'Aero', icon: I.wing, sub: (v, L) => VX.Car.options(v).spoiler[L.spoiler], cam: { yaw: 2.45, pitch: 0.24 } },
   { id: 'livery', name: 'Livery', icon: I.flag, sub: (v, L) => VX.Car.options(v).livery[L.livery], cam: { yaw: 1.57, pitch: 0.14 } },
   { id: 'review', name: 'Review', icon: I.star, sub: () => 'Save your build', cam: { yaw: 0.7, pitch: 0.2, spin: true } }
 ];
 const S = { on: false, step: 0, veh: 0, drafts: {}, hist: [], histAt: -1, seen: new Set(), from: null, onDone: null,
-  cam: { yaw: 0.8, pitch: 0.2, dist: 90, zoom: 1, tyaw: 0.8, tpitch: 0.2, tzoom: 1, h: 4, idle: 0, drag: null, spin: false, wx: 0 }, typers: new Map() };
+  cam: { yaw: 0.8, pitch: 0.2, dist: 90, zoom: 1, tyaw: 0.8, tpitch: 0.2, tzoom: 1, h: 4, idle: 0, drag: null, spin: false, wx: 0 } };
 const draft = () => S.drafts[S.veh] || (S.drafts[S.veh] = VX.Car.get(S.veh));
 
-/* ---------- typing animation ---------- */
-function type(node, text, speed = 22) {
-  const prev = S.typers.get(node); if (prev) clearInterval(prev);
-  if (calm() || !text) { node.textContent = text; return; }
-  let i = 0; node.textContent = ''; const caret = el('span', 'gx-caret'), txt = document.createTextNode(''); node.append(txt, caret);
-  const t = setInterval(() => { i += 1 + (text.length > 60 ? 1 : 0); txt.data = text.slice(0, i); if (i >= text.length) { clearInterval(t); S.typers.delete(node); setTimeout(() => caret.remove(), 900); } }, speed);
-  S.typers.set(node, t);
-}
 function countTo(node, v) { const from = +node.textContent || 0; if (calm() || from === v) { node.textContent = v; return; } const t0 = performance.now(); const f = now => { const k = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - k, 3); node.textContent = Math.round(from + (v - from) * e); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 
 /* ---------- DOM ---------- */
@@ -125,7 +151,7 @@ root.innerHTML = `<div class="gx-stage" aria-hidden="true"></div>
 <div class="gx-actions"><button class="gx-big" data-x="back">Back</button><button class="gx-big go" data-x="save">Save build</button></div>
 <div class="gx-tools">
   <div class="gx-cams"><button data-x="zin" aria-label="Zoom in">${I.zin}</button><button data-x="zout" aria-label="Zoom out">${I.zout}</button><button data-x="rl" aria-label="Rotate left">${I.rl}</button><button data-x="rr" aria-label="Rotate right">${I.rr}</button></div>
-  <div class="gx-views">View <button data-view="0" aria-pressed="true">1</button><button data-view="1">2</button><button data-view="2">3</button></div>
+  <div class="gx-views"><button data-view="0" aria-pressed="true">Front</button><button data-view="1" aria-pressed="false">Side</button><button data-view="2" aria-pressed="false">Rear</button></div>
   <div class="gx-rand"><button class="gx-arrow" data-x="undo" aria-label="Previous look">&#8249;</button><button class="gx-dice" data-x="rand" aria-label="Randomise look">${I.dice}</button><span>Randomise look</span><button class="gx-arrow" data-x="redo" aria-label="Next look">&#8250;</button></div>
 </div>`;
 document.body.append(root);
@@ -151,21 +177,36 @@ function swatches(list, cur, onPick, lockAt) {
 function picker(cur, onPick, label) {
   const [h, s, l] = toHsl(cur), box = el('div');
   const mk = (name, min, max, val, trk) => { const r = el('label', 'gx-range', `<span>${name}</span><input type="range" min="${min}" max="${max}" value="${val}">`); r.querySelector('input').style.setProperty('--trk', trk); r.querySelector('input').setAttribute('aria-label', label + ' ' + name.toLowerCase()); return r; };
+  const saturation = mk('Saturation', 0, 100, Math.round(s * 100), 'linear-gradient(90deg,#777,#d62849)');
   const hue = mk('Hue', 0, 359, Math.round(h), 'linear-gradient(90deg,#f22,#ff2,#2f2,#2ff,#22f,#f2f,#f22)'), lit = mk('Shade', 8, 88, Math.round(l * 100), `linear-gradient(90deg,#000,${fromHsl(h, Math.max(s, 0.75), 0.5)},#fff)`);
-  const upd = () => { const H = +hue.querySelector('input').value, Lv = +lit.querySelector('input').value / 100; lit.querySelector('input').style.setProperty('--trk', `linear-gradient(90deg,#000,${fromHsl(H, 0.8, 0.5)},#fff)`); onPick(fromHsl(H, 0.8, Lv), true); };
+  const upd = () => { const H = +hue.querySelector('input').value, Lv = +lit.querySelector('input').value / 100; lit.querySelector('input').style.setProperty('--trk', `linear-gradient(90deg,#000,${fromHsl(H, 0.8, 0.5)},#fff)`); onPick(fromHsl(H, +saturation.querySelector('input').value / 100, Lv), true); };
   hue.querySelector('input').addEventListener('input', upd); lit.querySelector('input').addEventListener('input', upd);
-  box.append(el('div', 'gx-h', 'Custom colour'), hue, lit); return box;
+  box.append(el('div', 'gx-h', 'Custom colour'), hue, saturation, lit); saturation.querySelector('input').addEventListener('input', upd); return box;
 }
-const lockTxt = (key, i) => VX.Prog && VX.Prog.locked(key, i) ? '  · Lv ' + VX.Prog.needFor(key, i) : '';
-function cycle(key, d) { const L = draft(), n = VX.Car.options(S.veh)[key].length; L[key] = (L[key] + d + n) % n; change(); }
+function partChoices(label, key, choices, look) {
+  const group = el('fieldset', 'gx-part');
+  const legend = el('legend', 'gx-h');
+  legend.textContent = label;
+  group.append(legend);
+  choices.forEach((name, index) => {
+    const locked = VX.Prog?.locked(key, index);
+    const button = el('button', 'gx-pill');
+    button.type = 'button';
+    button.textContent = locked ? name + ' / Lv ' + VX.Prog.needFor(key, index) : name;
+    button.disabled = !!locked && look[key] !== index;
+    button.setAttribute('aria-pressed', String(look[key] === index));
+    button.onpick = () => { look[key] = index; change(); };
+    group.append(button);
+  });
+  return group;
+}
 function body() {
   const B = q('.gx-body'), L = draft(), op = VX.Car.options(S.veh), id = STEPS[S.step].id; B.innerHTML = ''; B.scrollTop = 0;
   const v = CONFIG.vehicles[S.veh], add = n => { B.append(n); return n; };
   if (id === 'ride') {
-    add(stepper(VX.Car.kind(S.veh) === 'car' || VX.Car.kind(S.veh) === 'formula' ? I.car : I.bike, 'Ride', v.name, () => pickRide(-1), () => pickRide(1)));
     add(el('div', 'gx-h', 'Cars'));
     const list = (kind) => { const w = el('div'); w.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 4px 8px';
-      CONFIG.vehicles.forEach((o, i) => { if ((o.kind === 'car') !== (kind === 'car')) return; const b = el('button', 'gx-pill'); b.style.cssText = 'border-radius:6px;padding:8px 10px;text-align:left;font-size:14px'; b.textContent = o.name; if (i === S.veh) { b.style.background = 'linear-gradient(180deg,#ffe58a,#ffd02e)'; b.style.color = '#0a1130'; } b.onpick = () => setRide(i); w.append(b); }); return w; };
+      CONFIG.vehicles.forEach((o, i) => { if ((o.kind === 'car') !== (kind === 'car')) return; const b = el('button', 'gx-pill'); b.style.cssText = 'border-radius:6px;padding:8px 10px;text-align:left;font-size:14px'; b.textContent = o.name; b.setAttribute('aria-pressed', String(i === S.veh)); b.onpick = () => setRide(i); w.append(b); }); return w; };
     add(list('car')); add(el('div', 'gx-h', 'Bikes')); add(list('bike'));
   } else if (id === 'paint') {
     add(el('div', 'gx-h', 'Factory paints'));
@@ -176,16 +217,16 @@ function body() {
     add(swatches(ACCENTS, L.accent, h => { L.accent = h; change(); }));
     add(picker(L.accent, (h, live) => { L.accent = h; change(live); }, 'Accent'));
   } else if (id === 'wheels') {
-    add(stepper(I.wheel, 'Rim style', op.rims[L.rims] + lockTxt('rims', L.rims), () => cycle('rims', -1), () => cycle('rims', 1)));
+    add(partChoices('Rim style', 'rims', op.rims, L));
     add(el('div', 'gx-h', 'Rim colour'));
     add(swatches(RIMS, L.rim, h => { L.rim = h; change(); }));
     add(picker(L.rim, (h, live) => { L.rim = h; change(live); }, 'Rim'));
   } else if (id === 'aero') {
-    add(stepper(I.wing, VX.Car.kind(S.veh) === 'gp' ? 'Screen' : VX.Car.kind(S.veh) === 'moto' ? 'Guards' : 'Spoiler', op.spoiler[L.spoiler] + lockTxt('spoiler', L.spoiler), () => cycle('spoiler', -1), () => cycle('spoiler', 1)));
-    add(stepper(I.kit, 'Body kit', op.kit[L.kit] + lockTxt('kit', L.kit), () => cycle('kit', -1), () => cycle('kit', 1)));
+    add(partChoices(VX.Car.kind(S.veh) === 'gp' ? 'Screen' : VX.Car.kind(S.veh) === 'moto' ? 'Guards' : 'Spoiler', 'spoiler', op.spoiler, L));
+    add(partChoices('Body kit', 'kit', op.kit, L));
     if (op.spoiler.length < 2 && op.kit.length < 2) add(el('p', 'gx-sub', 'This ride runs a fixed aero package.')).style.marginTop = '14px';
   } else if (id === 'livery') {
-    add(stepper(I.flag, 'Design', op.livery[L.livery] + lockTxt('livery', L.livery), () => cycle('livery', -1), () => cycle('livery', 1)));
+    add(partChoices('Design', 'livery', op.livery, L));
     const num = add(stepper(I.hash, 'Race number', String(L.num), () => { L.num = (L.num + 99) % 100; change(); }, () => { L.num = (L.num + 1) % 100; change(); }));
     holdRepeat(num);
     add(el('p', 'gx-sub', 'Designs are painted in your <b>accent</b> colour.')).style.marginTop = '14px';
@@ -201,7 +242,7 @@ function holdRepeat(row) { for (const b of row.querySelectorAll('.gx-pm')) { let
 function right(animate) {
   const v = CONFIG.vehicles[S.veh], kind = VX.Car.kind(S.veh), st = VX.Car.stats(S.veh), L = draft(), op = VX.Car.options(S.veh), t = { ...CONFIG.car, ...v.tune };
   q('.gx-embw').innerHTML = emblem(kind);
-  if (animate) { type(q('.gx-name'), v.name, 30); type(q('.gx-kind'), KINDS[kind] + ' · ' + v.note, 14); } else { q('.gx-name').textContent = v.name; q('.gx-kind').textContent = KINDS[kind] + ' · ' + v.note; }
+  q('.gx-name').textContent = v.name; q('.gx-kind').textContent = KINDS[kind] + ' · ' + v.note;
   const S2 = q('.gx-stats'); if (!S2.children.length) S2.innerHTML = ['TOP', 'ACC', 'GRIP', 'DRIFT', 'DIRT'].map(k => `<div><small>${k}</small><b>0</b><i></i></div>`).join('');
   [st.top, st.accel, st.grip, st.drift, st.offroad].forEach((n, i) => { const d = S2.children[i]; countTo(d.querySelector('b'), n); d.querySelector('i').style.setProperty('--v', n + '%'); });
   const badges = [[kind === 'car' || kind === 'formula' ? I.car : I.bike, kind === 'car' || kind === 'formula' ? 'Four wheels' : 'Two wheels'], [t.dirtGrip >= 0.95 ? I.dirt : I.road, t.dirtGrip >= 0.95 ? 'Dirt pro' : 'Tarmac'], [I.bolt, v.id === 'volt' || v.id === 'pulse' ? 'Electric' : 'Combustion']];
@@ -212,9 +253,9 @@ function right(animate) {
 }
 function head(animate) {
   const st = STEPS[S.step], v = CONFIG.vehicles[S.veh], subs = { ride: `${CONFIG.vehicles.length} rides · <b>${CONFIG.vehicles.filter(o => o.kind === 'car').length}</b> cars, <b>${CONFIG.vehicles.filter(o => o.kind !== 'car').length}</b> bikes`, paint: 'Body colour', accent: 'Stripes, trim and calipers', wheels: 'Rim style and colour', aero: 'Wings and body kits', livery: 'Graphics and race number', review: 'Check it over, then save' };
-  if (animate) type(q('.gx-title'), st.name === 'Ride' ? 'Choose your ride' : st.name, 28); else q('.gx-title').textContent = st.name === 'Ride' ? 'Choose your ride' : st.name;
+  q('.gx-title').textContent = st.name === 'Ride' ? 'Choose your ride' : st.name;
   q('.gx-sub').innerHTML = subs[st.id];
-  q('.gx-box h3').textContent = v.name; const p = q('.gx-box p'); if (animate) type(p, v.note + ' ' + tip(), 12); else p.textContent = v.note + ' ' + tip();
+  q('.gx-box h3').textContent = v.name; const p = q('.gx-box p'); p.textContent = v.note + ' ' + tip();
 }
 const tip = () => ({ ride: 'Every ride keeps its own build.', paint: 'More factory paints unlock as you finish goals.', accent: 'The accent colour paints stripes, numbers and brake calipers.', wheels: 'Drag the car to look around it.', aero: 'Aero parts are cosmetic: handling stays fair online.', livery: 'Hold + or - to spin through numbers.', review: 'Your build is saved to your account.' })[STEPS[S.step].id];
 function render(animate) { rail(); head(animate); body(); right(animate); }
@@ -292,7 +333,10 @@ R3.render = function (cars, n, gh, g, focus) {
     const C = R3.cam; C.x = cx + Math.cos(a) * Math.cos(c.pitch) * dist; C.z = cz + Math.sin(a) * Math.cos(c.pitch) * dist; C.y = cy + Math.sin(c.pitch) * dist;
     C.tx = cx; C.ty = cy; C.tz = cz; C.ux = 0; C.uy = 1; C.uz = 0; C.fov = 0.62;
     // shift the view so the car sits in the middle of the space the panels leave free
-    const W = innerWidth, H = innerHeight, mobile = W <= 860 || H <= 520, L = mobile ? 0 : (q('.gx-left').getBoundingClientRect().right || 0), Rr = mobile ? W : (q('.gx-right').getBoundingClientRect().left || W);
+    const W = innerWidth, H = innerHeight, mobile = W <= 860 || H <= 520;
+    const rebuilt = document.body.classList.contains('vx-apex');
+    const L = mobile ? 0 : rebuilt ? 0 : q('.gx-left').getBoundingClientRect().right;
+    const Rr = mobile ? W : q(rebuilt ? '.gx-left' : '.gx-right').getBoundingClientRect().left;
     const free = mobile ? W / 2 : (L + Rr) / 2, sx = (free - W / 2) / (W / 2), sy = mobile ? (H / 2 - H * 0.23) / (H / 2) : -0.04; // where the car should sit, in screen units (up is positive)
     if (mobile) { const k2 = Math.max(1, 1.15 * (W / H) ** -0.6); C.x = cx + (C.x - cx) * k2; C.y = cy + (C.y - cy) * k2; C.z = cz + (C.z - cz) * k2; }
     const fw = [C.tx - C.x, C.ty - C.y, C.tz - C.z], fl = Math.hypot(fw[0], fw[1], fw[2]), rx = -fw[2] / Math.hypot(fw[0], fw[2]), rz = fw[0] / Math.hypot(fw[0], fw[2]);
@@ -308,7 +352,7 @@ const _act = act; act = function (a) { if (a === 'garage') return open(); return
 window.act = act;
 VX.afterBoot.push(() => {
   const menu = $('menu'), race = menu && menu.querySelector('[data-a=race]');
-  if (race) { const b = el('button', 'btn', 'Garage<small>Paint, wheels, aero and livery</small>'); b.id = 'gxMenuBtn'; b.onpick = () => open(); race.after(b); }
+  if (race) { const b = el('button', 'btn', 'Garage'); b.id = 'gxMenuBtn'; b.onpick = () => open(); const header = document.querySelector('.apex-header'); if (header) header.append(b); else menu.insertBefore(b, menu.querySelector('[data-a=all]')); }
   const hdr = document.querySelector('#select header');
   if (hdr) { const b = el('button', 'btn slim', 'Garage'); b.id = 'gxSelBtn'; b.style.marginLeft = 'auto'; b.onpick = () => open(); hdr.append(b); }
 });

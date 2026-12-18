@@ -177,11 +177,15 @@ const Site = (() => {
   }
 
   /* ---------- your look: an avatar picture, and rider and car colours the games read ---------- */
+  const portraitBase = new URL('models/', document.currentScript?.src || location.href);
   const Look = {
+    PORTRAITS: ['#c59370', '#a76748', '#7a452f', '#543125'],
+    portraitUrl(L) { return new URL('driver-' + (L.tone || 0) + '.webp', portraitBase).href; },
+    profileUrl(L) { return L.helmetAvatar ? this.url(L) : this.portraitUrl(L); },
     COLORS: ['#13bcb2', '#ffac23', '#dc3159', '#9983ff', '#eff5ff', '#202431', '#ffd02e', '#1668e0', '#12a84f', '#ff6a13', '#ff3d9a', '#7a3cff'],
-    DEFAULT: { helmet: 6, visor: 1, suit: 7, stripe: 4, pattern: 0, num: 7, boots: 5, build: 1 },
+    DEFAULT: { helmet: 6, visor: 1, suit: 7, stripe: 4, pattern: 0, num: 7, boots: 5, build: 1, tone: 0, helmetAvatar: false },
     read() { try { const o = JSON.parse(localStorage.getItem('vx.look')); if (o && typeof o === 'object') return this.clean(o); } catch (e) { /* none yet */ } return { ...this.DEFAULT }; },
-    clean(o) { const r = { ...this.DEFAULT }, n = this.COLORS.length; for (const k of ['helmet', 'visor', 'suit', 'stripe', 'boots']) if (Number.isInteger(o[k]) && o[k] >= 0 && o[k] < n) r[k] = o[k]; if (Number.isInteger(o.pattern) && o.pattern >= 0 && o.pattern < 4) r.pattern = o.pattern; if (Number.isInteger(o.num) && o.num >= 0 && o.num <= 99) r.num = o.num; if (Number.isInteger(o.build) && o.build >= 0 && o.build < 3) r.build = o.build; return r; },
+    clean(o) { const r = { ...this.DEFAULT }, n = this.COLORS.length; for (const k of ['helmet', 'visor', 'suit', 'stripe', 'boots']) if (Number.isInteger(o[k]) && o[k] >= 0 && o[k] < n) r[k] = o[k]; if (Number.isInteger(o.pattern) && o.pattern >= 0 && o.pattern < 4) r.pattern = o.pattern; if (Number.isInteger(o.num) && o.num >= 0 && o.num <= 99) r.num = o.num; if (Number.isInteger(o.build) && o.build >= 0 && o.build < 3) r.build = o.build; if (Number.isInteger(o.tone) && o.tone >= 0 && o.tone < this.PORTRAITS.length) r.tone = o.tone; r.helmetAvatar = o.helmetAvatar === true; return r; },
     /** A helmet badge as an SVG picture: shown in lists here and as the profile picture on VergentGames. */
     svg(L) {
       const c = i => this.COLORS[i], H = c(L.helmet), V = c(L.visor), S = c(L.suit), T = c(L.stripe);
@@ -224,8 +228,8 @@ const Site = (() => {
     },
     async save(L) {
       L = this.clean(L); try { localStorage.setItem('vx.look', JSON.stringify(L)); localStorage.setItem('vrgtllc.style', JSON.stringify([0, [0, 1, 2, 3, 4, 5].includes(L.suit) ? L.suit : 5, [0, 1, 2, 3, 4, 5].includes(L.stripe) ? L.stripe : 4])); } catch (e) { /* storage off */ }
-      if (!user) return; await ok(db.from('profiles').update({ avatar_url: this.url(L) }).eq('id', user.id)); await ok(db.auth.updateUser({ data: { vx_look: L } }));
-      people.set(user.id, { ...people.get(user.id), avatar_url: this.url(L) }); if (me) me.avatar_url = this.url(L);
+      if (!user) return; const avatarUrl = this.profileUrl(L); await ok(db.from('profiles').update({ avatar_url: avatarUrl }).eq('id', user.id)); await ok(db.auth.updateUser({ data: { vx_look: L } }));
+      people.set(user.id, { ...people.get(user.id), avatar_url: avatarUrl }); if (me) me.avatar_url = avatarUrl;
     },
     /** Picks up a look saved on another device. */
     fromAccount() { const o = user && user.user_metadata && user.user_metadata.vx_look; if (o) { const L = this.clean(o); try { localStorage.setItem('vx.look', JSON.stringify(L)); } catch (e) { /* storage off */ } } }
@@ -240,6 +244,12 @@ const Site = (() => {
     async recordPlay() {
       if (!user || user.is_anonymous || !['race', 'shooter', 'gtk'].includes(page)) return;
       await ok(db.rpc('vx_record_play', { game_key: page }));
+    },
+    directory(offset = 0) {
+      need();
+      if (!user) return Promise.resolve([]);
+      return ok(db.from('profiles').select(COLS).eq('is_guest', false)
+        .order('username').order('id').range(offset, offset + 23));
     },
     profile: id => people.get(id) || null, names, nameOf, byName,
     onUser(fn) { if (!db) { fn(null); return; } userFns.add(fn); if (lastId !== undefined) fn(user); start(); },

@@ -1,0 +1,49 @@
+﻿/* VergentX community and Apex Riot review */
+body.vx-site #profile > .plate { grid-template-columns:minmax(230px,.9fr) minmax(0,1fr); align-items:start; gap:30px; padding:22px; }
+body.vx-site #profile .profile-preview { min-height:360px; padding:24px; justify-items:start; align-content:end; background:#070a1c url(art-profile-pit.jpg) center/cover; }
+body.vx-site #profile #face { width:132px; height:132px; aspect-ratio:1; background-size:cover; }
+body.vx-site #profile .profile-preview strong { font-size:22px; }
+body.vx-site #profile .opt { margin-bottom:11px; }
+body.vx-site #profile .opt > span { text-transform:none; letter-spacing:0; font-size:14px; color:#f3f5fb; }
+body.vx-site #profile .sw button { border-radius:6px; width:28px; height:28px; }
+body.vx-site #profile .sw.words button { width:auto; }
+body.vx-site #profile .note { grid-column:1/-1; margin:0; }
+#friends .directory header { display:flex; align-items:center; justify-content:space-between; }
+#friends .directory p { color:#97a1c6; }
+#friends .directory ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:8px; }
+#friends .directory li { padding:10px; border-radius:8px; background:#141b44; }
+#friends .directory li > div { min-width:0; flex:1; overflow-wrap:anywhere; }
+body.vx-site #chat > .plate { grid-template-columns:minmax(170px,235px) minmax(0,1fr); padding:0; overflow:hidden; background:#0c1130; }
+body.vx-site #rooms { background:#090e25; padding:12px; }
+body.vx-site #rooms button { border-radius:7px; text-transform:none; letter-spacing:0; }
+body.vx-site #talk header { background:#101735; }
+body.vx-site #log { min-height:260px; max-height:55vh; }
+body.vx-site #say { margin:0 14px 14px; padding:8px; border:1px solid rgba(170,185,255,.15); border-radius:9px; background:#141b44; }
+body.vx-site #say .input { background:transparent; box-shadow:none; min-width:0; }
+body.vx-watch main { grid-template-columns:minmax(0,1fr) minmax(220px,290px); max-width:1320px; align-items:start; }
+.vx-watch .watch-title { color:#f3f5fb; font-size:28px; margin-bottom:12px; }
+.vx-watch #open { padding:10px; border:1px solid rgba(170,185,255,.15); border-radius:8px; background:#0c1130; }
+.vx-watch #screen { background:#050812; }
+html.vx body.vx-apex #menu .btn { text-align:left; min-width:min(330px,84vw); }
+html.vx body.vx-apex #menu .btn.go { box-shadow:none; }
+body.vx-apex .gx-root .gx-panel { background:#0c1130; backdrop-filter:none; }
+body.vx-apex .gx-root .gx-orn,body.vx-apex .gx-root .gx-caret,body.vx-apex .gx-root .gx-emb { display:none; }
+body.vx-apex .gx-root .gx-title { margin-bottom:8px; text-transform:none; }
+body.vx-apex .gx-root .gx-step { border-radius:7px; }
+body.vx-apex .gx-root .gx-step:hover { transform:none; background:#141b44; }
+body.vx-apex .gx-root .gx-big:hover { box-shadow:none; }
+.vx-apex select.ride-select { width:100%; padding:10px; min-height:44px; margin-top:6px; border:1px solid rgba(170,185,255,.2); background:#0c1130; color:#f3f5fb; border-radius:7px; font:inherit; }
+.vx-apex .ride-caption { margin-top:8px; color:#97a1c6; font-size:13px; }
+.vx-apex .ride-review #vehicles { display:none; }
+@media(max-width:720px) {
+  body.vx-site #profile > .plate,body.vx-site #chat > .plate,body.vx-watch main { grid-template-columns:1fr; }
+  body.vx-site #profile .profile-preview { min-height:210px; }
+  body.vx-site #rooms { max-height:150px; }
+  body.vx-site #log { min-height:215px; }
+}
+body.vx-site #rooms .room-heading { padding:8px 8px 5px; color:#97a1c6; font-size:12px; font-weight:600; }
+body.vx-site #log .msg.continued > .ava,body.vx-site #log .msg.continued > b { display:none; }
+body.vx-site #log .msg.continued p { grid-column:2; }
+body.vx-site #log .msg.continued { margin-top:-7px; }
+body.vx-watch main { grid-template-columns:1fr; max-width:1120px; }
+body.vx-watch main > aside { display:none; }

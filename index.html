@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VergentX</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=20261218c">
+<link rel="stylesheet" href="site.css?v=20261218d">
 <style>
   :root { --vx-notice-top: 64px; }
   /* ---------- sign-in: a solid column for the form, the game as the picture ---------- */
@@ -69,88 +69,28 @@
   #announce .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   #announce small { color: var(--dim); font-weight: 500; }
 
-  /* profile: avatar maker */
-  #profile .plate { padding: 24px 28px 26px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px 34px; }
-  #face { width: 220px; height: 220px; border-radius: 12px; background: var(--s1) center / cover; box-shadow: inset 0 0 0 1px var(--line); }
-  .opt { margin-bottom: 16px; }
-  .opt > span { display: block; margin-bottom: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .16em; color: var(--dim); font-weight: 700; }
-  .sw { display: flex; flex-wrap: wrap; gap: 8px; }
-  .sw button { width: 32px; height: 32px; border: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--line2); transition: transform .15s, box-shadow .15s; }
-  .sw button:hover { transform: scale(1.1); }
-  .sw button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--paint); }
-  .sw.words button { width: auto; height: 34px; padding: 0 14px; border-radius: 6px; background: var(--s2); box-shadow: inset 0 0 0 1px var(--line2); font-size: 14px; }
-  .sw.words button[aria-pressed=true] { background: var(--ink); color: var(--bg); box-shadow: none; }
-  #num { width: 100px; }
-  #profile .note { grid-column: 1 / -1; color: var(--dim); font-weight: 500; }
-  @media (max-width: 640px) { #profile .plate { grid-template-columns: 1fr; } #face { width: 160px; height: 160px; } }
-
-  /* friends */
-  #friends .plate { padding: 18px 24px 20px; margin-bottom: 16px; }
-  #addForm { display: flex; gap: 10px; flex-wrap: wrap; } #addForm .input { flex: 1 1 220px; }
-  #addMsg { min-height: 22px; margin-top: 8px; font-weight: 600; }
-  #friends h3 { margin: 8px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .16em; color: var(--dim); }
-
-  /* chat */
-  #chat .plate { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: min(68vh, 640px); overflow: hidden; }
-  #rooms { list-style: none; padding: 12px 10px; border-right: 1px solid var(--line); overflow: auto; max-height: min(68vh, 640px); background: rgba(5, 7, 20, .35); }
-  #rooms button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 6px; background: none; text-align: left; transition: background .15s; }
-  #rooms button:hover { background: var(--s1); }
-  #rooms button[aria-current] { background: var(--s2); box-shadow: inset 3px 0 var(--paint); }
-  #rooms .ava { width: 28px; height: 28px; }
-  #rooms .n { margin-left: auto; padding: 0 6px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 12px; font-style: normal; }
-  #talk { display: flex; flex-direction: column; min-width: 0; }
-  #talk header { padding: 16px 24px 12px; border-bottom: 1px solid var(--line); }
-  #log { flex: 1; overflow: auto; padding: 14px 24px; display: flex; flex-direction: column; gap: 12px; max-height: min(56vh, 520px); }
-  .msg { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 12px; animation: vxRise .3s cubic-bezier(.2, .8, .2, 1) both; }
-  .msg .ava { width: 34px; height: 34px; grid-row: span 2; }
-  .msg b { font-size: 15px; } .msg b small { margin-left: 8px; color: var(--dim); font-size: 12px; font-weight: 500; }
-  .msg p { font-weight: 500; overflow-wrap: anywhere; white-space: pre-wrap; color: #dfe3f2; }
-  .msg.gone p { color: var(--dim); font-style: italic; }
-  #say { display: flex; gap: 10px; padding: 12px 24px 18px; }
-  #say .input { flex: 1; }
-  #chatErr { padding: 0 24px 10px; min-height: 20px; font-weight: 600; }
-  @media (max-width: 700px) { #chat .plate { grid-template-columns: 1fr; } #rooms { border-right: 0; border-bottom: 1px solid var(--line); max-height: 180px; } }
-
-  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; padding: 12px 24px; max-width: calc(100vw - 30px); animation: vxRise .35s cubic-bezier(.2, .8, .2, 1) both; }
-  .profile-preview { display: grid; align-content: center; justify-items: center; gap: 14px; padding: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
-  .profile-preview span { color: var(--dim); font-size: 13px; }
-  #profile #face { width: min(100%, 260px); border-radius: 10px; border: 1px solid var(--line); box-shadow: none; }
-  #profile .opt { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-  #friends #flist .people { display: grid; gap: 8px; }
-  #friends #flist .people li { min-height: 66px; padding: 10px; background: var(--s2); border: 1px solid var(--line); border-radius: 8px; }
-  #friends #flist .people .ava { width: 42px; height: 42px; border-radius: 8px; }
-  @media(max-width:520px) {
-    #friends .acts { grid-column: 2; justify-content: flex-start; flex-wrap: wrap; }
-  }
-  #lobby main { display: block; max-width: 1260px; }
-  #admin { position: static; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); }
-  #tiles .tile { padding: 20px; border: 1px solid var(--line); box-shadow: none; transform: none; }
-  #tiles .tile:focus-visible { outline: 2px solid var(--paint); }
-  #tiles .tile:hover { border-color: var(--paint); }
-  .tile.big { grid-column: span 3; }
-  #tiles .tile b { font-size: clamp(24px, 3vw, 40px); font-style: normal; text-transform: none; }
-  .tile.wide::before { display: none; }
-  #tiles .tile-art { position: absolute; z-index: -1; right: 0; top: 0; height: 100%; width: 59%; object-fit: cover; opacity: .65; }
-  #tiles .tile:has(.tile-art)::before { display: block; z-index: 0; background: linear-gradient(90deg,var(--s1) 35%,transparent 96%); }
-  #tiles .tile:has(.tile-art) > b, #tiles .tile:has(.tile-art) > span { position: relative; }
-  #tiles .tile:has(.tile-art) > span { max-width: 74%; }
-  #tiles .tile-icon { position: static; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; background-color: var(--s2); color: var(--paint); border-radius: 8px; }
-  #tiles .tile-actions { display: flex; align-items: center; gap: 12px; }
-  #tiles .tile-actions .btn { color: var(--accInk); margin-top: 0; }
-  @media (max-width: 650px) { #tiles .tile { grid-column: span 6; min-height: 180px; } }
-  .settings-panel { display: grid; gap: 16px; padding: 20px; }
-  .settings-panel input { accent-color: var(--paint); margin-right: 8px; }
-  .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  #lobby main{grid-template-columns:minmax(0,1fr)}
+  #lobby main>div:has(.view:not([hidden])){min-width:0}
+  #tiles .tile:not(.big){grid-column:span 3}
+  #tiles .tile.big{min-height:clamp(300px,37vw,510px)}
+  #tiles .tile{border-radius:9px}
+  #tiles .tile span:not(.btn){max-width:30em}
+  .tile-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .tile-actions .btn{margin:0;color:#070a1c;padding:10px 15px;background:#ffd02e}
+  .tile-actions small{color:#c9d0ea;font-size:13px}
+  .settings-panel{padding:18px 20px}
+  #admin{position:static;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+  @media(max-width:600px){#tiles .tile:not(.big){grid-column:span 6}#lobby .top .me #name{display:none}}
+  .reduce-motion *{animation:none!important;transition:none!important}
 </style>
-<link rel="stylesheet" href="vx-polish.css?v=20261218c">
 </head>
-<body class="vx-site">
+<body>
 <section id="login" hidden>
   <div class="bg" role="img" aria-label="Racing cars on the start line of Sunset Coast"></div>
   <div class="rail"></div>
   <div class="side">
     <h1 class="logo"><span>Vergent<b>X</b></span></h1>
-    <p class="tag">Street racing, track racing and robot fights. One account, all your friends.</p>
+    <p class="tag">Track racing and robot fights. One VergentX account.</p>
     <form id="form" class="plate" novalidate>
       <div class="tabs" role="tablist"><button type="button" role="tab" id="tabIn" aria-selected="true">Sign in</button><button type="button" role="tab" id="tabUp" aria-selected="false">Create account</button></div>
       <label class="field"><span>Username</span><input id="user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20"></label>
@@ -166,66 +106,28 @@
 <div id="lobby" hidden>
   <header class="top">
     <a class="logo" data-text="VergentX" href="#play"><span>Vergent<b>X</b></span></a>
-    <nav aria-label="Main"><a href="#play">Play</a><a href="#profile">Profile</a><a href="#friends">Friends<span class="count" id="reqN" hidden></span></a><a href="#chat">Chat<span class="count" id="dmN" hidden></span></a><a href="watch.html">Watch</a><a href="#settings">Settings</a><a id="adminLink" href="#admin" hidden>Admin</a></nav>
-    <div class="me"><a href="#profile" aria-label="Your profile"><i class="ava" id="myFace"></i></a><b id="name"></b><span class="admin" id="adminTag" hidden>Admin</span><button class="btn small" id="leave">Sign out</button></div>
+    <nav aria-label="Main"><a href="#play">Play</a><a href="watch.html">Watch</a><a href="#settings">Settings</a><a id="adminLink" href="#admin" hidden>Admin</a></nav>
+    <div class="me"><i class="ava" id="myFace" aria-hidden="true"></i><b id="name"></b><span class="admin" id="adminTag" hidden>Admin</span><button class="btn small" id="leave">Sign out</button></div>
   </header>
   <main>
     <div>
       <section class="view" id="play">
         <h2>Games</h2>
         <div id="tiles">
-          <a class="tile big" href="race.html" style="background-image:url(art-race.jpg)"><i class="stat" id="race"></i><b>Apex Riot</b><span>Eleven rides, eleven circuits, rivals, medals and a track builder. Build your car in the garage and level up.</span><span class="tile-actions"><span class="btn go">Play</span><small data-plays="race" hidden></small></span></a>
-          <a class="tile" href="shooter.html" style="background-image:url(art-shooter.jpg)"><i class="stat" id="shoot" hidden></i><b>Boltbreakers</b><span>Survive waves of robots or race the clock.</span><span class="tile-actions"><span class="btn go">Play</span><small data-plays="shooter" hidden></small></span></a>
-          <a class="tile gtk-tile" href="gtk.html"><b>Harbor District</b><span>Free drive, street racing, a quay drag strip and a dirt sprint.</span><span class="tile-actions"><span class="btn go">Play</span><small data-plays="gtk" hidden></small></span></a>
-          <a class="tile wide" id="tube" href="watch.html"><img class="tile-art" src="art-watch.jpg" alt=""><b>Watch</b><span>Paste a YouTube link and play it here.</span></a>
-          <a class="tile wide" href="#profile"><i class="ava tile-icon" id="profileTile"></i><b>Profile</b><span>Make your avatar and rider colours.</span></a>
-          <a class="tile wide" href="#friends"><img class="tile-art" src="art-friends.jpg" alt=""><b>Friends</b><span>Add people and race together.</span></a>
+          <a class="tile big" href="race.html" style="background-image:url(art-race-chiron.jpg), url(art-race.jpg)"><i class="stat" id="race"></i><b>Apex Riot</b><span>Race rivals, chase lap times, and build your own circuits.</span><span class="tile-actions"><span class="btn go">Play Apex Riot <span aria-hidden="true">↗</span></span><small data-plays="race" hidden></small></span></a>
+          <a class="tile" href="shooter.html" style="background-image:url(art-boltbreakers-arena.jpg)"><i class="stat" id="shoot" hidden></i><b>Boltbreakers</b><span>Survive waves of robots or race the clock.</span><span class="tile-actions"><span class="btn go">Play Boltbreakers <span aria-hidden="true">↗</span></span><small data-plays="shooter" hidden></small></span></a>
+
+          <a class="tile wide" id="tube" href="watch.html" style="background-image:url(art-watch.jpg)"><b>Watch</b><span>Paste a YouTube link and play it here.</span></a>
         </div>
       </section>
 
-      <section class="view" id="profile" hidden>
-        <h2>Profile</h2>
-        <div class="plate">
-          <div class="profile-preview"><div id="face" role="img" aria-label="Your avatar"></div><span>Profile picture preview</span></div>
-          <div>
-            <div class="opt"><span>Helmet</span><div class="sw" data-k="helmet"></div></div>
-            <div class="opt"><span>Visor</span><div class="sw" data-k="visor"></div></div>
-            <div class="opt"><span>Jacket</span><div class="sw" data-k="suit"></div></div>
-            <div class="opt"><span>Gloves and stripe</span><div class="sw" data-k="stripe"></div></div>
-            <div class="opt"><span>Design</span><div class="sw words" data-k="pattern"></div></div>
-            <label class="opt" style="display:block"><span>Number</span><input class="input" id="num" type="number" min="0" max="99" inputmode="numeric"></label>
-            <button class="btn go" id="saveLook">Save avatar</button> <span id="lookMsg" style="margin-left:12px;font-weight:600"></span>
-          </div>
-          <p class="note">Your profile picture is shared with VergentGames.</p>
-        </div>
-      </section>
 
-      <section class="view" id="friends" hidden>
-        <h2>Friends</h2>
-        <div class="plate">
-          <form id="addForm"><input class="input" id="addName" placeholder="Username to add" autocapitalize="off" spellcheck="false" maxlength="20" aria-label="Username to add"><button class="btn go">Add friend</button></form>
-          <p id="addMsg" role="status"></p>
-        </div>
-        <div class="plate" style="padding:16px 28px 18px"><div id="flist"></div></div>
-      </section>
 
       <section class="view" id="settings" hidden>
         <h2>Settings</h2>
         <div class="plate settings-panel">
           <label><input id="reduceMotion" type="checkbox"> Reduce lobby motion</label>
-          <a href="#profile">Edit profile picture</a>
-        </div>
-      </section>
-      <section class="view" id="chat" hidden>
-        <h2>Chat</h2>
-        <div class="plate">
-          <ul id="rooms"></ul>
-          <div id="talk">
-            <header><b id="talkName">Lobby</b></header>
-            <div id="log" aria-live="polite"></div>
-            <p id="chatErr" class="error"></p>
-            <form id="say"><input class="input" id="sayText" maxlength="500" placeholder="Say something" aria-label="Message" autocomplete="off"><button class="btn go">Send</button></form>
-          </div>
+          
         </div>
       </section>
     </div>
@@ -244,13 +146,12 @@
 <p id="toast" class="plate" role="status" hidden></p>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="session.js?v=20261218c" data-page="home"></script>
+<script src="session.js?v=20261218g" data-page="home"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), el = (t, cls, text) => { const e = document.createElement(t); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const face = (node, url) => { node.style.backgroundImage = url ? `url("${url.replace(/"/g, '%22')}")` : ''; };
-const safeFace = url => typeof url === 'string' && /^(data:image\/svg\+xml,|https:\/\/)/.test(url) ? url : '';
 let toastT; function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, 3200); }
 
 /* ---------- scores on the game tiles ---------- */
@@ -290,19 +191,16 @@ if (!Site.ok) { $('error').textContent = 'The sign-in service could not be loade
 function nextPage() { const n = new URLSearchParams(location.search).get('next') || ''; return /^(race|shooter|watch|gtk)\.html([?#][\w=&.#-]*)?$/.test(n) ? n : ''; }
 
 /* ---------- lobby views ---------- */
-const VIEWS = ['play', 'profile', 'friends', 'chat', 'admin', 'settings'];
+const VIEWS = ['play', 'admin', 'settings'];
 function route() {
   const requested = location.hash.slice(1); const v = VIEWS.includes(requested) && (requested !== 'admin' || Site.isAdmin) ? requested : 'play';
   for (const k of VIEWS) $(k).hidden = k !== v;
   for (const a of document.querySelectorAll('.top nav a')) if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  if (v === 'chat') Talk.open(Talk.cur || { room: true }); if (v === 'profile') LookUI.show();
 }
 addEventListener('hashchange', route);
 
 /* ---------- online now ---------- */
-let onlineIds = new Set();
 const drawOnline = (people, live) => {
-  onlineIds = new Set(people.map(p => p.id));
   $('foot').hidden = !live || !people.length; $('count').textContent = people.length === 1 ? '1 player online' : people.length + ' players online';
   const list = $('who'); list.textContent = '';
   for (const p of people) {
@@ -313,82 +211,7 @@ const drawOnline = (people, live) => {
   }
   $('whoCount').textContent = live ? people.length : ''; $('whoNote').hidden = live && people.length > 0;
   $('whoNote').textContent = live ? 'Nobody is online right now.' : 'Connecting…';
-  Friends.draw();
 };
-
-/* ---------- friends ---------- */
-const Friends = {
-  list: [],
-  draw() {
-    const box = $('flist'); box.textContent = ''; const groups = [['asked', 'Friend requests'], ['friend', 'Friends'], ['sent', 'Waiting for them to accept']];
-    const asked = this.list.filter(f => f.state === 'asked').length; $('reqN').hidden = !asked; $('reqN').textContent = asked;
-    if (!this.list.length) { box.append(el('p', 'empty', 'No friends yet. Add someone by their username.')); return; }
-    for (const [k, title] of groups) {
-      const rows = this.list.filter(f => f.state === k); if (!rows.length) continue; box.append(el('h3', '', title)); const ul = el('ul', 'people');
-      for (const f of rows.sort((a, b) => onlineIds.has(b.user) - onlineIds.has(a.user))) {
-        const li = el('li'), a = el('i', 'ava'), d = el('div'), acts = el('span', 'acts'), on = onlineIds.has(f.user); face(a, Site.Look.face(f.avatar, f.user));
-        d.append(el('b', '', f.name), el('small', '', k === 'friend' ? (on ? 'Online' : 'Offline') : k === 'asked' ? 'Wants to be friends' : 'Request sent'));
-        const btn = (t, cls, fn) => { const b = el('button', 'btn small ' + cls, t); b.onclick = async () => { b.disabled = true; try { await fn(); } catch (e) { toast(e.message); } b.disabled = false; }; acts.append(b); };
-        if (k === 'asked') { btn('Accept', 'go', () => Site.acceptFriend(f.id)); btn('Decline', '', () => Site.removeFriend(f.id)); }
-        if (k === 'friend') { btn('Message', '', () => { Talk.cur = { dm: f.user, name: f.name }; location.hash = '#chat'; route(); }); btn('Remove', 'warn', () => confirm('Remove ' + f.name + ' from your friends?') ? Site.removeFriend(f.id) : null); }
-        if (k === 'sent') btn('Cancel', '', () => Site.removeFriend(f.id));
-        if (on) { const dot = el('i', 'dot on'); dot.title = 'Online'; li.append(dot); }
-        li.append(a, d, acts); ul.append(li);
-      }
-      box.append(ul);
-    }
-  }
-};
-let seenAsks = null;
-const onFriendList = list => {
-  Friends.list = list; Friends.draw(); Talk.rooms(); if (!Site.user) { seenAsks = null; return; }
-  const asks = list.filter(f => f.state === 'asked'); if (seenAsks) for (const f of asks) if (!seenAsks.has(f.id)) toast(f.name + ' wants to be friends'); seenAsks = new Set(asks.map(f => f.id));
-};
-$('addForm').onsubmit = async e => { e.preventDefault(); const n = $('addName').value.trim(); if (!n) return; $('addMsg').className = ''; $('addMsg').textContent = 'Sending…'; try { await Site.addFriend(n); $('addMsg').textContent = 'Request sent to ' + n + '.'; $('addName').value = ''; } catch (x) { $('addMsg').className = 'error'; $('addMsg').textContent = x.message; } };
-
-/* ---------- chat ---------- */
-const Talk = {
-  cur: null, stop: null, unread: new Map(), shown: new Set(),
-  key(q) { return q.room ? 'room' : q.dm; },
-  rooms() {
-    const ul = $('rooms'); ul.textContent = ''; const mk = (q, label, url) => { const li = el('li'), b = el('button'), a = el('i', 'ava'); face(a, url); b.append(a, el('span', '', label)); const n = this.unread.get(q.room ? 'room' : q.dm); if (n) b.append(el('i', 'n', n)); if (this.cur && this.key(this.cur) === this.key(q)) b.setAttribute('aria-current', 'true'); b.onclick = () => this.open(q); li.append(b); ul.append(li); };
-    mk({ room: true }, 'Lobby (everyone)', Site.Look.face('', 'lobby')); for (const f of Friends.list.filter(f => f.state === 'friend')) mk({ dm: f.user, name: f.name }, f.name, Site.Look.face(f.avatar, f.user));
-    let n = 0; for (const [k, v] of this.unread) if (k !== 'room') n += v; $('dmN').hidden = !n; $('dmN').textContent = n;
-  },
-  async open(q) {
-    if (!Site.user) return; if (this.stop) { this.stop(); this.stop = null; } $('chatErr').textContent = ''; $('log').textContent = '';
-    try {
-      const target = q.room ? { room: (await Site.Chat.lobby()).id } : { dm: q.dm }; this.cur = q; this.target = target; this.unread.delete(this.key(q)); this.rooms();
-      $('talkName').textContent = q.room ? 'Lobby' : q.name || 'Friend'; this.shown = new Set();
-      const rows = await Site.Chat.history(target); if (this.cur !== q) return; for (const m of rows) this.add(m);
-      this.stop = Site.Chat.listen(target, (m, kind) => { if (kind === 'UPDATE') { const n = document.querySelector(`[data-id="${m.id}"] p`); if (n) { n.textContent = m.deleted_at ? 'Message deleted' : m.body; } return; } this.add(m); });
-      $('log').scrollTop = 1e9;
-    } catch (e) { $('chatErr').textContent = e.message; }
-  },
-  add(m) {
-    if (this.shown.has(m.id)) return; this.shown.add(m.id); const p = Site.profile(m.author_id), row = el('div', 'msg' + (m.deleted_at ? ' gone' : '')), a = el('i', 'ava'), who = el('b', '', Site.nameOf(p)); row.dataset.id = m.id; face(a, Site.Look.face(p && p.avatar_url, m.author_id));
-    const t = new Date(m.created_at); who.append(el('small', '', t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))); row.append(a, who, el('p', '', m.deleted_at ? 'Message deleted' : m.body));
-    const log = $('log'), end = log.scrollHeight - log.scrollTop - log.clientHeight < 60; log.append(row); if (end) log.scrollTop = 1e9;
-  }
-};
-$('say').onsubmit = async e => { e.preventDefault(); const t = $('sayText').value; if (!t.trim() || !Talk.target) return; $('sayText').value = ''; $('chatErr').textContent = ''; try { await Site.Chat.send(Talk.target, t); } catch (x) { $('chatErr').textContent = x.message; $('sayText').value = t; } };
-Site.onDirect(m => { if ($('chat').hidden || !Talk.cur || Talk.cur.dm !== m.author_id) { Talk.unread.set(m.author_id, (Talk.unread.get(m.author_id) || 0) + 1); Talk.rooms(); toast(Site.nameOf(Site.profile(m.author_id)) + ': ' + m.body.slice(0, 80)); } });
-
-/* ---------- avatar ---------- */
-const LookUI = {
-  L: null,
-  show() {
-    if (!this.L) this.L = Site.Look.read(); const L = this.L, C = Site.Look.COLORS;
-    for (const box of document.querySelectorAll('#profile .sw')) {
-      const k = box.dataset.k; box.textContent = '';
-      const opts = k === 'pattern' ? ['Stripe', 'Arrow', 'Dot', 'Halo'] : C;
-      opts.forEach((o, i) => { const b = el('button'); b.type = 'button'; if (k === 'pattern') b.textContent = o; else { b.style.background = o; b.setAttribute('aria-label', k + ' colour ' + (i + 1)); } b.setAttribute('aria-pressed', L[k] === i); b.onclick = () => { L[k] = i; this.show(); }; box.append(b); });
-    }
-    $('num').value = L.num; face($('face'), Site.Look.url(L));
-  }
-};
-$('num').oninput = () => { const n = parseInt($('num').value, 10); if (Number.isInteger(n) && n >= 0 && n <= 99) { LookUI.L.num = n; face($('face'), Site.Look.url(LookUI.L)); } };
-$('saveLook').onclick = async () => { $('lookMsg').textContent = 'Saving…'; try { await Site.Look.save(LookUI.L); $('lookMsg').textContent = 'Saved.'; face($('myFace'), Site.Look.url(LookUI.L)); face($('profileTile'), Site.Look.url(LookUI.L)); } catch (e) { $('lookMsg').textContent = e.message; } };
 
 const reduceMotion = $('reduceMotion');
 try { reduceMotion.checked = localStorage.getItem('vx.reduceMotion') === '1'; } catch {}
@@ -406,7 +229,7 @@ async function refreshPlays() {
       label.textContent = (counts.get(label.dataset.plays) || 0).toLocaleString() + ' plays';
       label.hidden = false;
     }
-    $('adminPlays').textContent = 'Apex Riot ' + counts.get('race') + ' · Boltbreakers ' + (counts.get('shooter') || 0) + ' · GTK ' + (counts.get('gtk') || 0);
+    $('adminPlays').textContent = 'Apex Riot ' + (counts.get('race') || 0) + ' · Boltbreakers ' + (counts.get('shooter') || 0) + ' · GTK ' + (counts.get('gtk') || 0);
   } catch { $('adminPlays').textContent = 'Play counts unavailable.'; }
 }
 /* ---------- admin announcement ---------- */
@@ -416,16 +239,16 @@ $('noticePost').onclick = () => { const t = $('noticeText').value.trim(); if (t)
 $('noticeClear').onclick = () => { $('noticeText').value = ''; postNotice(''); };
 
 /* ---------- who is signed in ---------- */
-Site.onOnline(drawOnline); Site.onFriends(onFriendList);
+Site.onOnline(drawOnline);
 Site.onUser(async u => {
   if (u) { const n = nextPage(); if (n) { location.replace(n); return; } }
   $('login').hidden = !!u; $('lobby').hidden = !u;
   if (!u) { mode(joining); if (matchMedia('(pointer: fine)').matches) $('user').focus(); return; }
   route(); scores(); $('name').textContent = await Site.myName(); const me = Site.me;
   const avatar = Site.Look.face(me && me.avatar_url, Site.user.id);
-  face($('myFace'), avatar); face($('profileTile'), avatar);
+  face($('myFace'), avatar);
   $('adminTag').hidden = $('adminLink').hidden = $('announce').hidden = !Site.isAdmin;
-  refreshPlays(); LookUI.L = null; Talk.cur = null;
+  refreshPlays();
 });
 </script>
 </body>

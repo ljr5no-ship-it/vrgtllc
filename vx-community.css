@@ -1,0 +1,52 @@
+﻿/* Community shell */
+body.vx-community { --community-canvas:#080c20; --community-panel:#101633; --community-border:#293252; --community-text:#f3f5fb; --community-muted:#a5afce; background:var(--community-canvas); }
+body.vx-community .top { min-height:68px; padding:0 clamp(17px,4vw,64px); background:#0c1028; border-bottom:1px solid var(--community-border); }
+body.vx-community .top nav a { padding:10px 12px; }
+body.vx-community .top nav a[aria-current=page] { background:#1a2346; color:#ffd02e; }
+body.vx-community #lobby main { width:min(100%,1440px); max-width:none; padding:28px clamp(17px,4vw,64px) 48px; }
+body.vx-community .community-title { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+body.vx-community .community-title h1,body.vx-community #lobby .community-title h2 { margin:0; color:var(--community-text); text-transform:none; font-size:clamp(27px,4vw,40px); line-height:1.12; letter-spacing:-.045em; }
+body.vx-community .community-title a { color:var(--community-muted); font-size:14px; text-decoration:none; }
+body.vx-community .community-title a:hover { color:#ffd02e; }
+body.vx-community #tiles { grid-template-columns:repeat(6,minmax(0,1fr)); gap:16px; }
+body.vx-community #tiles .tile:not(.wide) { grid-column:span 2; min-height:370px; padding:24px; }
+body.vx-community #tiles .tile.big { grid-column:span 4; padding:clamp(22px,3vw,42px); background-position:center; }
+body.vx-community #tiles .tile:not(.wide)::before { background:linear-gradient(0deg,#080b22 2%,rgba(8,11,34,.75) 28%,rgba(8,11,34,0) 76%); }
+body.vx-community #tiles .tile:not(.wide) b { color:#fff; font-size:clamp(25px,3vw,44px); line-height:1; }
+body.vx-community #tiles .tile.big b { font-size:clamp(37px,6vw,84px); letter-spacing:-.075em; }
+body.vx-community #tiles .tile .tile-actions .btn { display:inline-flex; align-items:center; min-height:44px; }
+body.vx-community #tiles .tile-actions .btn > span { margin:0; color:inherit; }
+body.vx-community #tiles .tile.wide { min-height:126px; }
+body.vx-community #tiles .tile.wide b { font-size:23px; }
+body.vx-community #profile > .plate { grid-template-columns:minmax(250px,1fr) minmax(0,1fr); padding:0; gap:0; overflow:hidden; }
+body.vx-community #profile .profile-preview { border:0; border-radius:0; min-height:100%; padding:32px; align-content:end; }
+body.vx-community #profile .profile-preview #face { width:148px; height:148px; }
+body.vx-community #profile > .plate > div:nth-child(2) { padding:24px clamp(18px,3vw,38px); }
+body.vx-community #profile > .plate > .note { padding:14px 24px; border-top:1px solid var(--community-border); }
+body.vx-community #chat > .plate { border:1px solid var(--community-border); }
+body.vx-community #chat #rooms { padding:14px 12px; border-right:1px solid var(--community-border); }
+body.vx-community #chat #talk { min-width:0; }
+body.vx-community #chat #talk header { padding:17px 20px; border-bottom:1px solid var(--community-border); }
+body.vx-community #chat #log { min-height:clamp(220px,40vh,450px); padding:16px 20px; }
+body.vx-community #chat #say { border-color:var(--community-border); }
+body.vx-community #friends .directory { background:#0c112c; }
+body.vx-community #friends .directory li { background:var(--community-panel); border:1px solid var(--community-border); }
+body.vx-community.vx-watch main { max-width:1140px; }
+body.vx-community.vx-watch #screen { background:radial-gradient(ellipse at 50% 24%,#101633,#070b1e 72%); }
+@media(max-width:800px){
+  body.vx-community #tiles .tile.big { grid-column:span 6; min-height:310px; }
+  body.vx-community #tiles .tile:not(.big):not(.wide) { grid-column:span 6; min-height:245px; }
+  body.vx-community #tiles .tile.wide { grid-column:span 2; min-height:130px; }
+}
+@media(max-width:620px){
+  body.vx-community .top { padding:9px 14px 6px; }
+  body.vx-community .top nav { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; justify-content:flex-start; }
+  body.vx-community .top nav a { white-space:nowrap; }
+  body.vx-community #lobby main { padding-top:19px; }
+  body.vx-community #tiles .tile.wide { grid-column:span 6; min-height:104px; }
+  body.vx-community #profile > .plate { grid-template-columns:1fr; }
+  body.vx-community #profile .profile-preview { min-height:235px; padding:22px; }
+  body.vx-community #profile .profile-preview #face { width:105px; height:105px; }
+  body.vx-community #chat #rooms { border-right:0; border-bottom:1px solid var(--community-border); }
+  body.vx-community #chat #log { min-height:250px; padding:13px 11px; }
+}

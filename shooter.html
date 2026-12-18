@@ -182,8 +182,9 @@
 @media(prefers-reduced-motion:no-preference){body:not(.calm) .screen:not([hidden]){animation:reveal .17s ease-out}@keyframes reveal{from{opacity:.35;translate:-12px 0}}}
 @media(max-height:660px){.screen:not(#menu){padding-block:10px}.screen h2{font-size:36px}.screen h3{font-size:16px}}
 </style>
-<link rel="stylesheet" href="pause.css?v=20261218c">
-<link rel="stylesheet" href="vx-polish.css?v=20261218c">
+<link rel="stylesheet" href="pause.css?v=20261218d">
+<link rel="stylesheet" href="vx-polish.css?v=20261218d">
+<link rel="stylesheet" href="boltbreakers.css?v=20261219a">
 </head>
 <body class="vx-game vx-shooter">
 <canvas id="view" aria-label="Boltbreakers game view"></canvas>
@@ -200,25 +201,38 @@
   <div id="gun" class="plate"><b id="ammo"></b><span id="mag"></span><em id="gname"></em><div id="slots"></div></div>
 </div>
 <section id="menu" class="screen">
-  <h1><em>Vergent<b style="color:var(--paint)">X</b></em></h1>
-  <p class="lede">BOLTBREAKERS &nbsp; / &nbsp; 03 ARENAS &nbsp; / &nbsp; 05 WEAPONS &nbsp; / &nbsp; ROBOT LEAGUE</p>
-  <button class="btn go" data-act="waves">Waves<small>Survive and pick an upgrade after each wave</small></button>
-  <button class="btn" data-act="dm">Deathmatch<small>You against 5 bots, first to 20</small></button>
-  <button class="btn" data-act="run">Target run<small>Race the clock and your own ghost</small></button>
-  <button class="btn" data-act="settings">Settings<small>Aim, sound, graphics, controls</small></button>
-  <button class="btn slim all" data-act="all">All games</button>
+  <div class="bb-top">
+    <button type="button" class="bb-home" data-act="all" aria-label="VergentX lobby">Vergent<b>X</b></button>
+    <button type="button" class="btn slim" data-act="settings">Settings</button>
+  </div>
+  <div class="bb-hero">
+    <h1>Boltbreakers</h1>
+    <p>Robot combat across three arenas.</p>
+  </div>
+  <div class="bb-modes" aria-label="Choose a mode">
+    <button type="button" class="btn go" data-act="waves"><strong>Waves</strong><small>Survive the next wave and build your loadout.</small><span aria-hidden="true">↗</span></button>
+    <button type="button" class="btn" data-act="dm"><strong>Deathmatch</strong><small>Five rivals. First to 20 wins.</small><span aria-hidden="true">↗</span></button>
+    <button type="button" class="btn" data-act="run"><strong>Target run</strong><small>Clear the targets and beat your best time.</small><span aria-hidden="true">↗</span></button>
+  </div>
 </section>
 <section id="select" class="screen" hidden>
   <header><button class="btn slim" data-act="menu">Back</button><h2 id="selTitle"></h2></header>
-  <div id="tracks"></div><div></div>
-  <div id="garage">
-    <div id="diffBox"><h3>Bots</h3><div class="pick" data-set="diff" data-opts="0:Easy,1:Normal,2:Hard"></div></div>
-    <h3>Start with</h3><div class="pick" id="startGun"></div>
-    <h3>Weapon colour</h3><div class="pick paints" id="paints"></div>
-    <h3 id="goalTitle">Goals</h3><div id="goals"></div>
-    <h3 id="bestTitle">Best</h3><table id="targets"></table>
+  <div class="bb-config">
+    <section class="bb-arenas" aria-labelledby="bb-arena-title">
+      <h3 id="bb-arena-title">Arena</h3>
+      <div id="tracks"></div>
+      <p id="trackinfo"></p>
+    </section>
+    <section id="garage" aria-labelledby="bb-loadout-title">
+      <h3 id="bb-loadout-title">Loadout</h3>
+      <div id="diffBox"><h4>Bots</h4><div class="pick" data-set="diff" data-opts="0:Easy,1:Normal,2:Hard"></div></div>
+      <h4>Starting weapon</h4><div class="pick" id="startGun"></div>
+      <h4>Weapon colour</h4><div class="pick paints" id="paints"></div>
+      <details class="bb-goals"><summary id="goalTitle">Goals</summary><div id="goals"></div></details>
+      <h4 id="bestTitle">Best</h4><table id="targets"></table>
+    </section>
   </div>
-  <footer><div id="trackinfo"></div><button class="btn go" data-act="play">Play</button></footer>
+  <footer><button class="btn go" data-act="play">Start match</button></footer>
 </section>
 <section id="upgrade" class="screen dark" hidden><h2 id="upTitle"></h2><p class="lede" style="margin-bottom:0">Pick one upgrade. Keys 1, 2 and 3 work too.</p><div id="cards"></div></section>
 <section id="pause" class="screen dark" hidden><div class="pause-panel">
@@ -1437,6 +1451,6 @@ if (R3.init($('view'))) { makeArt(); Goals.load(); if (SKINS[settings.skin][2] >
 else { $('menu').innerHTML = '<h2>Boltbreakers needs WebGL 2</h2><p class="lede">Turn on hardware acceleration in your browser settings, then reload.</p><button class="btn slim" data-act="all">All games</button>'; }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>
-<script src="session.js?v=20261218c" data-page="shooter" defer></script>
+<script src="session.js?v=20261218g" data-page="shooter" defer></script>
 </body>
 </html>

@@ -189,6 +189,12 @@ function buildSelect() {
   next.type = 'button';
   next.onpick = () => { setStep('track'); title.setAttribute('tabindex','-1'); title.focus(); };
   drive = foot.querySelector('[data-a=start]');
+  drive.removeAttribute('data-a');
+  drive.onpick = () => {
+    const state = VX.Car.modelState(settings.vehicle);
+    if (state === 'ready') act('start');
+    else if (state === 'error') { VX.Car.retryModel(settings.vehicle); syncSelect(); }
+  };
   foot.prepend(stage,g);
   foot.insertBefore(next,drive);
   $('trackinfo').hidden = true;
@@ -208,7 +214,10 @@ function syncSelect() {
   title.textContent = step === 'ride' ? 'Select a ride' : group === 'dirt' ? 'Dirt tracks' : 'Paved circuits';
   description.textContent = step === 'ride' ? 'Choose a ride to preview it.' : track.def.name + ' / ' + (track.L * .00011).toFixed(1) + ' km' + (levels[track.def.level] ? ' / ' + levels[track.def.level] : '');
   stage.firstElementChild.textContent = ride.name;
-  stage.lastElementChild.textContent = step === 'track' ? track.def.name : ride.note;
+  const state = VX.Car.modelState(settings.vehicle);
+  drive.disabled = state === 'loading';
+  drive.textContent = state === 'ready' ? 'Drive' : state === 'loading' ? 'Loading ride' : 'Retry model';
+  stage.lastElementChild.textContent = state === 'error' ? 'The ride model could not load.' : step === 'track' ? track.def.name : ride.note;
 }
 const prevSync = UI.sync.bind(UI);
 UI.sync = function () { const result = prevSync.apply(this, arguments); syncSelect(); return result; };

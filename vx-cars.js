@@ -643,18 +643,46 @@ const PROPS = window.PROPS = {
   }
 };
 /** Fetch every Blender body, then swap it in for cars already on screen. */
+const modelBase = new URL('models/', document.currentScript?.src || location.href);
+const modelJobs = new Map();
+const modelFiles = {gt:'gt-chiron', c8:'c8-revuelto-cc', pulse:'pulse-jesko-cc', iron:'iron-refit', rally:'rally-refit'};
+
+function requestRideModel(index, retry = false) {
+  const vehicle = CONFIG.vehicles[index];
+  const old = modelJobs.get(index);
+  if (old && !(retry && old.state === 'error')) return old.promise;
+  const file = vehicle.id === 'ridge' && referenceBike ? 'ridge-reference' : modelFiles[vehicle.id] || vehicle.id;
+  const url = new URL(file + '.glb', modelBase);
+  url.searchParams.set('v','20261219b');
+  if (retry) url.searchParams.set('retry',String(Date.now()));
+  const job = { state:'loading', file, promise:null };
+  modelJobs.set(index,job);
+  job.promise = fetch(url,{cache:retry ? 'reload' : 'default'}).then(response => {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.arrayBuffer();
+  }).then(buffer => {
+    const model = parseGLB(buffer);
+    if (!model.base?.length) throw new Error('Missing vehicle exterior');
+    GLB[index] = model;
+    refresh(index);
+    job.state = 'ready';
+    return true;
+  }).catch(error => {
+    job.state = 'error';
+    console.warn('model', vehicle.id, error);
+    return false;
+  }).finally(() => { if (R3.gl && UI.open === 'select') UI.sync(); });
+  return job.promise;
+}
 function loadModels() {
-  const base = (document.currentScript && document.currentScript.src || location.href).replace(/[^/]*$/, '') + 'models/';
-  fetch(base + 'props.glb').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => {
+  fetch(new URL('props.glb', modelBase)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => {
     const g = parseGLB(buf), out = {};
     for (const [name, prims] of Object.entries(g)) { const kind = name.replace(/\d+$/, ''); let top = 1;
       for (const p of prims) { p.leaf = p.name === 'leaf'; p.rock = p.name === 'rock'; for (let i = 1; i < p.P.length; i += 3) top = Math.max(top, p.P[i]); }
       prims.top = top; (out[kind] = out[kind] || []).push(prims); }
     PROPS.g = out; PROPS.ready = true; rebuildWorld();
   }).catch(e => console.warn('props', e));
-  CONFIG.vehicles.forEach((v, i) => {
-    const reference = v.id === 'ridge' && referenceBike; const refit = v.id === 'gt' ? '-chiron' : v.id === 'c8' ? '-revuelto-cc' : v.id === 'pulse' ? '-jesko-cc' : reference ? '-reference' : ['iron','rally'].includes(v.id) ? '-refit' : '';
-    fetch(base + v.id + refit + '.glb?v=20261218j').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => { GLB[i] = parseGLB(buf); refresh(i); }).catch(e => console.warn('model', v.id, e)); });
+  CONFIG.vehicles.forEach((_, i) => requestRideModel(i));
 }
 /** Rebuild the track scenery once the props are in (after the current race, never during one). */
 function rebuildWorld() {
@@ -789,7 +817,7 @@ function wardrobeKey() { try { return localStorage.getItem('vrgtllc.style') || '
 function artFor(veh, L) {
   const key = lookKey(veh, L); let a = cache.get(key);
   if (a) { cache.delete(key); cache.set(key, a); return a; }
-  const g = buildArt(veh, L); a = { r: g.r, w: g.w, bike: !!g.bike, wheels: g.wheels, body: R3.mesh(g.b.data()), rider: g.riderB ? R3.mesh(g.riderB.data()) : null, wheel: R3.mesh(g.wheelB.data()), wheelPair: L.rims === cleanLook(veh,null).rims ? wheelPair(veh) : null, wheelCenters: GLB[veh]?.frontwheel ? bikeWheelCenters[CONFIG.vehicles[veh].id] : null, key };
+  const g = buildArt(veh, L); a = { source: GLB[veh] ? modelJobs.get(veh)?.file : null, r: g.r, w: g.w, bike: !!g.bike, wheels: g.wheels, body: R3.mesh(g.b.data()), rider: g.riderB ? R3.mesh(g.riderB.data()) : null, wheel: R3.mesh(g.wheelB.data()), wheelPair: L.rims === cleanLook(veh,null).rims ? wheelPair(veh) : null, wheelCenters: GLB[veh]?.frontwheel ? bikeWheelCenters[CONFIG.vehicles[veh].id] : null, key };
   cache.set(key, a);
   if (cache.size > 40) for (const [k, old] of cache) { if (cache.size <= 32) break; if ((G.cars || []).some(c => c.art === old)) continue; cache.delete(k); for (const m of [old.body, old.rider, old.wheel]) if (m) releaseOutfitMesh(m); }
   return a;
@@ -797,6 +825,9 @@ function artFor(veh, L) {
 const clampN = (v, lo, hi) => Math.round(clamp(v, lo, hi));
 const Car = VX.Car = {
   KEY,
+  modelState: index => modelJobs.get(index)?.state || 'loading',
+  modelFile: index => modelJobs.get(index)?.file || '',
+  retryModel: index => requestRideModel(index, true),
   DEFAULT: veh => cleanLook(veh, null),
   get: veh => cleanLook(veh, store[CONFIG.vehicles[veh].id]),
   set(veh, look) {

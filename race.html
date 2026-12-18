@@ -162,11 +162,12 @@
 
 <link rel="stylesheet" href="vx-rework.css?v=20261218d">
 <link rel="stylesheet" href="apex-paddock.css?v=20261218j">
+<link rel="stylesheet" href="vx-release.css?v=20261219b">
 </head>
-<body class="vx-game vx-apex">
+<body class="vx-game vx-apex vx-release">
 <canvas id="view" aria-label="Apex Riot game view"></canvas>
 
-<div id="hud" hidden>
+<div id="hud" hidden><div class="apex-track-label" id="apexTrackLabel"></div>
   <div id="times" class="plate"><div class="now" id="tNow">0.000</div><div class="row">Best <b id="tBest">-</b></div><div class="row">Last <b id="tLast">-</b></div><div class="row" id="goalRow"><span id="goalName">Next</span> <b id="tGoal">-</b></div>
     <div id="sectors"><div>S1<b>-</b><span></span></div><div>S2<b>-</b><span></span></div><div>S3<b>-</b><span></span></div></div></div>
   <div id="delta" class="plate"><b id="dVal">0.00</b><span id="dRef">vs best</span><i id="dBar"></i></div>
@@ -240,9 +241,9 @@
   </div>
 </section>
 
-<section class="screen dark" id="pause" hidden><div class="pause-panel"><h2 style="margin-bottom:18px">Paused</h2>
+<section class="screen dark" id="pause" hidden><div class="pause-panel"><div class="pause-actions"><h2>Pause</h2>
   <button class="btn go" data-a="resume">Resume</button><button class="btn" data-a="restart">Restart</button><button class="btn" data-a="settings">Settings</button><button class="btn" data-a="finish" id="finishBtn">Finish session</button><button class="btn" data-a="quit">Quit to track select</button><button class="btn" data-a="all">All games</button>
-  <div data-ghosts class="narrow" style="margin-top:14px"></div></div></section>
+  </div><div class="pause-ghosts"><div data-ghosts></div></div></div></section>
 
 <section class="screen dark" id="results" hidden><h2 id="rTitle">Results</h2><p class="lede" id="rSub" style="margin-bottom:0"></p><table id="list"></table>
   <button class="btn go" data-a="again">Go again</button><button class="btn" data-a="next-track">Next circuit</button><button class="btn" data-a="quit">Choose another track</button><button class="btn" data-a="menu">Main menu</button></section>
@@ -2752,7 +2753,7 @@ function queueMedals() { const v = settings.vehicle, med = medalsFor(G.trk, v), 
 
 function startSession(mode) {
   if (typeof Site !== 'undefined') Site.recordPlay().catch(() => {});
-  G.mode = mode; setTrack(settings.track); medalsFor(G.trk, settings.vehicle); G.cars = [];
+  G.mode = mode; setTrack(settings.track); $('apexTrackLabel').textContent = G.trk.def.name; medalsFor(G.trk, settings.vehicle); G.cars = [];
   if (mode === 'race') for (let i = 0; i < CONFIG.race.rivals; i++) { const c = newCar(settings.vehicle, (settings.color + 1 + i) % 6); c.brain = rivalBrain(i); c.name = ['Okafor', 'Lindqvist', 'Moreau', 'Tanaka', 'Reyes'][i]; G.cars.push(c); }
   G.player = newCar(settings.vehicle, settings.color); G.player.name = 'You'; G.cars.push(G.player);
   G.laps = []; G.lastGhost = null; G.lastTime = null; G.sessionBest = null; G.startMedal = medalOf(medalsFor(G.trk, settings.vehicle), recordFor(G.trk, settings.vehicle).time); UI.show(null, false); $('hud').hidden = false; UI.buildMap(G.trk); buildRacingLine(G.trk); restart(false);
@@ -2951,7 +2952,7 @@ function act(a) {
     case 'menu': UI.show('menu', false); attract(); break;
     case 'settings': UI.show('settings'); break;
     case 'back': { const to = UI.stack.pop() || 'menu'; UI.show(to, false); if (to === 'settings') UI.stack.push(G.paused ? 'pause' : 'menu'); break; }
-    case 'start': startSession(UI.mode); break;
+    case 'start': if (VX.Car?.modelState(settings.vehicle) === 'ready') startSession(UI.mode); break;
     case 'next-track': if (UI.open === 'results') { settings.track = (settings.track + 1) % TRACKS.length; saveSettings(); startSession(G.mode); } break;
     case 'pause': if ((G.phase === 'run' || G.phase === 'count' || G.phase === 'sand') && !UI.open) { G.paused = true; $('finishBtn').hidden = G.mode === 'race'; UI.show('pause', false); } break;
     case 'resume': G.paused = false; UI.show(null, false); break;
@@ -3056,10 +3057,10 @@ function boot() {
 // Boot after the vx-*.js extension scripts below have run.
 document.addEventListener('DOMContentLoaded', () => { for (const f of VX.beforeBoot) try { f(); } catch (e) { console.error(e); } boot(); for (const f of VX.afterBoot) try { f(); } catch (e) { console.error(e); } });
 </script>
-<script src="vx-cars.js?v=20261218j"></script>
+<script src="vx-cars.js?v=20261219b"></script>
 <script src="vx-net.js?v=20261218d"></script>
 <script src="vx-garage.js?v=20261218h"></script>
-<script src="vx-shell.js?v=20261218j"></script>
+<script src="vx-shell.js?v=20261219b"></script>
 <script src="vx-feel.js?v=20261218d"></script>
 <script src="vx-prog.js?v=20261218d"></script>
 

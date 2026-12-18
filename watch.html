@@ -33,11 +33,12 @@
 <link rel="stylesheet" href="vx-polish.css?v=20261218d">
 <link rel="stylesheet" href="vx-rework.css?v=20261218d">
 <link rel="stylesheet" href="vx-community.css?v=20261218e">
+<link rel="stylesheet" href="vx-release.css?v=20261219b">
 </head>
-<body class="vx-community vx-site vx-watch">
+<body class="vx-community vx-site vx-watch vx-release">
 <header class="top">
   <a class="logo" data-text="VergentX" href="index.html"><span>Vergent<b>X</b></span></a>
-  <nav aria-label="Main"><a href="index.html#play">Play</a><a href="watch.html" aria-current="page">Watch</a></nav>
+  <nav aria-label="Main"><a href="index.html#play">Play</a><a href="watch.html" aria-current="page">Watch</a><a href="index.html#settings">Settings</a></nav>
   <div class="me"><i class="ava" id="myFace" aria-hidden="true"></i><b id="name"></b></div>
 </header>
 <main>
@@ -48,7 +49,7 @@
       <button class="btn go">Watch</button>
     </form>
     <p id="msg" class="error" role="status"></p>
-    <div id="screen"><p>Your video will appear here.</p></div>
+    <div id="screen"><p class="watch-empty">Your video will appear here.</p></div>
     <div id="under" hidden><h1 id="title"></h1><button class="btn small" id="copy">Copy link to this page</button><a class="btn small" id="out" target="_blank" rel="noopener">Open on YouTube</a></div>
     <div id="past" hidden><h2>Recently watched</h2><div id="recent"></div></div>
   </section>

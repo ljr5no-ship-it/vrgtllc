@@ -1,0 +1,62 @@
+/* Shared presentation for the lobby, video player, and game overlays. */
+body.vx-release{--ui-ink:#080e19;--ui-panel:#101827;--ui-raised:#182232;--ui-stroke:#556479;--ui-text:#f4f6fc;--ui-dim:#aebbd0;--ui-accent:#ffd02e}
+.vx-release .top{background:var(--ui-ink);border-bottom:1px solid var(--ui-stroke)}
+.vx-release .top nav a[aria-current]{background:var(--ui-accent);color:var(--ui-ink);border-radius:7px}
+.vx-release .top nav a[aria-current]::after{display:none}
+.vx-release :is(.screen h1,.screen h2,.watch-title,#admin>h2){font-weight:900;letter-spacing:-.04em;text-transform:uppercase}
+body.vx-release :is(.settings-panel,#admin .plate,.bb-config>section,.setup-rail,.setup-v3 footer,.gx-panel){background:var(--ui-panel);border:1px solid var(--ui-stroke);border-radius:10px}
+body.vx-release :is(.btn.go,.btn.go:hover){background:var(--ui-accent);color:var(--ui-ink);border-color:var(--ui-accent);box-shadow:none}
+body.vx-release :is(.btn,button,input,summary,a):focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}
+body.vx-release :is(.screen .card,.setup-ride,.gx-pill)[aria-pressed=true]{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
+body.vx-release #pause.screen{place-items:center start;background:linear-gradient(90deg,rgba(8,14,25,.96),rgba(8,14,25,.49));padding:clamp(15px,4vw,60px)}
+body.vx-release #pause .pause-panel{width:min(100%,1140px);display:grid;grid-template-columns:minmax(200px,315px) minmax(0,1fr);gap:clamp(16px,3vw,44px);align-items:center;background:none;border:none;padding:0;box-shadow:none}
+body.vx-release.vx-shooter #pause .pause-panel{display:block;max-width:390px}
+body.vx-release #pause .pause-panel h2{font:900 clamp(42px,8vw,105px)/.95 "Segoe UI",system-ui,sans-serif;letter-spacing:-.07em;text-transform:uppercase;margin:0 0 22px;color:var(--ui-text)}
+.vx-release #pause .pause-panel h2::after,.vx-release #admin>h2::after{content:"";display:block;width:72px;height:4px;background:var(--ui-accent);margin-top:14px}
+body.vx-release #pause .pause-panel .btn{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:48px;margin:7px 0 0;padding:12px 15px;border:1px solid var(--ui-stroke);border-radius:7px;letter-spacing:.025em;box-shadow:none}
+body.vx-release #pause .pause-panel .btn:not(.go){background:var(--ui-raised);color:var(--ui-text)}
+body.vx-release #pause .pause-ghosts{background:var(--ui-panel);border:1px solid var(--ui-stroke);border-radius:10px;padding:clamp(12px,2.5vw,28px)}
+.vx-release #pause .pause-ghosts .line{border-bottom:1px solid rgba(174,187,208,.18);padding:9px 0}
+.vx-release #pause .pause-ghosts button[aria-pressed=true]{background:var(--ui-accent);color:var(--ui-ink)}
+.vx-release .apex-track-label{position:absolute;top:15px;left:clamp(178px,22vw,320px);padding:9px 14px;background:var(--ui-panel);border-left:4px solid var(--ui-accent);border-radius:6px;color:var(--ui-text);font-size:clamp(13px,1.7vw,20px);font-weight:850;text-transform:uppercase;pointer-events:none}
+html.vx body.vx-release.vx-apex :is(#times,#right,#speedo){background:var(--ui-panel);border:1px solid var(--ui-stroke);border-radius:9px;box-shadow:none}
+html.vx body.vx-release.vx-apex #select.setup-v3 :is(.setup-rail,footer),
+html.vx body.vx-release.vx-apex #vxgarage .gx-panel{background:var(--ui-panel);border-color:var(--ui-stroke)}
+html.vx body.vx-release.vx-apex #select.setup-v3 .setup-ride{background:var(--ui-raised)}
+.vx-release #select.setup-v3 .setup-ride[aria-pressed=true]{background:#252a2d}
+html body.vx-release.vx-shooter #select{background:linear-gradient(90deg,#070e19f0,#070e19b5),url(art-boltbreakers-arena.jpg) center/cover}
+html body.vx-release.vx-shooter #select #tracks .card,
+html body.vx-release.vx-shooter #startGun button{background:var(--ui-raised);border:1px solid var(--ui-stroke);border-radius:7px}
+html body.vx-release.vx-shooter #startGun button[aria-pressed=true]{background:var(--ui-accent);color:var(--ui-ink)}
+body.vx-release #admin{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.vx-release #admin>h2{grid-column:1/-1;font-size:clamp(32px,6vw,68px);margin:0}
+.vx-release #admin #announce{grid-column:1;grid-row:2/span 2}
+.vx-release #admin #announce textarea{min-height:155px;background:var(--ui-raised);border:1px solid var(--ui-stroke)}
+body.vx-release.vx-watch main{display:block;width:min(100%,1140px);margin:auto}
+body.vx-release.vx-watch main>aside{display:none}
+body.vx-release.vx-watch .community-title{justify-content:center;margin:0 0 22px;text-align:center}
+body.vx-release.vx-watch .watch-title{font-size:clamp(42px,8vw,100px);line-height:1;color:var(--ui-text)}
+body.vx-release.vx-watch #screen{background:radial-gradient(ellipse at 70% 100%,#122643,var(--ui-ink) 78%);border:1px solid var(--ui-stroke);box-shadow:none}
+.vx-release.vx-watch #screen .watch-empty{display:grid;justify-items:center;gap:16px}
+.vx-release .watch-empty::before{content:"?";display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--ui-accent);color:var(--ui-ink);font-size:31px}
+.vx-release.vx-watch #open>.btn{min-width:112px}
+@media(max-width:680px){
+ body.vx-release #pause .pause-panel{grid-template-columns:1fr}
+ body.vx-release #pause .pause-panel h2{font-size:45px;margin-bottom:13px}
+ body.vx-release #admin{grid-template-columns:1fr}
+ .vx-release #admin #announce{grid-row:auto}
+ .vx-release .apex-track-label{top:5px;left:50%;transform:translateX(-50%);font-size:11px;padding:5px 8px}
+}
+@media(prefers-reduced-motion:reduce){.vx-release .screen,.vx-release .pause-panel{animation:none!important}}
+html.vx body.vx-release #pause.screen{backdrop-filter:none;-webkit-backdrop-filter:none;justify-items:start}
+html.vx body.vx-release #pause .pause-panel{width:min(100%,1180px);margin:0;grid-template-columns:minmax(245px,330px) minmax(0,1fr)}
+html body.vx-release.vx-shooter #pause .pause-panel{max-width:390px}
+body.vx-release:has(#pause:not([hidden])) #hud{visibility:hidden}
+.vx-release #pause .pause-ghosts h3{font-size:clamp(20px,3vw,36px);color:var(--ui-text);font-weight:850;letter-spacing:-.03em}
+.vx-release #pause .pause-ghosts .line{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center}
+.vx-release #pause .pause-ghosts .line .pick{margin:0;justify-content:flex-end}
+.vx-release #pause .pause-ghosts .line:last-child{border-bottom:0}
+@media(max-width:680px){
+ html.vx body.vx-release #pause .pause-panel{grid-template-columns:1fr}
+ .vx-release #pause .pause-ghosts .line .pick{justify-content:flex-start}
+}

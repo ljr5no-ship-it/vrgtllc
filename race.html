@@ -351,11 +351,11 @@ const CONFIG = {
   // Each vehicle overrides the base values above. Records are kept per vehicle.
   vehicles: [
     { id: 'c8', name: 'Vanta C8', kind: 'car', note: 'Mid-engine V8. Quick and balanced.', tune: {} },
-    { id: 'ray', name: "Stingline '69", kind: 'car', note: 'Long-nose classic. Loves to slide.',
+    { id: 'ray', name: "Stingline '69", kind: 'car', retired: true, note: 'Long-nose classic. Loves to slide.',
       tune: { maxSpeed: 570, accel: 375, gripRate: 11.5, driftGripMax: 940, driftKeep: 0.76, chargeTime: 0.78, dirtGrip: 0.7, boostMaxSpeed: 730 } },
-    { id: 'bee', name: 'Apex GP', kind: 'bike', note: 'Light GP prototype. Turns on a coin.',
-      tune: { length: 24, width: 9, maxSpeed: 430, accel: 400, brake: 760, steerLow: 3.9, steerHigh: 1.5, driftYaw: 3.8, boostMaxSpeed: 570, dirtGrip: 0.72, dirtPower: 0.85, grassGrip: 0.8, grassDrag: 0.5 } },
-    { id: 'mx', name: 'Corsa GP', kind: 'bike', note: 'Factory GP bike. Brutal on tarmac.',
+    { id: 'bee', name: 'Apex GP', kind: 'bike', dirt: true, note: 'Light GP prototype. Turns on a coin.',
+      tune: { length: 24, width: 9, maxSpeed: 430, accel: 400, brake: 760, steerLow: 3.9, steerHigh: 1.5, driftYaw: 3.8, boostMaxSpeed: 570, dirtGrip: 1, dirtPower: 1, grassGrip: 0.95, grassDrag: 0.12, grassAccel: 0.95 } },
+    { id: 'mx', name: 'Corsa GP', kind: 'bike', retired: true, note: 'Factory GP bike. Brutal on tarmac.',
       tune: { length: 26, width: 10, maxSpeed: 520, accel: 580, brake: 800, steerLow: 3.6, steerHigh: 1.22, driftYaw: 3.6, boostMaxSpeed: 660, dirtGrip: 0.7, dirtPower: 0.8, grassGrip: 0.8, grassDrag: 0.5 } },
     { id: 'ridge', name: 'Ridgeback 450', kind: 'bike', moto: true, note: 'Motocross. Flips, whips, huge air.',
       tune: { length: 26, width: 10, maxSpeed: 525, accel: 570, brake: 820, steerLow: 3.9, steerHigh: 1.5, driftYaw: 3.8, boostMaxSpeed: 740, dirtGrip: 1.02, dirtPower: 1, grassGrip: 0.95, grassDrag: 0.12, grassAccel: 0.95, airSteer: 0.55, gripMax: 1250 } },
@@ -364,11 +364,11 @@ const CONFIG = {
     // New rides go at the end: saved settings remember a vehicle by its place in this list.
     { id: 'gt', name: 'Nightjar GT', kind: 'car', note: 'Grand tourer. Huge top speed.',
       tune: { maxSpeed: 628, accel: 325, steerHigh: 0.93, boostMaxSpeed: 775 } },
-    { id: 'iron', name: 'Ironback 427', kind: 'car', note: 'Muscle car. Loud, quick, sideways.',
+    { id: 'iron', name: 'Ironback 427', kind: 'car', retired: true, note: 'Muscle car. Loud, quick, sideways.',
       tune: { maxSpeed: 585, accel: 430, gripRate: 10.5, gripMax: 1240, driftGripMax: 960, driftKeep: 0.78, chargeTime: 0.74, boostMaxSpeed: 745 } },
-    { id: 'rally', name: 'Brawler RS', kind: 'car', note: 'Rally hatch. At home on dirt.',
+    { id: 'rally', name: 'Brawler RS', kind: 'car', retired: true, note: 'Rally hatch. At home on dirt.',
       tune: { maxSpeed: 545, accel: 430, steerLow: 3.3, steerHigh: 1.1, dirtGrip: 1, dirtPower: 1, grassGrip: 1, grassDrag: 0, grassAccel: 1, boostMaxSpeed: 705 } },
-    { id: 'f10', name: 'Kestrel F-10', kind: 'car', note: 'Open-wheel racer. Glued to tarmac.',
+    { id: 'f10', name: 'Kestrel F-10', kind: 'car', retired: true, note: 'Open-wheel racer. Glued to tarmac.',
       tune: { maxSpeed: 640, accel: 460, brake: 1050, steerLow: 3.1, steerHigh: 1.12, gripRate: 17, gripMax: 1700, driftGripMax: 1000, dirtGrip: 0.55, dirtPower: 0.72, grassGrip: 0.5, boostMaxSpeed: 780 } },
     { id: 'pulse', name: 'Pulse EV', kind: 'car', note: 'Electric hypercar. Instant launch.',
       tune: { maxSpeed: 568, accel: 620, steerLow: 3.2, steerHigh: 1, chargeTime: 0.8, boostAccel: 620, boostMaxSpeed: 735 } }
@@ -2662,7 +2662,7 @@ const UI = {
       const [v, t] = o.split(':'), b = document.createElement('button'), k = p.dataset.set, val = typeof DEFAULTS[k] === 'string' ? v : JSON.parse(v); b.textContent = t; b.val = val; b.key = k;
       b.onpick = () => { settings[k] = val; saveSettings(); this.sync(); Sound.volume(); R3.cam.snap = true; if (k === 'gfx') Gov.apply(); if (G.mode === 'trial') pickGhosts(); }; p.append(b); }
     TRACKS.forEach((t, i) => { const b = document.createElement('button'); b.className = 'card'; b.dataset.surface = t.dirt ? 'dirt' : 'paved'; b.innerHTML = `<canvas></canvas><div><b>${t.name}</b><span><i></i><i class="medal"></i></span></div>`; b.onpick = () => { for (const c of $('tracks').children) c.__again = false; b.__again = true; settings.track = i; saveSettings(); showroom(); }; $('tracks').append(b); this.preview(b.firstChild, built(i)); });
-    CONFIG.vehicles.forEach((v, i) => { const b = document.createElement('button'); b.style.order = v.kind === 'car' ? 0 : 1; b.innerHTML = `${v.name}<small>${v.note}</small>`; b.onpick = () => { settings.vehicle = i; saveSettings(); if (this.open === 'sandbox') sandHub(); else showroom(); }; $('vehicles').append(b); });
+    CONFIG.vehicles.forEach((v, i) => { const b = document.createElement('button'); b.hidden = !!v.retired; b.style.order = v.kind === 'car' ? 0 : 1; b.innerHTML = `${v.name}<small>${v.note}</small>`; b.onpick = () => { settings.vehicle = i; saveSettings(); if (this.open === 'sandbox') sandHub(); else showroom(); }; $('vehicles').append(b); });
     PAINTS.forEach((p, i) => { const b = document.createElement('button'); b.style.background = p.hex; b.setAttribute('aria-label', p.name); b.title = p.name; b.onpick = () => { settings.color = i; saveSettings(); G.player.paint = new Float32Array(hex(p.hex)); this.sync(); }; $('paints').append(b); });
     this.sync();
   },
@@ -3058,10 +3058,10 @@ function boot() {
 // Boot after the vx-*.js extension scripts below have run.
 document.addEventListener('DOMContentLoaded', () => { for (const f of VX.beforeBoot) try { f(); } catch (e) { console.error(e); } boot(); for (const f of VX.afterBoot) try { f(); } catch (e) { console.error(e); } });
 </script>
-<script src="vx-cars.js?v=20261220b"></script>
+<script src="vx-cars.js?v=20261220c"></script>
 <script src="vx-net.js?v=20261218d"></script>
-<script src="vx-garage.js?v=20261220a"></script>
-<script src="vx-shell.js?v=20261220a"></script>
+<script src="vx-garage.js?v=20261220c"></script>
+<script src="vx-shell.js?v=20261220c"></script>
 <script src="vx-feel.js?v=20261218d"></script>
 <script src="vx-prog.js?v=20261218d"></script>
 

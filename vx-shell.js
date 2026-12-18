@@ -109,7 +109,7 @@ const $ = id => document.getElementById(id), el = (t, c, h) => { const e = docum
 
 /* Race setup keeps the live vehicle visible for both choices. */
 const setup = $('select');
-const roadGroup = v => v.moto ? 'dirt' : 'paved';
+const roadGroup = v => v.moto || v.dirt ? 'dirt' : 'paved';
 let step = 'ride', group = 'paved', list, title, description, next, drive, tabs, details, stage;
 const getRide = () => CONFIG.vehicles[settings.vehicle];
 function setStep(name) {
@@ -158,7 +158,7 @@ function buildSelect() {
     button.dataset.group = key;
     button.onpick = () => {
       group = key;
-      const chosen = CONFIG.vehicles.findIndex(v => roadGroup(v) === key);
+      const chosen = CONFIG.vehicles.findIndex(v => !v.retired && roadGroup(v) === key);
       if (roadGroup(getRide()) !== key && chosen >= 0) choose(chosen);
       syncSelect();
     };
@@ -169,7 +169,8 @@ function buildSelect() {
     const b = el('button','setup-ride');
     b.type = 'button';
     b.dataset.group = roadGroup(vehicle);
-    b.append(el('strong','',vehicle.name),el('small','',vehicle.moto ? 'Dirt bike' : vehicle.kind === 'car' ? 'Car' : vehicle.kind === 'formula' ? 'Formula' : 'Road bike'));
+    if (vehicle.retired) b.dataset.retired = '';
+    b.append(el('strong','',vehicle.name),el('small','',vehicle.moto || vehicle.dirt ? 'Dirt bike' : vehicle.kind === 'car' ? 'Car' : vehicle.kind === 'formula' ? 'Formula' : 'Road bike'));
     b.onpick = () => choose(index);
     list.append(b);
   }
@@ -236,7 +237,7 @@ function syncSelect() {
   const ride = getRide();
   for (const button of tabs.children) button.setAttribute('aria-pressed', String(button.dataset.group === group));
   for (const [i, button] of [...list.children].entries()) {
-    button.hidden = button.dataset.group !== group;
+    button.hidden = button.dataset.group !== group || 'retired' in button.dataset;
     button.setAttribute('aria-pressed', String(i === settings.vehicle));
   }
   const track = built(settings.track);

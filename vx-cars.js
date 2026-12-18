@@ -508,7 +508,7 @@ function bikeWheel(r, w, style, road) {
 const onAxles = (f, r, z) => [[f, z], [f, -z], [r, z], [r, -z]];
 const NAMES = {
   c8: ['Lamborghini Revuelto', 'Angular V12 supercar. Quick and balanced.'], ray: ["Corvane '68", 'Long-nose classic. Loves to slide.'],
-  bee: ['Hornet RR', 'Light superbike. Turns on a coin.'], mx: ['Corsa V4R', 'Factory GP bike. Brutal on tarmac.'],
+  bee: ['Hornet RR', 'Light bike that also grips on dirt.'], mx: ['Corsa V4R', 'Factory GP bike. Brutal on tarmac.'],
   ridge: ['Ridgeback 450X', 'Motocross. Flips, whips, huge air.'], volt: ['Volt E-MX2', 'Electric dirt bike. Instant punch.'],
   gt: ['Bugatti Chiron', 'High-speed grand tourer.'], iron: ['Pagani Utopia', 'Lightweight V12 coupe. Drift-friendly setup.'],
   rally: ['Brawler RX Rally', 'Full throttle on dirt and grass.'], f10: ['Kestrel FX', 'Open-wheel racer. Glued to tarmac.'], pulse: ['Koenigsegg Jesko', 'High-downforce hypercar. Quick off the line.']
@@ -519,6 +519,8 @@ if (referenceBike) {
   settings.vehicle = CONFIG.vehicles.findIndex(v => v.id === 'ridge');
 }
 CONFIG.vehicles.forEach(v => { const n = NAMES[v.id]; if (n) { v.name = n[0]; v.note = n[1]; } });
+// Retired rides stay in the list so saved indices and records keep their meaning, but nobody can pick them.
+if (!CONFIG.vehicles[settings.vehicle] || CONFIG.vehicles[settings.vehicle].retired) settings.vehicle = CONFIG.vehicles.findIndex(v => !v.retired);
 // Imported bodies with their aero built in: no separate spoilers or body kits to fit.
 const FIXED_BODY = new Set(['gt', 'c8', 'pulse']);
 const OPTS = i => { const op = OPTIONS[KIND(i)]; return FIXED_BODY.has(CONFIG.vehicles[i].id) ? { ...op, spoiler: ['Factory'], kit: ['Factory'] } : op; };
@@ -740,7 +742,7 @@ function loadModels() {
   // the saved ride first, then the rides the menu shows, then the rest
   const first = Number.isInteger(settings.vehicle) && CONFIG.vehicles[settings.vehicle] ? settings.vehicle : 0;
   const order = [first, ...['c8', 'f10', 'gt', 'pulse'].map(id => CONFIG.vehicles.findIndex(v => v.id === id)), ...CONFIG.vehicles.keys()];
-  for (const index of order) if (index >= 0 && !modelJobs.has(index)) requestRideModel(index);
+  for (const index of order) if (index >= 0 && !CONFIG.vehicles[index].retired && !modelJobs.has(index)) requestRideModel(index);
 }
 /** Rebuild the track scenery once the props are in (after the current race, never during one). */
 function rebuildWorld() {

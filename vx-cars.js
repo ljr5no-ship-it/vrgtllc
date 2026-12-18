@@ -338,8 +338,9 @@ function formulaCar(look) {
 }
 
 /* ---------- bikes ---------- */
-function gpBike(look, alt) {
-  const b = new Mesher(14000), suit = wardrobe(1), glove = wardrobe(2), dark = [.06, .06, .07], both = f => { f(-1); f(1); };
+function gpBike(look, alt, imported) {
+  const b = imported || new Mesher(14000), suit = wardrobe(1), glove = wardrobe(2), dark = [.06, .06, .07], both = f => { f(-1); f(1); };
+  if (!imported) {
   const screen = look.spoiler, kit = look.kit;
   // fairing: nose over the front wheel, then wrapping down behind it
   const fair = tube(b, [[12.6, 0.4, 9.3, 9.9], [11.8, 1.6, 8.0, 10.9], [10, 2.3, 7.5, 11.8], [7.8, 2.7, 7.3, 11.8], [6.2, 2.8, 5.9, 11.4], [4.0, 2.75, 3.2, 10.6], [1.2, 2.5, 3.0, 9.8], [-0.8, 2.1, 3.6, 9.4]], PAINT, M_PAINT, { e: 2.7, n: 18, capCol: dark });
@@ -371,11 +372,17 @@ function gpBike(look, alt) {
   if (L === 2) both(s => strip(b, (x, t) => fair.pt(x, t, 0.04), 11, -0.6, s > 0 ? 0.06 : 0.82, s > 0 ? 0.2 : 0.94, WHITE, M_ACCENT, 0.4));
   if (L === 3 || L === 4) both(s => { const p = fair.pt(5, s > 0 ? 0.25 : 0.75, 0.05), n = [0, 0, s]; disc(b, p, n, 1.6, [.95, .95, .93], 0, 20); digits(b, look.num, add(p, [0, 0, 0.04 * s]), [s > 0 ? 1 : -1, 0, 0], [0, 1, 0], 1.9, INK, 0); });
   if (L === 4) both(s => strip(b, (x, t) => tail.pt(x, t, 0.04), -4.8, -12.4, s > 0 ? 0.3 : 0.68, s > 0 ? 0.36 : 0.72, WHITE, M_ACCENT, 0.4));
+  }
   // rider in a full tuck
   both(s => {
     b.beam([-2.8, 6.6, 2.5 * s], [1.0, 9.4, 3.1 * s], 0.85, 0.8, suit); b.beam([1.0, 9.4, 3.1 * s], [-5, 11.3, 1.7 * s], 1.15, 0.95, suit);
-    b.box(-3.1, 6.0, 2.5 * s, 1.25, 0.6, 0.6, dark); b.box(0.9, 9.4, 3.25 * s, 0.8, 0.8, 0.5, glove);
-    b.beam([3.4, 14.2, 2.4 * s], [6.6, 12.0, 2.7 * s], 0.68, 0.66, suit); b.beam([6.6, 12.0, 2.7 * s], [8.1, 11.5, 2.4 * s], 0.52, 0.52, suit); b.box(8.2, 11.4, 2.4 * s, 0.72, 0.55, 0.55, glove);
+    b.box(-3.1, imported ? 5.65 : 6.0, 2.5 * s, 1.25, 0.6, 0.6, dark); b.box(0.9, 9.4, 3.25 * s, 0.8, 0.8, 0.5, glove);
+    const shoulder = [3.4, 14.2, 2.4 * s];
+    const elbow = imported ? [4.85, 11.4, 3.45 * s] : [6.6, 12.0, 2.7 * s];
+    const grip = imported ? [5.08, 10.05, 3.24 * s] : [8.2, 11.4, 2.4 * s];
+    b.beam(shoulder, elbow, 0.68, 0.66, suit);
+    b.beam(elbow, grip, 0.52, 0.52, suit);
+    b.box(grip[0], grip[1], grip[2], 0.64, 0.50, 0.51, glove);
     b.beam([-6.2, 12.2, 1.35 * s], [2.4, 14.9, 1.7 * s], 0.24, 0.26, glove); });
   tube(b, [[4.6, 1.8, 13.0, 15.4], [1.5, 2.4, 12.4, 15.6], [-2.5, 2.4, 11.6, 14.8], [-5.6, 2.0, 10.6, 13.6], [-6.4, 1.6, 10.6, 12.6]], suit, 0, { e: 2.3, n: 14 });
   tube(b, [[-3.4, 1.0, 13.8, 15.2], [-5.4, 1.1, 12.8, 14.8], [-6.9, 0.6, 12.1, 13.3]], PAINT, M_PAINT, { e: 2.4, n: 10 });
@@ -607,30 +614,114 @@ function loadModels() {
       prims.top = top; (out[kind] = out[kind] || []).push(prims); }
     PROPS.g = out; PROPS.ready = true; rebuildWorld();
   }).catch(e => console.warn('props', e));
-  CONFIG.vehicles.forEach((v, i) => { if (KIND(i) !== 'car') return;
-    fetch(base + v.id + '.glb').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => { GLB[i] = parseGLB(buf); refresh(i); }).catch(e => console.warn('model', v.id, e)); });
+  CONFIG.vehicles.forEach((v, i) => {
+    fetch(base + v.id + '.glb?v=20261218c').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => { GLB[i] = parseGLB(buf); refresh(i); }).catch(e => console.warn('model', v.id, e)); });
 }
 /** Rebuild the track scenery once the props are in (after the current race, never during one). */
 function rebuildWorld() {
-  if (!window.R3 || !R3.gl || !R3.trk || G.trk !== R3.trk) return;
+  if (!R3.gl || !R3.trk || G.trk !== R3.trk || G.trk.def.gtk) return;
   if (G.phase === 'run' || G.phase === 'count') { setTimeout(rebuildWorld, 2000); return; }
   R3.setTrack(R3.trk);
 }
 function refresh(veh) {
-  if (!window.R3 || !R3.gl) return;
+  if (!R3.gl) return;
   for (const [k, a] of [...cache]) if (+k.split('.')[0] === veh) { cache.delete(k); if (!(G.cars || []).some(c => c.art === a)) for (const m of [a.body, a.rider, a.wheel]) if (m) releaseOutfitMesh(m); }
-  if (R3.vehicles && R3.vehicles[veh]) { const old = R3.vehicles[veh].body; R3.vehicles[veh].body = R3.mesh(buildArt(veh, cleanLook(veh, null)).b.data()); if (old) releaseOutfitMesh(old); }
+  if (R3.vehicles && R3.vehicles[veh]) { const old = R3.vehicles[veh].body; const art = buildArt(veh, cleanLook(veh, null)); R3.vehicles[veh].body = R3.mesh(art.b.data()); R3.vehicles[veh].wheelPair = wheelPair(veh); R3.vehicles[veh].wheelCenters = GLB[veh]?.frontwheel ? bikeWheelCenters[CONFIG.vehicles[veh].id] : null; if (art.riderB && !R3.vehicles[veh].rider) R3.vehicles[veh].rider = R3.mesh(art.riderB.data()); if (old) releaseOutfitMesh(old); }
   for (const c of G.cars || []) if (c.veh === veh && c.look) Car.dress(c, c.look);
   if (VX.garage && VX.garage.refresh) try { VX.garage.refresh(); } catch (e) { /* closed */ }
 }
 /** Build geometry for one vehicle and look. Returns {body, rider, wheel, wheels, r, w, bike}. */
+const bikeWheelCenters = {
+  bee: [3.651, 3.349], mx: [3.4063, 3.5937],
+  ridge: [4.321, 4.079], volt: [4.2843, 4.1157]
+};
+const importedWheels = new Map();
+function importedBody(veh, look) {
+  const model = GLB[veh];
+  if (!model?.base) return null;
+  const kind = KIND(veh), id = CONFIG.vehicles[veh].id;
+  if (kind === 'formula') return look.livery ? null : meshFromPrimitives(model.base);
+  const body = new Mesher(40000);
+  const stripe = (pos) => .25 - Math.abs(pos[1] + .23 * pos[0] - (kind === 'gp' ? 8.4 : 10));
+  const flash = (pos) => pos[0] - 3.4;
+  const tail = (pos) => -pos[0] - 3.4;
+  const livery = [null, stripe, kind === 'gp' ? flash : tail, null, stripe][look.livery];
+  let number = null;
+  for (const primitive of model.base) {
+    const { P,N,I,col,id:material } = primitive;
+    const count = I ? I.length : P.length / 3;
+    for (let i=0;i<count;i+=3) {
+      const triangle = [0,1,2].map(k => {
+        const at = 3 * (I ? I[i+k] : i+k);
+        return {p:[P[at],P[at+1],P[at+2]],n:[N[at],N[at+1],N[at+2]]};
+      });
+      const emit = (vertices, accent) => {
+        for (const v of vertices) body.v(v.p,...v.n,col,accent ? M_ACCENT : material);
+      };
+      if (livery && material === M_PAINT) clipTri(body, triangle, [[livery,1]], 0, emit);
+      else emit(triangle, 0);
+      if (look.livery >= 3 && material === M_PAINT) for (const v of triangle) {
+        if (v.n[2] < .92) continue;
+        const target = id === 'mx' ? 1.8 : -.8;
+        const score = (v.p[0] - target)**2 + (v.p[1]-8.9)**2;
+        if (!number || score < number.score) number = { ...v, score };
+      }
+    }
+  }
+  if (number) {
+    const p = add(number.p,[0,0,.10]);
+    disc(body,p,[0,0,1],.87,[.92,.94,.96],M_FLAT,18);
+    digits(body,look.num,add(p,[0,0,.03]),[1,0,0],[0,1,0],1.1,INK,0);
+  }
+  const racing = id === 'mx';
+  if (look.spoiler && racing) {
+    body.beam([5.85,12.1,-.74],[5.85,12.1,.74],.12,.72,PAINT,M_PAINT,1.05);
+  } else if (look.spoiler) {
+    const x=id === 'bee' ? 5.6 : 6.1;
+    if (look.spoiler === 1) for (const side of [-1,1]) body.beam([x+1.68,5,.94*side],[x+.77,7.5,.94*side],.12,.18,WHITE,M_ACCENT);
+    else body.box(x,13.2,0,.25,.49,1.14,GLASS,M_GLASS);
+  }
+  if (look.kit) for (const side of [-1,1]) {
+    if (racing) body.beam([6.2,8.1,1.68*side],[5.8,8.06,2.43*side],.08,.26,CARBON);
+    else {
+      const x=id === 'bee' ? 4.7 : 5.25;
+      body.beam([x,13.6,3.08*side],[x+.62,13.55,2.16*side],.085,.20,WHITE,M_ACCENT);
+    }
+  }
+  return body;
+}
+
+function wheelPair(veh) {
+  if (!GLB[veh]?.frontwheel || !GLB[veh]?.rearwheel) return null;
+  if (!importedWheels.has(veh)) importedWheels.set(veh, [GLB[veh].frontwheel,GLB[veh].rearwheel]
+    .map(parts => R3.mesh(meshFromPrimitives(parts).data())));
+  return importedWheels.get(veh);
+}
+VX.importGeometry = async (url) => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Geometry could not be loaded');
+  return meshFromPrimitives(parseGLB(await response.arrayBuffer()).base);
+};
+
+function meshFromPrimitives(primitives) {
+  const body = new Mesher(40000);
+  for (const { P, N, I, id, col } of primitives) {
+    const count = I ? I.length : P.length / 3;
+    for (let i = 0; i < count; i++) {
+      const at = 3 * (I ? I[i] : i);
+      body.v([P[at], P[at + 1], P[at + 2]], N[at], N[at + 1], N[at + 2], col, id);
+    }
+  }
+  return body;
+}
+
 function buildArt(veh, look) {
   const kind = KIND(veh), v = CONFIG.vehicles[veh];
   if (kind === 'car') { const spec = CARS[veh], b = GLB[veh] ? glbCar(veh, look) : buildCar(spec, look).b, wide = look.kit === 1, tw = spec.tw + (wide ? 0.7 : 0), ty = spec.ty + (wide ? 0.15 : 0);
     return { kind, b, wheelB: carWheel(spec.r, ty, look.rims), r: spec.r, w: ty, wheels: onAxles(spec.ax[0], spec.ax[1], tw) }; }
-  if (kind === 'formula') { const { b } = formulaCar(look); return { kind, b, wheelB: carWheel(3.5, 1.9, look.rims), r: 3.5, w: 1.9, wheels: onAxles(12.5, -12, 8.6) }; }
-  if (kind === 'gp') { const { b } = gpBike(look, v.id === 'mx'); return { kind, b, wheelB: bikeWheel(3.5, 0.72, look.rims, true), r: 3.5, w: 0.72, bike: true, wheels: [[8.6, 0], [-8.6, 0]] }; }
-  const { b } = motoBike(look, v.id === 'volt'); return { kind, b, riderB: motoRider(), wheelB: bikeWheel(4.2, 0.8, look.rims, false), r: 4.2, w: 0.8, bike: true, wheels: [[9.4, 0], [-9.4, 0]] };
+  if (kind === 'formula') { const b = importedBody(veh, look) || formulaCar(look).b; return { kind, b, wheelB: carWheel(3.5, 1.9, look.rims), r: 3.5, w: 1.9, wheels: onAxles(12.5, -12, 8.6) }; }
+  if (kind === 'gp') { const imported = importedBody(veh, look); const { b } = v.id === 'bee' && imported ? {b:imported} : gpBike(look, v.id === 'mx', imported); return { kind, b, riderB: v.id === 'bee' && imported ? motoRider() : null, wheelB: bikeWheel(3.5, 0.72, look.rims, true), r: 3.5, w: 0.72, bike: true, wheels: [[8.6, 0], [-8.6, 0]] }; }
+  const b = importedBody(veh, look) || motoBike(look, v.id === 'volt').b; return { kind, b, riderB: motoRider(), wheelB: bikeWheel(4.2, 0.8, look.rims, false), r: 4.2, w: 0.8, bike: true, wheels: [[9.4, 0], [-9.4, 0]] };
 }
 // The renderer builds R3.vehicles from VEHICLE_ART at boot: give it the new default models.
 CONFIG.vehicles.forEach((v, i) => {
@@ -652,7 +743,7 @@ function wardrobeKey() { try { return localStorage.getItem('vrgtllc.style') || '
 function artFor(veh, L) {
   const key = lookKey(veh, L); let a = cache.get(key);
   if (a) { cache.delete(key); cache.set(key, a); return a; }
-  const g = buildArt(veh, L); a = { r: g.r, w: g.w, bike: !!g.bike, wheels: g.wheels, body: R3.mesh(g.b.data()), rider: g.riderB ? R3.mesh(g.riderB.data()) : null, wheel: R3.mesh(g.wheelB.data()), key };
+  const g = buildArt(veh, L); a = { r: g.r, w: g.w, bike: !!g.bike, wheels: g.wheels, body: R3.mesh(g.b.data()), rider: g.riderB ? R3.mesh(g.riderB.data()) : null, wheel: R3.mesh(g.wheelB.data()), wheelPair: L.rims === cleanLook(veh,null).rims ? wheelPair(veh) : null, wheelCenters: GLB[veh]?.frontwheel ? bikeWheelCenters[CONFIG.vehicles[veh].id] : null, key };
   cache.set(key, a);
   if (cache.size > 40) for (const [k, old] of cache) { if (cache.size <= 32) break; if ((G.cars || []).some(c => c.art === old)) continue; cache.delete(k); for (const m of [old.body, old.rider, old.wheel]) if (m) releaseOutfitMesh(m); }
   return a;
@@ -702,5 +793,5 @@ if (window.SB && SB.makeCar) { const mk = SB.makeCar.bind(SB); SB.makeCar = func
 // When the rider outfit changes, bike meshes must be rebuilt.
 const oldRefresh = refreshOutfit;
 refreshOutfit = function () { oldRefresh(); Car.clear(); for (const c of G.cars || []) if (c.look) Car.dress(c, c.look); }; // eslint-disable-line no-global-assign
-VX.afterBoot.push(() => { lastColor = settings.color; Car.dressPlayer(); });
+VX.afterBoot.push(() => { lastColor = settings.color; for (const index of Object.keys(GLB)) refresh(Number(index)); Car.dressPlayer(); });
 })();

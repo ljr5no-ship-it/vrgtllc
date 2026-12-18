@@ -74,3 +74,5 @@ h2 { font-size: 12px; line-height: 1.2; text-transform: uppercase; letter-spacin
 @keyframes vxBlink { 50% { opacity: 0; } }
 @media (max-width: 560px) { .top .me { width: 100%; margin: 0; justify-content: space-between; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+body { font-family: 'Segoe UI', Arial, sans-serif; font-stretch: normal; }

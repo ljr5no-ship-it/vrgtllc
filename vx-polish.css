@@ -1,0 +1,138 @@
+﻿/* VergentX shared interface */
+:root {
+  --vx-bg:#070a1c; --vx-panel:#0c1130; --vx-control:#141b44;
+  --vx-hover:#1c2558; --vx-edge:rgba(170,185,255,.18);
+  --vx-text:#f3f5fb; --vx-muted:#97a1c6; --vx-accent:#ffd02e;
+  --vx-motion:cubic-bezier(.2,.8,.2,1);
+}
+body.vx-site, body.vx-game, body.vx-game input, body.vx-game button {
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+body.vx-site .top { border-bottom:1px solid var(--vx-edge); background:var(--vx-bg); }
+body.vx-site .top nav a {
+  text-transform:none; letter-spacing:0; font-size:14px; border-radius:6px;
+}
+body.vx-site .top nav a[aria-current=page] { color:var(--vx-accent); }
+body.vx-site .plate { border-radius:10px; background:var(--vx-panel); }
+body.vx-site .btn { text-transform:none; letter-spacing:0; }
+body.vx-site .btn.go:hover, body.vx-site .btn.go:focus-visible { box-shadow:none; }
+body.vx-site #lobby .view > h2 { font-size:24px; color:var(--vx-text); text-transform:none; letter-spacing:-.03em; }
+body.vx-site #profile .plate { gap:20px; }
+body.vx-site .profile-preview { align-content:center; min-height:256px; }
+body.vx-site #friends .people li { min-height:62px; }
+body.vx-site #friends .people b { color:var(--vx-text); }
+body.vx-site #screen { border:1px solid var(--vx-edge); border-radius:10px; }
+body.vx-site #open .input { background:var(--vx-panel); }
+body.vx-site .tile:nth-child(3) { background-color:var(--vx-panel); background-position:center; }
+body.vx-site #tiles .tile-actions .btn { min-height:40px; }
+body.vx-site #lobby .view { animation-timing-function:var(--vx-motion); }
+
+html body.vx-game .screen .btn, html body.vx-game #menu .btn:not(.go), html body.vx-game .gtk-actions .btn,
+html body.vx-game .room-tools .btn {
+  min-width:0; clip-path:none; border-radius:7px; color:var(--vx-text);
+  padding:10px 16px; border:1px solid var(--vx-edge);
+  font-size:15px; font-weight:620; text-transform:none; letter-spacing:0;
+  background:var(--vx-control); background-image:none; box-shadow:none;
+  transition:background-color .18s var(--vx-motion), border-color .18s var(--vx-motion);
+}
+html body.vx-game .screen .btn:hover, html body.vx-game #menu .btn:not(.go):hover,
+html body.vx-game .gtk-actions .btn:hover, html body.vx-game .room-tools .btn:hover {
+  background:var(--vx-hover); border-color:rgba(170,185,255,.32); color:var(--vx-text);
+}
+html body.vx-game .screen .btn.go { background:var(--vx-accent); color:#181202; border-color:transparent; }
+html body.vx-game .screen .btn.go:hover { background:#ffe066; color:#181202; box-shadow:none; }
+html body.vx-game .screen .btn.warn { background:#341a2b; }
+html body.vx-game #menu .btn small {
+  color:var(--vx-muted); font-size:13px; font-weight:450; text-shadow:none;
+}
+html body.vx-game #menu .btn.go small { color:#46370b; }
+html body.vx-game .screen h2, html body.vx-game .screen h3 {
+  font-style:normal; text-transform:none; letter-spacing:-.018em;
+}
+html body.vx-game #menu { padding-inline:clamp(18px,5vw,84px); }
+html body.vx-game #menu::before { display:none; }
+html body.vx-game #menu h1 { margin-bottom:clamp(15px,3vh,30px); text-shadow:none; }
+html body.vx-game #menu h1 span { display:none; }
+html body.vx-game #menu .btn { max-width:min(100%,380px); width:100%; text-align:left; }
+html body.vx-game .screen.dark { background:rgba(7,10,28,.93); backdrop-filter:none; }
+html body.vx-game .screen .plate, html body.vx-game #tracks .card, html body.vx-game #cards .card {
+  border-radius:8px; border:1px solid var(--vx-edge); clip-path:none; box-shadow:none;
+  background:var(--vx-panel);
+}
+html body.vx-game #tracks .card[aria-pressed=true] { border-color:var(--vx-accent); }
+html body.vx-game .screen .lede { color:var(--vx-muted); text-shadow:none; font-size:15px; }
+html body.vx-game #settings input { accent-color:var(--vx-accent); }
+html body.vx-game #pause .pause-panel {
+  background:var(--vx-panel); width:min(100%,410px); padding:22px;
+  box-shadow:none; border:1px solid var(--vx-edge);
+}
+html body.vx-game #pause .pause-panel > .btn { font-size:15px; justify-content:flex-start; text-align:left; }
+html body.vx-game #pause .pause-panel h2 { font-size:25px; }
+html body.vx-game #pause .room-tools { border-top:1px solid var(--vx-edge); margin-top:14px; padding-top:14px; }
+html body.vx-game .gx-root .gx-panel { background:var(--vx-panel); backdrop-filter:none; box-shadow:inset 0 0 0 1px var(--vx-edge); }
+html body.vx-game .gx-root .gx-big:hover { box-shadow:none; }
+html body.vx-game .gx-root .gx-title { text-transform:none; }
+html body.vx-game .gx-root .gx-pm { border-radius:7px; }
+html body.vx-game .gx-root .gx-step { border-radius:7px; }
+html body.vx-game .gx-root .gx-step:hover { transform:none; background:var(--vx-control); }
+
+body.vx-game .gtk-events {
+  left:12px; top:max(12px,env(safe-area-inset-top)); width:294px;
+  color:var(--vx-text); background:#0c1130ee; padding:12px; gap:8px;
+  border:1px solid var(--vx-edge); border-radius:10px;
+}
+.gtk-events header, .gtk-events .gtk-telemetry { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.gtk-events header strong { font-size:17px; letter-spacing:-.03em; }
+.gtk-events header a { color:var(--vx-muted); text-decoration:none; font-size:13px; }
+.gtk-events header a:hover { color:var(--vx-accent); }
+.gtk-events canvas { width:100%; height:auto; border:1px solid var(--vx-edge); }
+.gtk-events .gtk-telemetry { min-height:37px; }
+.gtk-events .gtk-telemetry p { color:var(--vx-muted); font-size:12px; }
+.gtk-events .gtk-speed { font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+body.vx-game .gtk-events .gtk-actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+html body.vx-game .gtk-actions .btn { padding:7px 9px; display:block; width:100%; margin:0; font-size:12px; min-height:33px; }
+html body.vx-game .gtk-actions .btn[aria-pressed=true] { background:var(--vx-accent); color:#181202; border-color:transparent; }
+.gtk-loading { position:fixed; inset:0; z-index:20; display:grid; place-items:center; background:var(--vx-bg); color:var(--vx-text); }
+@media(max-width:540px) {
+  body.vx-game .gtk-events { width:min(218px,calc(100vw - 24px)); padding:8px; gap:6px; }
+  body.vx-game .gtk-events canvas { max-height:116px; object-fit:contain; }
+  html body.vx-game .gtk-actions .btn { padding:6px 5px; min-height:31px; }
+  body.vx-site #tiles .tile.wide { min-height:122px; }
+}
+@media(max-height:480px) and (orientation:landscape) {
+  body.vx-game .gtk-events { width:230px; }
+  body.vx-game .gtk-events canvas { max-height:84px; object-fit:contain; }
+}
+@media(prefers-reduced-motion:reduce) {
+  body.vx-site *, body.vx-game * { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
+.gtk-ride { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--vx-muted); font-size:12px; }
+.gtk-ride select { max-width:80%; border-radius:6px; border:1px solid var(--vx-edge); background:var(--vx-control); color:var(--vx-text); font:inherit; padding:4px 8px; }
+.gtk-ride select:disabled { opacity:.58; }
+@media(min-width:900px) {
+  body.vx-site #tiles .tile:not(.wide) { grid-column:span 2; min-height:300px; }
+  body.vx-site #tiles .tile:not(.wide) b { font-size:clamp(22px,2.6vw,34px); }
+}
+body.vx-site #tiles .gtk-tile { background-image:url(art-harbor.jpg); }
+html body.vx-game .gx-root .gx-caret { display:none; }
+html body.vx-game .gx-root .gx-panel hr { border-color:var(--vx-edge); }
+html body.vx-game .gx-root .gx-title { font-size:clamp(20px,2vw,30px); line-height:1.14; }
+body.gtk-mode #pause [data-ghosts], body.gtk-mode #pause [data-a=quit] { display:none; }
+html body.vx-site #lobby #vx-notice { position:static; transform:none; width:auto; margin:10px clamp(14px,3.4vw,48px) 0; box-shadow:inset 0 0 0 1px var(--vx-edge); }
+html body.vx-shooter #tracks .card, html body.vx-shooter #startGun button { font-style:normal; clip-path:none; }
+html body.vx-shooter #startGun button { border-radius:6px; background:var(--vx-control); color:var(--vx-text); }
+html body.vx-shooter #startGun button[aria-pressed=true] { background:var(--vx-accent); color:#181202; }
+html body.vx-shooter #select footer { position:static; align-items:center; }
+html body.vx-shooter #trackinfo { border-radius:6px; background:var(--vx-panel); font-size:14px; }
+body.gtk-mode > #touch button { position:fixed; z-index:5; width:68px; height:68px; border-width:2px; background:#0c1130dc; border-color:var(--vx-edge); color:var(--vx-text); }
+body.gtk-mode > #touch button.on { background:var(--vx-accent); color:#181202; }
+body.gtk-mode > #touch [data-a], body.gtk-mode:has(#pause:not([hidden]),#settings:not([hidden])) > #touch { display:none; }
+body.gtk-mode > #touch [data-t=left] { left:12px!important; }
+body.gtk-mode > #touch [data-t=right] { left:88px!important; }
+body.gtk-mode > #touch [data-t=gas], body.gtk-mode > #touch [data-t=hand] { right:12px!important; }
+body.gtk-mode > #touch [data-t=brake] { right:88px!important; }
+@media(max-width:620px) {
+  body.vx-site #lobby > main { scroll-margin-top:170px; }
+  body.vx-site #lobby .view { scroll-margin-top:195px; }
+  html body.vx-shooter #select footer { padding-bottom:env(safe-area-inset-bottom); gap:8px; }
+}

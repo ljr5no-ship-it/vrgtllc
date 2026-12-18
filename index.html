@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VergentX</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=20261217b">
+<link rel="stylesheet" href="site.css?v=20261218c">
 <style>
   :root { --vx-notice-top: 64px; }
   /* ---------- sign-in: a solid column for the form, the game as the picture ---------- */
@@ -51,6 +51,7 @@
   .tile.big b { font-size: clamp(44px, 5.4vw, 76px); font-style: italic; letter-spacing: -.03em; }
   .tile span { margin-top: 8px; color: #c9d0ea; font-weight: 500; max-width: 34em; }
   .tile i { position: absolute; top: 16px; left: 24px; padding: 4px 10px; border-radius: 4px; font-style: normal; font-size: 11px; text-transform: uppercase; letter-spacing: .14em; background: var(--paint); color: var(--accInk); }
+  #lobby .me a { display: flex; }
   .tile i.stat { left: auto; right: 16px; background: rgba(5, 7, 20, .78); color: var(--ink); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .tile .play { position: absolute; right: 24px; bottom: 22px; }
   #tube { background-image: linear-gradient(135deg, #2a0a14, #7a1124 70%, #a91b32); }
@@ -111,9 +112,39 @@
   @media (max-width: 700px) { #chat .plate { grid-template-columns: 1fr; } #rooms { border-right: 0; border-bottom: 1px solid var(--line); max-height: 180px; } }
 
   #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; padding: 12px 24px; max-width: calc(100vw - 30px); animation: vxRise .35s cubic-bezier(.2, .8, .2, 1) both; }
+  .profile-preview { display: grid; align-content: center; justify-items: center; gap: 14px; padding: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+  .profile-preview span { color: var(--dim); font-size: 13px; }
+  #profile #face { width: min(100%, 260px); border-radius: 10px; border: 1px solid var(--line); box-shadow: none; }
+  #profile .opt { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  #friends #flist .people { display: grid; gap: 8px; }
+  #friends #flist .people li { min-height: 66px; padding: 10px; background: var(--s2); border: 1px solid var(--line); border-radius: 8px; }
+  #friends #flist .people .ava { width: 42px; height: 42px; border-radius: 8px; }
+  @media(max-width:520px) {
+    #friends .acts { grid-column: 2; justify-content: flex-start; flex-wrap: wrap; }
+  }
+  #lobby main { display: block; max-width: 1260px; }
+  #admin { position: static; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); }
+  #tiles .tile { padding: 20px; border: 1px solid var(--line); box-shadow: none; transform: none; }
+  #tiles .tile:focus-visible { outline: 2px solid var(--paint); }
+  #tiles .tile:hover { border-color: var(--paint); }
+  .tile.big { grid-column: span 3; }
+  #tiles .tile b { font-size: clamp(24px, 3vw, 40px); font-style: normal; text-transform: none; }
+  .tile.wide::before { display: none; }
+  #tiles .tile-art { position: absolute; z-index: -1; right: 0; top: 0; height: 100%; width: 59%; object-fit: cover; opacity: .65; }
+  #tiles .tile:has(.tile-art)::before { display: block; z-index: 0; background: linear-gradient(90deg,var(--s1) 35%,transparent 96%); }
+  #tiles .tile:has(.tile-art) > b, #tiles .tile:has(.tile-art) > span { position: relative; }
+  #tiles .tile:has(.tile-art) > span { max-width: 74%; }
+  #tiles .tile-icon { position: static; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; background-color: var(--s2); color: var(--paint); border-radius: 8px; }
+  #tiles .tile-actions { display: flex; align-items: center; gap: 12px; }
+  #tiles .tile-actions .btn { color: var(--accInk); margin-top: 0; }
+  @media (max-width: 650px) { #tiles .tile { grid-column: span 6; min-height: 180px; } }
+  .settings-panel { display: grid; gap: 16px; padding: 20px; }
+  .settings-panel input { accent-color: var(--paint); margin-right: 8px; }
+  .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 </style>
+<link rel="stylesheet" href="vx-polish.css?v=20261218c">
 </head>
-<body>
+<body class="vx-site">
 <section id="login" hidden>
   <div class="bg" role="img" aria-label="Racing cars on the start line of Sunset Coast"></div>
   <div class="rail"></div>
@@ -135,36 +166,37 @@
 <div id="lobby" hidden>
   <header class="top">
     <a class="logo" data-text="VergentX" href="#play"><span>Vergent<b>X</b></span></a>
-    <nav aria-label="Main"><a href="#play">Play</a><a href="#profile">Profile</a><a href="#friends">Friends<span class="count" id="reqN" hidden></span></a><a href="#chat">Chat<span class="count" id="dmN" hidden></span></a><a href="watch.html">Watch</a></nav>
-    <div class="me"><i class="ava" id="myFace"></i><b id="name"></b><span class="admin" id="adminTag" hidden>Admin</span><button class="btn small" id="leave">Sign out</button></div>
+    <nav aria-label="Main"><a href="#play">Play</a><a href="#profile">Profile</a><a href="#friends">Friends<span class="count" id="reqN" hidden></span></a><a href="#chat">Chat<span class="count" id="dmN" hidden></span></a><a href="watch.html">Watch</a><a href="#settings">Settings</a><a id="adminLink" href="#admin" hidden>Admin</a></nav>
+    <div class="me"><a href="#profile" aria-label="Your profile"><i class="ava" id="myFace"></i></a><b id="name"></b><span class="admin" id="adminTag" hidden>Admin</span><button class="btn small" id="leave">Sign out</button></div>
   </header>
   <main>
     <div>
       <section class="view" id="play">
         <h2>Games</h2>
         <div id="tiles">
-          <a class="tile big" href="race.html" style="background-image:url(art-race.jpg)"><i class="stat" id="race"></i><b>Apex Riot</b><span>Eleven rides, eleven circuits, rivals, medals and a track builder. Build your car in the garage and level up.</span><span class="btn go play">Play</span></a>
-          <a class="tile" href="shooter.html" style="background-image:url(art-shooter.jpg)"><i class="stat" id="shoot" hidden></i><b>Boltbreakers</b><span>Fast guns against angry robots.</span></a>
-          <a class="tile wide" id="tube" href="watch.html"><b>Watch</b><span>Paste a YouTube link and play it here.</span></a>
-          <a class="tile wide" href="#profile" style="background-image:linear-gradient(135deg,#12204f,#24398a)"><b>Profile</b><span>Make your avatar and rider colours.</span></a>
-          <a class="tile wide" href="#friends" style="background-image:linear-gradient(135deg,#0d3b3a,#13867a)"><b>Friends</b><span>Add people and race together.</span></a>
+          <a class="tile big" href="race.html" style="background-image:url(art-race.jpg)"><i class="stat" id="race"></i><b>Apex Riot</b><span>Eleven rides, eleven circuits, rivals, medals and a track builder. Build your car in the garage and level up.</span><span class="tile-actions"><span class="btn go">Play</span><small data-plays="race" hidden></small></span></a>
+          <a class="tile" href="shooter.html" style="background-image:url(art-shooter.jpg)"><i class="stat" id="shoot" hidden></i><b>Boltbreakers</b><span>Survive waves of robots or race the clock.</span><span class="tile-actions"><span class="btn go">Play</span><small data-plays="shooter" hidden></small></span></a>
+          <a class="tile gtk-tile" href="gtk.html"><b>Harbor District</b><span>Free drive, street racing, a quay drag strip and a dirt sprint.</span><span class="tile-actions"><span class="btn go">Play</span><small data-plays="gtk" hidden></small></span></a>
+          <a class="tile wide" id="tube" href="watch.html"><img class="tile-art" src="art-watch.jpg" alt=""><b>Watch</b><span>Paste a YouTube link and play it here.</span></a>
+          <a class="tile wide" href="#profile"><i class="ava tile-icon" id="profileTile"></i><b>Profile</b><span>Make your avatar and rider colours.</span></a>
+          <a class="tile wide" href="#friends"><img class="tile-art" src="art-friends.jpg" alt=""><b>Friends</b><span>Add people and race together.</span></a>
         </div>
       </section>
 
       <section class="view" id="profile" hidden>
         <h2>Profile</h2>
         <div class="plate">
-          <div><div id="face" role="img" aria-label="Your avatar"></div></div>
+          <div class="profile-preview"><div id="face" role="img" aria-label="Your avatar"></div><span>Profile picture preview</span></div>
           <div>
             <div class="opt"><span>Helmet</span><div class="sw" data-k="helmet"></div></div>
             <div class="opt"><span>Visor</span><div class="sw" data-k="visor"></div></div>
-            <div class="opt"><span>Suit (your rider's jacket)</span><div class="sw" data-k="suit"></div></div>
-            <div class="opt"><span>Stripe (your rider's gloves)</span><div class="sw" data-k="stripe"></div></div>
+            <div class="opt"><span>Jacket</span><div class="sw" data-k="suit"></div></div>
+            <div class="opt"><span>Gloves and stripe</span><div class="sw" data-k="stripe"></div></div>
             <div class="opt"><span>Design</span><div class="sw words" data-k="pattern"></div></div>
             <label class="opt" style="display:block"><span>Number</span><input class="input" id="num" type="number" min="0" max="99" inputmode="numeric"></label>
             <button class="btn go" id="saveLook">Save avatar</button> <span id="lookMsg" style="margin-left:12px;font-weight:600"></span>
           </div>
-          <p class="note">Your avatar shows next to your name for everyone, here and on VergentGames. Paint, wheels and spoilers for your cars are in the Apex Riot garage.</p>
+          <p class="note">Your profile picture is shared with VergentGames.</p>
         </div>
       </section>
 
@@ -177,6 +209,13 @@
         <div class="plate" style="padding:16px 28px 18px"><div id="flist"></div></div>
       </section>
 
+      <section class="view" id="settings" hidden>
+        <h2>Settings</h2>
+        <div class="plate settings-panel">
+          <label><input id="reduceMotion" type="checkbox"> Reduce lobby motion</label>
+          <a href="#profile">Edit profile picture</a>
+        </div>
+      </section>
       <section class="view" id="chat" hidden>
         <h2>Chat</h2>
         <div class="plate">
@@ -191,7 +230,7 @@
       </section>
     </div>
 
-    <aside>
+    <aside class="view" id="admin" hidden>
       <div class="plate"><header><h2>Online now</h2><span id="whoCount"></span></header><ul class="people" id="who"></ul><p class="empty" id="whoNote"></p></div>
       <div class="plate" id="announce" hidden>
         <header><h2>Announcement</h2></header>
@@ -199,13 +238,13 @@
         <textarea id="noticeText" maxlength="290" aria-label="Announcement text"></textarea>
         <div class="row"><button class="btn go small" id="noticePost">Post</button><button class="btn small" id="noticeClear">Clear</button><small id="noticeMsg"></small></div>
       </div>
-    </aside>
+    <div class="plate"><h2>Game plays</h2><p id="adminPlays" role="status"></p></div></aside>
   </main>
 </div>
 <p id="toast" class="plate" role="status" hidden></p>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="session.js?v=20261217b" data-page="home"></script>
+<script src="session.js?v=20261218c" data-page="home"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), el = (t, cls, text) => { const e = document.createElement(t); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -251,9 +290,9 @@ if (!Site.ok) { $('error').textContent = 'The sign-in service could not be loade
 function nextPage() { const n = new URLSearchParams(location.search).get('next') || ''; return /^(race|shooter|watch|gtk)\.html([?#][\w=&.#-]*)?$/.test(n) ? n : ''; }
 
 /* ---------- lobby views ---------- */
-const VIEWS = ['play', 'profile', 'friends', 'chat'];
+const VIEWS = ['play', 'profile', 'friends', 'chat', 'admin', 'settings'];
 function route() {
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'play';
+  const requested = location.hash.slice(1); const v = VIEWS.includes(requested) && (requested !== 'admin' || Site.isAdmin) ? requested : 'play';
   for (const k of VIEWS) $(k).hidden = k !== v;
   for (const a of document.querySelectorAll('.top nav a')) if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   if (v === 'chat') Talk.open(Talk.cur || { room: true }); if (v === 'profile') LookUI.show();
@@ -349,8 +388,27 @@ const LookUI = {
   }
 };
 $('num').oninput = () => { const n = parseInt($('num').value, 10); if (Number.isInteger(n) && n >= 0 && n <= 99) { LookUI.L.num = n; face($('face'), Site.Look.url(LookUI.L)); } };
-$('saveLook').onclick = async () => { $('lookMsg').textContent = 'Saving…'; try { await Site.Look.save(LookUI.L); $('lookMsg').textContent = 'Saved.'; face($('myFace'), Site.Look.url(LookUI.L)); } catch (e) { $('lookMsg').textContent = e.message; } };
+$('saveLook').onclick = async () => { $('lookMsg').textContent = 'Saving…'; try { await Site.Look.save(LookUI.L); $('lookMsg').textContent = 'Saved.'; face($('myFace'), Site.Look.url(LookUI.L)); face($('profileTile'), Site.Look.url(LookUI.L)); } catch (e) { $('lookMsg').textContent = e.message; } };
 
+const reduceMotion = $('reduceMotion');
+try { reduceMotion.checked = localStorage.getItem('vx.reduceMotion') === '1'; } catch {}
+const applyMotion = () => document.documentElement.classList.toggle('reduce-motion', reduceMotion.checked);
+applyMotion();
+reduceMotion.onchange = () => {
+  applyMotion();
+  try { localStorage.setItem('vx.reduceMotion', reduceMotion.checked ? '1' : '0'); } catch {}
+};
+async function refreshPlays() {
+  try {
+    const counts = new Map((await Site.playCounts()).map(row => [row.game, Number(row.plays)]));
+    const labels = document.querySelectorAll('[data-plays]');
+    for (const label of labels) {
+      label.textContent = (counts.get(label.dataset.plays) || 0).toLocaleString() + ' plays';
+      label.hidden = false;
+    }
+    $('adminPlays').textContent = 'Apex Riot ' + counts.get('race') + ' · Boltbreakers ' + (counts.get('shooter') || 0) + ' · GTK ' + (counts.get('gtk') || 0);
+  } catch { $('adminPlays').textContent = 'Play counts unavailable.'; }
+}
 /* ---------- admin announcement ---------- */
 Site.onNotice(t => { if (document.activeElement !== $('noticeText')) $('noticeText').value = t; });
 const postNotice = async t => { $('noticeMsg').textContent = 'Posting…'; try { await Site.postNotice(t); $('noticeMsg').textContent = t ? 'Posted.' : 'Cleared.'; } catch (e) { $('noticeMsg').textContent = e.message; } };
@@ -364,7 +422,10 @@ Site.onUser(async u => {
   $('login').hidden = !!u; $('lobby').hidden = !u;
   if (!u) { mode(joining); if (matchMedia('(pointer: fine)').matches) $('user').focus(); return; }
   route(); scores(); $('name').textContent = await Site.myName(); const me = Site.me;
-  face($('myFace'), Site.Look.face(me && me.avatar_url, Site.user.id)); $('adminTag').hidden = $('announce').hidden = !Site.isAdmin; LookUI.L = null; Talk.cur = null;
+  const avatar = Site.Look.face(me && me.avatar_url, Site.user.id);
+  face($('myFace'), avatar); face($('profileTile'), avatar);
+  $('adminTag').hidden = $('adminLink').hidden = $('announce').hidden = !Site.isAdmin;
+  refreshPlays(); LookUI.L = null; Talk.cur = null;
 });
 </script>
 </body>

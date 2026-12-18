@@ -6,7 +6,7 @@ const Site = (() => {
   const URL_ = 'https://nduqwzfszygscsdmkxlp.supabase.co', KEY = 'sb_publishable_s26i_co_VWYz01Exw1J2lg_nodyE_Wo';
   const ADMIN = 'kryzixs'; // this account's announcements reach everyone; only its owner can change them
   const DOING = { home: 'In the lobby', race: 'Racing in Apex Riot', gtk: 'Cruising in GTK', shooter: 'Playing Boltbreakers', watch: 'Watching YouTube' };
-  const script = document.currentScript, page = script.dataset.page, gated = page !== 'home';
+  const script = document.currentScript, page = script.dataset.page === 'race' && new URLSearchParams(location.search).has('gtk') ? 'gtk' : script.dataset.page, gated = page !== 'home';
   let db = null;
   try { db = window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }); } catch (e) { /* the library was blocked */ }
 
@@ -139,32 +139,41 @@ const Site = (() => {
 
   /* ---------- announcements: stored in the admin account's own profile, which only its owner can change ---------- */
   const Notice = {
-    text: '', admin: null, timer: 0, ch: null, fns: new Set(),
+    text: '', revision: '', admin: null, timer: 0, ch: null, fns: new Set(),
     async check() {
       if (!user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.check(), 45000);
       try { const p = this.admin ? await ok(db.from('profiles').select('id,username,about').eq('id', this.admin.id).maybeSingle()) : await byName(ADMIN).then(r => r && ok(db.from('profiles').select('id,username,about').eq('id', r.id).maybeSingle()));
-        if (!p || p.username.toLowerCase() !== ADMIN) return; this.admin = p; const t = (p.about || '').startsWith('📢') ? p.about.slice(2).trim() : '';
-        if (t !== this.text) { this.text = t; for (const f of this.fns) f(t); show(t); }
+        if (!p || p.username.toLowerCase() !== ADMIN) return;
+        this.admin = p;
+        const encoded = (p.about || '').startsWith('📢') ? p.about.slice(2).trim() : '';
+        const fresh = /^\[([a-z0-9]+)\] ([\s\S]*)$/.exec(encoded);
+        const text = fresh ? fresh[2] : encoded;
+        const revision = fresh ? fresh[1] : text;
+        if (revision !== this.revision) {
+          this.text = text; this.revision = revision;
+          for (const fn of this.fns) fn(text);
+          show(text, revision);
+        }
       } catch (e) { /* try again later */ }
       if (!this.ch) { this.ch = db.channel('vx-announce'); this.ch.on('broadcast', { event: 'ping' }, () => setTimeout(() => this.check(), 300)).subscribe(); }
     },
     async post(text) {
       if (!Site.isAdmin) throw new Error('Only the admin can post announcements.');
-      text = String(text).trim().slice(0, 290); await ok(db.from('profiles').update({ about: text ? '📢 ' + text : '' }).eq('id', user.id));
+      text = String(text).trim().slice(0, 290); await ok(db.from('profiles').update({ about: text ? '📢 [' + Date.now().toString(36) + '] ' + text : '' }).eq('id', user.id).select('id').single());
       if (this.ch) this.ch.send({ type: 'broadcast', event: 'ping', payload: {} }); await this.check();
     }
   };
-  function show(text) {
+  function show(text, revision) {
     let bar = document.getElementById('vx-notice'); const seen = (() => { try { return localStorage.getItem('vx.notice.seen'); } catch (e) { return null; } })();
-    if (!text || seen === text) { if (bar) bar.hidden = true; return; }
+    if (!text || seen === revision) { if (bar) bar.hidden = true; return; }
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'vx-notice'; bar.setAttribute('role', 'status');
       bar.innerHTML = '<b>Announcement</b><p></p><button type="button" aria-label="Dismiss announcement">OK</button>';
       const css = document.createElement('style'); css.textContent = '#vx-notice{position:fixed;z-index:2147483000;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + var(--vx-notice-top,0px));transform:translateX(-50%);width:min(620px,calc(100vw - 24px));display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:12px 12px 13px 20px;background:rgba(9,13,34,.94);border-radius:10px;box-shadow:inset 0 0 0 1px rgba(170,185,255,.16),inset 3px 0 #ffd02e,0 14px 40px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#f3f5fb;font:600 15px/1.4 Bahnschrift,"DIN Alternate","Segoe UI",Arial,sans-serif;font-stretch:88%;animation:vxdrop .45s cubic-bezier(.2,.8,.2,1)}#vx-notice b{color:#ffd02e;text-transform:uppercase;letter-spacing:.16em;font-size:11px}#vx-notice p{grid-column:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#vx-notice button{grid-row:1/3;grid-column:2;border:0;border-radius:6px;padding:9px 16px;background:#141b44;box-shadow:inset 0 0 0 1px rgba(170,185,255,.22);color:#f3f5fb;font:700 12px Bahnschrift,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}#vx-notice button:hover{background:#ffd02e;color:#151000}@keyframes vxdrop{from{translate:0 -24px;opacity:0}}';
-      document.head.append(css); document.body.append(bar);
+      document.head.append(css); const lobbyHeader = page === 'home' && document.querySelector('#lobby .top'); if (lobbyHeader) lobbyHeader.after(bar); else document.body.append(bar);
       bar.querySelector('button').onclick = () => { bar.hidden = true; try { localStorage.setItem('vx.notice.seen', bar.dataset.t); } catch (e) { /* storage off */ } };
     }
-    bar.dataset.t = text; bar.querySelector('p').textContent = text; bar.hidden = false;
+    bar.dataset.t = revision; bar.querySelector('p').textContent = text; bar.hidden = false;
   }
 
   /* ---------- your look: an avatar picture, and rider and car colours the games read ---------- */
@@ -227,6 +236,11 @@ const Site = (() => {
     ok: !!db, get db() { return db; }, page, ADMIN, Look, Chat,
     get user() { return user; }, get me() { return me; },
     get isAdmin() { return !!(me && !me.is_guest && me.username.toLowerCase() === ADMIN); },
+    async playCounts() { need(); return ok(db.rpc('vx_play_counts')); },
+    async recordPlay() {
+      if (!user || user.is_anonymous || !['race', 'shooter', 'gtk'].includes(page)) return;
+      await ok(db.rpc('vx_record_play', { game_key: page }));
+    },
     profile: id => people.get(id) || null, names, nameOf, byName,
     onUser(fn) { if (!db) { fn(null); return; } userFns.add(fn); if (lastId !== undefined) fn(user); start(); },
     onOnline(fn) { watchers.add(fn); fn(online, live); start(); },

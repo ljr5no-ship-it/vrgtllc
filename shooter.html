@@ -182,8 +182,10 @@
 @media(prefers-reduced-motion:no-preference){body:not(.calm) .screen:not([hidden]){animation:reveal .17s ease-out}@keyframes reveal{from{opacity:.35;translate:-12px 0}}}
 @media(max-height:660px){.screen:not(#menu){padding-block:10px}.screen h2{font-size:36px}.screen h3{font-size:16px}}
 </style>
+<link rel="stylesheet" href="pause.css?v=20261218c">
+<link rel="stylesheet" href="vx-polish.css?v=20261218c">
 </head>
-<body>
+<body class="vx-game vx-shooter">
 <canvas id="view" aria-label="Boltbreakers game view"></canvas>
 <div id="game" hidden>
   <div id="hurt"></div><div id="scope" hidden></div>
@@ -219,10 +221,10 @@
   <footer><div id="trackinfo"></div><button class="btn go" data-act="play">Play</button></footer>
 </section>
 <section id="upgrade" class="screen dark" hidden><h2 id="upTitle"></h2><p class="lede" style="margin-bottom:0">Pick one upgrade. Keys 1, 2 and 3 work too.</p><div id="cards"></div></section>
-<section id="pause" class="screen dark" hidden>
+<section id="pause" class="screen dark" hidden><div class="pause-panel">
   <h2>Paused</h2><p class="lede" id="pauseInfo"></p>
   <button class="btn go" data-act="resume">Resume</button><button class="btn" data-act="again">Restart</button><button class="btn" data-act="settings">Settings</button><button class="btn" data-act="quit">Choose another map</button><button class="btn" data-act="all">All games</button>
-</section>
+</div></section>
 <section id="results" class="screen dark" hidden>
   <h2 id="resTitle"></h2><p class="lede" id="resInfo" style="margin-bottom:0"></p><table id="boards"></table>
   <button class="btn go" data-act="again">Go again</button><button class="btn" data-act="quit">Choose another map</button><button class="btn" data-act="menu">Main menu</button>
@@ -1288,6 +1290,7 @@ const Run = { targets: [], flag: null, group: 0, time: 0, going: false, ghost: n
   } };
 const clock = t => { const m = Math.floor(t / 60), s = t - m * 60; return (m ? m + ':' + (s < 10 ? '0' : '') : '') + s.toFixed(2); };
 function startGame(mode) {
+  if (typeof Site !== 'undefined') Site.recordPlay().catch(() => {});
   UI.picking = false;
   G.mode = mode; G.phase = 'play'; G.paused = false; G.later = []; G.shots = G.hits = 0; if (World.map !== MAPS[settings.map]) World.load(settings.map); Foes.clear(); Shots.clear(); Run.clear(); Particles.clear(); Combo.reset(); Hud.reset(); for (const c of chunks) c.t = 0;
   P.up = newUps(); P.max = 100; P.kills = P.deaths = P.dealt = 0; P.safe = 1; P.gun = settings.gun; P.prev = settings.gun ? 0 : 1; const s = World.map.start; spawnPlayer((s[0] + 0.5) * CS - HALF, (s[1] + 0.5) * CS - HALF, s[2]); View.col = new Float32Array(hex(SKINS[settings.skin][1])); View.show = true; G.cam = 'play';
@@ -1361,7 +1364,7 @@ const UI = { open: 'menu', mode: 'waves', msgT: 0, toastT: 0, from: 'menu',
     put($('goalTitle'), `Goals (${n}/${GOALS.length})${SKINS.find(s=>s[2]>n)?` · Next colour at ${SKINS.find(s=>s[2]>n)[2]}`:""}`); $('goals').innerHTML = GOALS.map(q => `<div class="${Goals.done.includes(q[0]) ? 'got' : ''}">${Goals.done.includes(q[0]) ? '&#10003;' : '&#9675;'} ${q[1]}</div>`).join('');
     if (World.map !== MAPS[settings.map]) World.load(settings.map); $('bestTitle').hidden = $('targets').hidden = mode !== 'run'; if (mode === 'run') { put($('bestTitle'), 'Medal times'); const m = Run.medals(); $('targets').innerHTML = ['Gold', 'Silver', 'Bronze'].map((t, i) => `<tr><td><i class="medal m${2 - i}"></i> ${t}</td><td>${clock(m[2 - i])}</td></tr>`).join(''); } put($('trackinfo'), MAPS[settings.map].note);
   },
-  draw(cv, M) { const c = cv.getContext('2d'), T = THEMES[M.theme], k = 150 / GN, ox = 105; c.fillStyle = M.glow ? '#0a0d20' : T.hor; c.fillRect(0, 0, 360, 150); c.fillStyle = M.col.floor; c.fillRect(ox, 0, 150, 150); const R = (x, z, w, d, f) => { c.fillStyle = f; c.fillRect(ox + x * k, z * k, w * k, d * k); }; M.make({ hole: (x, z, w, d) => R(x, z, w, d, '#0a0d20'), box: (x, z, w, d, h, st, y = 0) => { R(x + 0.7, z + 0.7, w, d, '#0005'); R(x, z, w, d, M.col[st]); }, ramp: (x, z, w, d) => { R(x, z, w, d, M.col.b); R(x, z, w, d, '#fff3'); }, pad: (x, z) => R(x, z, 2, 2, '#45e6c8') }); },
+  draw(cv, M) { const c = cv.getContext('2d'), T = THEMES[M.theme], k = 150 / GN, ox = 105; c.fillStyle = '#0c1130'; c.fillRect(0, 0, 360, 150); c.fillStyle = '#141b44'; c.fillRect(ox, 0, 150, 150); const R = (x, z, w, d, f) => { c.fillStyle = f; c.fillRect(ox + x * k, z * k, w * k, d * k); }; M.make({ hole: (x, z, w, d) => R(x, z, w, d, '#0a0d20'), box: (x, z, w, d, h, st, y = 0) => { R(x + 0.7, z + 0.7, w, d, '#0005'); R(x, z, w, d, '#64709d'); }, ramp: (x, z, w, d) => { R(x, z, w, d, '#a4aecb'); R(x, z, w, d, '#fff3'); }, pad: (x, z) => R(x, z, 2, 2, '#ffd02e') }); },
   move(dx, dy) { const list = [...document.querySelectorAll(`#${this.open} button, #${this.open} input`)].filter(b => !b.disabled && b.offsetParent), a = document.activeElement; if (!list.includes(a)) { if (list[0]) list[0].focus(); return; } const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; let best = null, bd = 1e9; for (const b of list) { if (b === a) continue; const q = b.getBoundingClientRect(), u = q.left + q.width / 2 - x, v = q.top + q.height / 2 - y, along = u * dx + v * dy, side = Math.abs(u * dy) + Math.abs(v * dx); if (along < 4) continue; const d = along + side * 2.2; if (d < bd) { bd = d; best = b; } } if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); } }
 };
 let eraseArm = 0;
@@ -1434,6 +1437,6 @@ if (R3.init($('view'))) { makeArt(); Goals.load(); if (SKINS[settings.skin][2] >
 else { $('menu').innerHTML = '<h2>Boltbreakers needs WebGL 2</h2><p class="lede">Turn on hardware acceleration in your browser settings, then reload.</p><button class="btn slim" data-act="all">All games</button>'; }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>
-<script src="session.js?v=20261217b" data-page="shooter" defer></script>
+<script src="session.js?v=20261218c" data-page="shooter" defer></script>
 </body>
 </html>

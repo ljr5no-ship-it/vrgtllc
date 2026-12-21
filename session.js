@@ -54,10 +54,13 @@ const Site = (() => {
   }
 
   /* ---------- sign-in ---------- */
+  const BANNED = 'This account has been banned.', NO_SETUP = 'The database setup for this has not been run yet.';
   const email = name => name.toLowerCase() + '@vergent.local';
   function friendly(error) {
     const m = error && error.message || '';
     if (/invalid login/i.test(m)) return 'Wrong username or password.';
+    if (/banned/i.test(m)) return BANNED;
+    if (/could not find the function|PGRST202/i.test(m + (error && error.code || ''))) return NO_SETUP;
     if (/already registered/i.test(m)) return 'That username is taken.';
     if (/rate.?limit|too many/i.test(m)) return 'Too many tries. Wait a minute, then try again.';
     if (/fetch|network|timeout/i.test(m)) return 'The server could not be reached. Check your connection.';
@@ -70,10 +73,23 @@ const Site = (() => {
   function gate(u) {
     if (!gated) return true;
     if (u && !u.is_anonymous) { document.documentElement.classList.remove('vx-wait'); return true; }
-    location.replace('index.html?v=20261223c&next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search + location.hash));
+    location.replace('index.html?v=20261223e&next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search + location.hash));
     return false;
   }
   if (gated && !db) { document.documentElement.classList.remove('vx-wait'); addEventListener('DOMContentLoaded', () => { document.body.innerHTML = '<p style="font:600 20px/1.5 sans-serif;color:#fff;padding:40px;max-width:36em">VergentX needs its account service, which could not be loaded. Check your connection, then reload.</p>'; }); }
+
+  /* ---------- your account's standing: a ban signs you out, and coins from the admin are paid into Apex Riot ---------- */
+  const Status = {
+    timer: 0, busy: false,
+    async check() {
+      clearTimeout(this.timer); if (!user) return; this.timer = setTimeout(() => this.check(), 45000); if (this.busy) return; this.busy = true;
+      try {
+        const who = user.id, s = await ok(db.rpc('vx_my_status')); if (!s || !user || user.id !== who) return;
+        if (s.banned) { try { sessionStorage.setItem('vx.why', BANNED); } catch (e) { /* storage off */ } await db.auth.signOut({ scope: 'local' }); return; }
+        if (page === 'race' && +s.coins > 0 && window.VX && VX.Prog && VX.Prog.gift) { const n = Number(await ok(db.rpc('vx_claim_coins'))); if (n > 0) VX.Prog.gift(n); }
+      } catch (e) { /* not set up yet, or offline: try again later */ } finally { this.busy = false; }
+    }
+  };
 
   let lastId, started = false;
   function start() {
@@ -86,6 +102,7 @@ const Site = (() => {
       if (id) { try { await names([id]); me = people.get(id) || null; } catch (e) { /* keep going */ } }
       connect(); Social.reset(); Notice.check();
       for (const f of userFns) f(next);
+      Status.check();
     }, 0));
   }
 
@@ -253,6 +270,14 @@ const Site = (() => {
       };
       const [all, week, day] = await Promise.all([count(0), count(7).catch(() => null), count(1).catch(() => null)]); return { all, week, day };
     },
+    /* admin tools: the database checks who is asking, so these fail for anyone else */
+    async findPlayers(q) {
+      need(); q = String(q || '').trim().replace(/[^A-Za-z0-9_]/g, ''); let s = db.from('profiles').select(COLS).eq('is_guest', false);
+      if (q) s = s.ilike('username', '%' + q.replace(/_/g, '\\_') + '%'); return ok(s.order('username').order('id').limit(20));
+    },
+    async bans() { need(); const rows = await ok(db.rpc('vx_admin_bans')) || []; await names(rows.map(r => r.player)); return rows.map(r => ({ ...(people.get(r.player) || { username: 'Deleted player' }), id: r.player })); },
+    async setBan(id, ban) { need(); await ok(db.rpc('vx_admin_set_ban', { target: id, ban: !!ban })); },
+    async giveCoins(id, n) { need(); if (!Number.isInteger(n) || n < 1 || n > 1e6) throw new Error('Give between 1 and 1,000,000 coins.'); await ok(db.rpc('vx_admin_give_coins', { target: id, amount: n })); },
     async playCounts() { need(); return ok(db.rpc('vx_play_counts')); },
     async recordPlay() {
       if (!user || user.is_anonymous || !['race', 'shooter', 'gtk'].includes(page)) return;
@@ -287,13 +312,13 @@ const Site = (() => {
     removeFriend: async id => { await ok(db.from('friendships').delete().eq('id', id)); await Social.load(); },
     postNotice: t => Notice.post(t),
     /** Car builds from the garage, kept on the account so they follow you to other devices. */
-    saveMeta(key, value) { if (!user || !/^vx_[a-z]+$/.test(key)) return; clearTimeout(metaT[key]); const data = JSON.parse(JSON.stringify(value)); metaT[key] = setTimeout(() => db.auth.updateUser({ data: { [key]: data } }).catch(() => {}), 1500); },
+    saveMeta(key, value) { if (!user || !/^vx_[a-z0-9]+$/.test(key)) return; clearTimeout(metaT[key]); const data = JSON.parse(JSON.stringify(value)); metaT[key] = setTimeout(() => db.auth.updateUser({ data: { [key]: data } }).catch(() => {}), 1500); },
     saveCar(store) { if (!user) return; clearTimeout(carT); const data = JSON.parse(JSON.stringify(store)); carT = setTimeout(() => db.auth.updateUser({ data: { vx_car: data } }).catch(() => {}), 1500); },
     get notice() { return Notice.text; }
   };
   if (gated) start(); // game pages check the account straight away
   api.onUser(u => { if (!u) return; Look.fromAccount();
     // redraw a picture saved by the old helmet drawing, once the profile row is in
-    setTimeout(() => { const a = me && me.avatar_url; if (user && typeof a === 'string' && a.startsWith('data:image/svg+xml,') && !a.includes('clipPath') && u.user_metadata && u.user_metadata.vx_look) { const url = Look.url(Look.clean(u.user_metadata.vx_look)); db.from('profiles').update({ avatar_url: url }).eq('id', user.id).then(() => { me.avatar_url = url; people.set(user.id, { ...people.get(user.id), avatar_url: url }); }, () => {}); } }, 4000); const c = u.user_metadata && u.user_metadata.vx_car; if (c && window.VX && VX.Car) VX.Car.load(c); const pr = u.user_metadata && u.user_metadata.vx_prog; if (pr && window.VX && VX.Prog) VX.Prog.load(pr); });
+    setTimeout(() => { const a = me && me.avatar_url; if (user && typeof a === 'string' && a.startsWith('data:image/svg+xml,') && !a.includes('clipPath') && u.user_metadata && u.user_metadata.vx_look) { const url = Look.url(Look.clean(u.user_metadata.vx_look)); db.from('profiles').update({ avatar_url: url }).eq('id', user.id).then(() => { me.avatar_url = url; people.set(user.id, { ...people.get(user.id), avatar_url: url }); }, () => {}); } }, 4000); const c = u.user_metadata && u.user_metadata.vx_car; if (c && window.VX && VX.Car) VX.Car.load(c); const pr = u.user_metadata && u.user_metadata.vx_prog2; if (pr && window.VX && VX.Prog) VX.Prog.load(pr); });
   return api;
 })();

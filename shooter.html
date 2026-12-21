@@ -6,7 +6,7 @@
 <script>document.documentElement.classList.add('vx-wait')</script><style>.vx-wait body { visibility: hidden; }</style>
 <title>VergentX / Boltbreakers</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="vx-game.css?v=20261223d">
+<link rel="stylesheet" href="vx-game.css?v=20261223e">
 
 </head>
 <body class="vx-game vx-shooter">
@@ -1217,7 +1217,7 @@ function act(a) {
     case 'pause': if (G.phase === 'play' && !UI.open) { G.paused = true; Input.free(); UI.show('pause'); } break;
     case 'resume': if (UI.picking) { UI.show('upgrade'); break; } G.paused = false; UI.show(null); Input.lock(); last = 0; break;
     case 'again': saveWaves(); startGame(G.mode); break;
-    case 'all': saveWaves(); location.href = 'index.html?v=20261223d#play'; break;
+    case 'all': saveWaves(); location.href = 'index.html?v=20261223e#play'; break;
     case 'erase': if (performance.now() - eraseArm > 4000) { eraseArm = performance.now(); UI.toast('Press again to erase scores, ghosts and goals'); break; } Store.clear(); Goals.load(); settings = loadSettings(); UI.sync(); UI.toast('Boltbreakers data erased'); break;
   }
 }
@@ -1280,6 +1280,6 @@ if (R3.init($('view'))) { makeArt(); Goals.load(); if (SKINS[settings.skin][2] >
 else { $('menu').innerHTML = '<h2>Boltbreakers needs WebGL 2</h2><p class="lede">Turn on hardware acceleration in your browser settings, then reload.</p><button class="btn slim" data-act="all">All games</button>'; }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>
-<script src="session.js?v=20261223d" data-page="shooter" defer></script>
+<script src="session.js?v=20261223e" data-page="shooter" defer></script>
 </body>
 </html>

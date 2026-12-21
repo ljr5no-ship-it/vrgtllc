@@ -28,7 +28,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .card { background: var(--card); } .title { font-size: clamp(36px, 4.6vw, 56px); font-weight: 300; line-height: 1.05; letter-spacing: -.02em; }
 
 /* ---------- sign in ---------- */
-#login { min-height: 100vh; min-height: 100dvh; display: grid; align-items: center; grid-template-columns: minmax(0, 1.25fr) minmax(340px, 420px); gap: 40px; padding: 28px clamp(16px, 5vw, 80px) 28px var(--gut); background: linear-gradient(90deg, rgba(7, 9, 13, .8), rgba(7, 9, 13, .1) 60%), linear-gradient(0deg, rgba(7, 9, 13, .7), rgba(7, 9, 13, 0) 50%), var(--bg) url(art-login.jpg) center / cover; }
+#login { min-height: 100vh; min-height: 100dvh; display: grid; align-items: center; grid-template-columns: minmax(0, 1.25fr) minmax(340px, 420px); gap: 40px; padding: 28px clamp(16px, 5vw, 80px) 28px var(--gut); background: linear-gradient(90deg, rgba(7, 9, 13, .8), rgba(7, 9, 13, .1) 60%), linear-gradient(0deg, rgba(7, 9, 13, .7), rgba(7, 9, 13, 0) 50%), var(--bg) url(art-login2.jpg) center / cover; }
 #login .pitch { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 30px; } #login h1 { max-width: 11ch; font-size: clamp(46px, 6.4vw, 96px); font-weight: 300; line-height: 1; letter-spacing: -.03em; } #login .tag { max-width: 440px; margin-top: 18px; font-size: 18px; }
 #form { display: grid; gap: 16px; padding: 0 28px 28px; background: rgba(11, 13, 17, .95); } .tabs { display: flex; gap: 26px; margin: 0 -28px 6px; padding: 0 28px; border-bottom: 1px solid var(--line); }
 .tabs button { min-height: 60px; padding: 0; border: 0; background: none; color: var(--dim); font-size: 17px; font-weight: 600; } .tabs button:hover, .tabs button[aria-selected=true] { color: var(--ink); }
@@ -87,3 +87,6 @@ input[role=switch] { appearance: none; width: 48px; height: 26px; background: va
 @media (max-height: 640px) and (min-width: 801px) { .side > p:not(.hello) { display: none; } .side .row { margin: 12px 0; } }
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { transition: none !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+#players { padding: 18px 22px; } #findForm { display: flex; gap: 6px; } #findForm .input { flex: 1; min-width: 0; } #findForm .btn { min-height: 46px; } #findForm .btn[aria-pressed=true] { background: var(--accent); color: #fff; } #findNote:empty { display: none; }
+.people .player { gap: 8px; border-top: 1px solid var(--line); padding: 10px 0; } .player:first-child { border-top: 0; } .player .input { width: 118px; min-height: 36px; padding: 0 10px; } .player .btn { min-width: 98px; } .is-banned b { text-decoration: line-through; opacity: .7; } .player.is-banned small { color: #ff8b7d; } .card .btn.danger, .card .btn.danger:not(.go, :hover) { background: #b3261e; color: #fff; }
+@media (max-width: 620px) { .people .player { flex-wrap: wrap; } .people .player > div { flex: 1 1 calc(100% - 60px); } #findForm { flex-wrap: wrap; } #findForm .input { flex-basis: 100%; } }

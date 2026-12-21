@@ -96,6 +96,8 @@ const Prog = VX.Prog = {
   /** what it takes to get ride i: null when owned */
   price(i) { if (owns(i)) return null; const p = PRICE[idOf(i)] || {}; return { lvl: p.lvl || 0, coins: p.coins || 0 }; },
   buy(i) { const p = this.price(i); if (!p || !p.coins || P.coins < p.coins) return false; P.coins -= p.coins; P.owned.push(idOf(i)); save(); badge(); return true; },
+  /** Coins given by the admin. */
+  gift(n) { P.coins += n; save(); badge(); const t = document.createElement('div'); t.className = 'vx-gift'; t.setAttribute('role', 'status'); t.innerHTML = '<b></b><span>A gift from the admin</span>'; t.firstChild.textContent = '+' + n.toLocaleString('en') + ' coins'; document.body.append(t); setTimeout(() => t.remove(), 5200); },
   onChange: new Set(),
   /* ---------- performance upgrades, bought with coins, kept per ride ---------- */
   UPG, UPG_MAX,

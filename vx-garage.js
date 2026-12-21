@@ -44,9 +44,9 @@ const toHsl = h => { const [r, g, b] = hex(h), mx = Math.max(r, g, b), mn = Math
   if (d) { s = d / (1 - Math.abs(2 * l - 1)); hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh *= 60; if (hh < 0) hh += 360; } return [hh, s, l]; };
 const fromHsl = (h, s, l) => { const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
   return '#' + [r, g, b].map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join(''); };
-const ACCENTS = ['#15171c', '#eef0ee', '#ffd02e', '#e0a100', '#d81f26', '#1668e0', '#45e6c8', '#ff6a13', '#ff3d9a', '#7a3cff', '#12683f', '#8a8f98'];
-const RIMS = ['#c9ccd1', '#8a8f98', '#3a3d44', '#15171c', '#e0a100', '#b87333', '#eef0ee', '#d81f26', '#1668e0', '#45e6c8', '#ff6a13', '#7a3cff'];
-const NAMES = { '#15171c': 'Gloss black', '#eef0ee': 'White', '#ffd02e': 'Vergent yellow', '#e0a100': 'Gold', '#d81f26': 'Red', '#1668e0': 'Blue', '#45e6c8': 'Mint', '#ff6a13': 'Orange', '#ff3d9a': 'Pink', '#7a3cff': 'Violet', '#12683f': 'Green', '#8a8f98': 'Gunmetal', '#c9ccd1': 'Silver', '#3a3d44': 'Graphite', '#b87333': 'Bronze' };
+const ACCENTS = ['#15171c', '#eef0ee', '#ffd02e', '#d81f26', '#1668e0', '#45e6c8', '#ff6a13', '#ff3d9a', '#7a3cff', '#12683f', '#8a8f98'];
+const RIMS = ['#c9ccd1', '#8a8f98', '#3a3d44', '#15171c', '#b87333', '#eef0ee', '#d81f26', '#1668e0', '#45e6c8', '#ff6a13', '#7a3cff'];
+const NAMES = { '#15171c': 'Gloss black', '#eef0ee': 'White', '#ffd02e': 'Vergent yellow', '#e09c36': 'Solid gold', '#d81f26': 'Red', '#1668e0': 'Blue', '#45e6c8': 'Mint', '#ff6a13': 'Orange', '#ff3d9a': 'Pink', '#7a3cff': 'Violet', '#12683f': 'Green', '#8a8f98': 'Gunmetal', '#c9ccd1': 'Silver', '#3a3d44': 'Graphite', '#b87333': 'Bronze' };
 PAINTS.forEach(p => { NAMES[p.hex.toLowerCase()] = p.name; });
 const colName = h => NAMES[h] || 'Custom ' + h.toUpperCase();
 const tuneOf = v => (VX.Prog && VX.Prog.tuned ? VX.Prog.tuned(v) : { ...CONFIG.car, ...CONFIG.vehicles[v].tune });
@@ -158,19 +158,21 @@ function body() {
       const btn = r.querySelector('button'); btn.textContent = cost == null ? 'Maxed' : `${cost.toLocaleString()} coins`; btn.disabled = cost == null || coins < cost;
       if (cost != null && coins < cost) btn.title = 'Win races and set records to earn coins';
       btn.onpick = () => { if (VX.Prog.buyUpg(S.veh, g.id)) { if (G.player && G.player.veh === S.veh) G.player.spec = VX.Prog.spec(S.veh); toast(`${g.name} upgraded to stage ${lv + 1}`); change(); } }; });
+  } else if (id === 'paint' && v.id === 'vetted') {
+    add(el('p', 'gx-sub', 'Solid gold. No other car can wear it, and this one wears nothing else.')).style.marginTop = '14px';
   } else if (id === 'paint') {
     add(el('div', 'gx-h', 'Factory paints'));
     add(swatches(PAINTS.map(p => p.hex), L.paint, h => { L.paint = h; change(); }, PAINT_AT));
-    add(picker(L.paint, (h, live) => { L.paint = h; change(live); }, 'Paint'));
+    add(picker(L.paint, (h, live) => { L.paint = VX.Car.noGold(h); change(live); }, 'Paint'));
   } else if (id === 'accent') {
     add(el('div', 'gx-h', 'Stripes, trim and calipers'));
     add(swatches(ACCENTS, L.accent, h => { L.accent = h; change(); }));
-    add(picker(L.accent, (h, live) => { L.accent = h; change(live); }, 'Accent'));
+    add(picker(L.accent, (h, live) => { L.accent = VX.Car.noGold(h); change(live); }, 'Accent'));
   } else if (id === 'wheels') {
     add(partChoices('Rim style', 'rims', op.rims, L));
     add(el('div', 'gx-h', 'Rim colour'));
     add(swatches(RIMS, L.rim, h => { L.rim = h; change(); }));
-    add(picker(L.rim, (h, live) => { L.rim = h; change(live); }, 'Rim'));
+    add(picker(L.rim, (h, live) => { L.rim = VX.Car.noGold(h); change(live); }, 'Rim'));
   } else if (id === 'aero') {
     add(partChoices(VX.Car.kind(S.veh) === 'gp' ? 'Screen' : VX.Car.kind(S.veh) === 'moto' ? 'Guards' : 'Spoiler', 'spoiler', op.spoiler, L));
     add(partChoices('Body kit', 'kit', op.kit, L));

@@ -6,7 +6,7 @@
 const M_PRINT = 15, M_FLAG = 16, M_CLEAN = 17, M_LIT = 18;
 (() => {
 'use strict';
-const S = 1024, R = { fA: [0, 0, 256, 256], fB: [256, 0, 256, 256], fC: [512, 0, 256, 256], fD: [768, 0, 256, 256], shop: [0, 256, 1024, 64], gantry: [0, 320, 1024, 64], kry: [0, 384, 512, 96], crowd: [512, 384, 512, 96],
+const S = 1024, R = { fA: [0, 0, 256, 256], fB: [256, 0, 256, 256], fC: [512, 0, 256, 256], fD: [768, 0, 256, 256], shop: [0, 256, 1024, 64], gantry: [0, 320, 1024, 64], kry: [0, 384, 512, 96], crowd: [512, 384, 512, 96], modded: [832, 776, 192, 40],
   a0: [0, 736, 512, 40], a1: [512, 736, 512, 40], a2: [0, 776, 512, 40], chev: [512, 776, 128, 40], tyre2: [0, 816, 1024, 56], gp: [0, 872, 512, 152], n0: [512, 948, 256, 76], n1: [768, 948, 256, 76] };
 for (let i = 0; i < 4; i++) { R['s' + i] = [i * 64, 480, 64, 256]; R['f' + i] = [256 + i * 64, 480, 64, 256]; R['b' + i] = [512 + (i & 1) * 256, 480 + (i >> 1) * 128, 256, 128]; R['g' + i] = [512 + i * 128, 872, 128, 76]; if (i < 3) R['m' + (i + 1)] = [640 + i * 64, 776, 64, 40]; }
 /** Place on the sheet for a point (u right, v down) of a named print. */
@@ -43,6 +43,8 @@ function draw() {
   [['VERGENT', '#1f6fe5', '#fff'], ['APEX RIOT', '#eceef0', '#15181d'], ['VX RACING', '#15181d', '#fff']].forEach(([t, bg, col], i) => box('a' + i, bg, (w, h) => { const two = ['#1450ad', '#c9342b', '#1f6fe5'][i]; for (const x of [0, w]) { const d = x ? -1 : 1; poly(two, [x, 0], [x + d * 34, 0], [x + d * 18, h], [x, h]); poly(two, [x + d * 42, 0], [x + d * 50, 0], [x + d * 34, h], [x + d * 26, h]); } text(t, w * .32, h * .55, 32, 180, col); text(t, w * .69, h * .55, 32, 180, col); }));
   box('chev', '#15181d', (w, h) => { for (let k = 0; k < 3; k++) { const x = 12 + k * 38; poly('#f2c230', [x, 4], [x + 13, 4], [x + 30, h / 2], [x + 13, h - 4], [x, h - 4], [x + 17, h / 2]); } });
   for (let i = 1; i < 4; i++) box('m' + i, '#f1f2f0', (w, h) => { text(i * 50 + '', w / 2, h * .55, 32, 54, '#15181d', '900 '); g.fillStyle = '#c9342b'; g.fillRect(0, 0, w, 4); g.fillRect(0, h - 4, w, 4); });
+  // ---- number plate
+  box('modded', '#f4f4f0', (w, h) => { g.fillStyle = '#1b4fb0'; g.fillRect(0, 0, 14, h); text('VX', 7, h * .74, 9, 12, '#fff', '900 ', PLAIN); g.strokeStyle = '#15181d'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2); text('MODDED', w / 2 + 6, h * .55, 32, 160, '#15181d', '900 '); });
   // ---- flags
   box('g0', '#fff', () => checks(0, 0, 8, 5, 16)); for (const [i, a, b2, t] of [[1, '#1f6fe5', '#fff', 'VX'], [2, '#c9342b', '#fff', 'VX'], [3, '#f3f4f2', '#1f6fe5', 'VX']]) box('g' + i, a, (w, h) => { poly(i === 3 ? '#1f6fe5' : '#0f1319', [0, h], [w * .42, h], [w * .62, 0], [w * .52, 0], [w * .3, h * .9]); alpha(.95, () => text(t, w / 2, h * .53, 50, 100, b2, 'italic 900 ', FACE, i === 3 ? '#fff' : '#0f1319', 7)); });
 

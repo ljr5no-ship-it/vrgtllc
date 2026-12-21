@@ -310,8 +310,12 @@ const CARS = {
 // Downloaded bodies (see models/CREDITS.txt): the stations only guide liveries and race numbers.
 CONFIG.vehicles.forEach((v, i) => { const s = { rx7: [6, 3.2], challenger: [7, 3.15], gtr: [7, 3.2], corvette: [6, 3.2], camaro: [7, 3.1], charger: [7, 3.05], f40: [6, 2.95], ae86: [6, 3.0], m3: [6, 3.0], m4: [7, 3.16], urus: [7, 3.4] }[v.id]; if (s) CARS[i] = { ...CARS[s[0]], r: s[1], tw: { ae86: 7.3, m3: 7.2, m4: 7.3, urus: 7.35 }[v.id] || 7.85, ty: { ae86: 1.15, m3: 1.2, m4: 1.28, urus: 1.3 }[v.id] || 1.4, ax: [12.1, -12.1] }; });
 /* Dirt builds share the road car's downloaded body: a modest lift, all-terrain tyres, slim arches that follow the panels, and dust. */
-const DIRT = { vetted: 'corvette' }, isDirt = veh => !!DIRT[CONFIG.vehicles[veh].id], LIFT = 1.15;
-CONFIG.vehicles.forEach((v, i) => { const from = DIRT[v.id]; if (from) CARS[i] = { ...CARS[CONFIG.vehicles.findIndex(o => o.id === from)], r: 3.65, tw: 7.75, ty: 1.55, lift: LIFT, r0: CARS[CONFIG.vehicles.findIndex(o => o.id === from)].r }; });
+/* The owner's car: the C7 body in solid gold. Gold belongs to this car alone. */
+const PLATE_Y = 4.2, M_GOLD = 19, GOLD_CAR = 'vetted', GOLD = '#e09c36', isGolden = veh => CONFIG.vehicles[veh].id === GOLD_CAR;
+{ const at = id => CONFIG.vehicles.findIndex(v => v.id === id); if (at(GOLD_CAR) >= 0) CARS[at(GOLD_CAR)] = { ...CARS[at('corvette')] }; }
+/** Any other ride asking for a gold shade gets the nearest yellow or bronze instead. */
+const noGold = h => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 510, d = mx - mn; if (!d || mx !== r || g < b) return h;
+  const hue = 60 * (g - b) / d, sat = d / 255 / (1 - Math.abs(2 * l - 1)); if (hue < 35 || hue > 51 || sat < .42 || l < .25 || l > .53) return h; const k = hue < 43 ? 29 : 53, G = Math.round(b + d * k / 60); return '#' + (r << 16 | G << 8 | b).toString(16).padStart(6, '0'); };
 /** Open-wheel racer: needle nose, side pods, halo, wings. */
 function formulaCar(look) {
   const b = new Mesher(12000);
@@ -576,7 +580,7 @@ CONFIG.vehicles.forEach(v => { const n = NAMES[v.id]; if (n) { v.name = n[0]; v.
 // Imported bodies with their aero built in: no separate spoilers or body kits to fit.
 const FIXED_BODY = new Set(['gt', 'c8', 'pulse', 'rx7', 'challenger', 'gtr', 'corvette', 'vetted', 'camaro', 'f40', 'charger', 'ae86', 'm3', 'm4', 'urus']);
 // Imported supercars take bolt-on wings and kits, drawn to fit each body.
-const OPTS = i => { const op = OPTIONS[KIND(i)]; const id = CONFIG.vehicles[i].id; if (isDirt(i)) return { ...op, spoiler: ['Factory', 'Lip', 'Ducktail', 'GT wing', 'Swan neck'], kit: ['Factory', 'Light bar', 'Clean', 'KRYZIXS'] }; return FIXED_BODY.has(id) ? { ...op, spoiler: id === 'pulse' ? ['Factory wing'] : ['Factory', 'Lip', 'Ducktail', 'GT wing', 'Swan neck'], kit: ['Factory', 'Splitter', 'Track aero', 'KRYZIXS'] } : op; };
+const OPTS = i => { const op = OPTIONS[KIND(i)]; const id = CONFIG.vehicles[i].id; return FIXED_BODY.has(id) ? { ...op, spoiler: id === 'pulse' ? ['Factory wing'] : ['Factory', 'Lip', 'Ducktail', 'GT wing', 'Swan neck'], kit: ['Factory', 'Splitter', 'Track aero', 'KRYZIXS'] } : op; };
 const KIND = i => { const v = CONFIG.vehicles[i]; return v.kind === 'bike' ? (v.moto ? 'moto' : 'gp') : v.id === 'f10' ? 'formula' : 'car'; };
 const OPTIONS = {
   car: { rims: RIMS_CAR, livery: ['Clean', 'Twin stripes', 'Side flash', 'Two-tone', 'Race number', 'Bonnet & roof', 'Shards'], spoiler: ['None', 'Lip', 'Ducktail', 'GT wing', 'Swan neck'], kit: ['Stock', 'Wide body', 'Track aero', 'KRYZIXS'] },
@@ -588,28 +592,28 @@ const DEF = {
   c8: { paint: '#d81f26', accent: '#15171c', rim: '#1b1d22', rims: 3, livery: 2, spoiler: 0, kit: 0, num: 8 },
   ray: { paint: '#1668e0', accent: '#eef0ee', rim: '#c9ccd1', rims: 2, livery: 1, spoiler: 0, kit: 0, num: 69 },
   bee: { paint: '#ffc814', accent: '#15171c', rim: '#15171c', rims: 1, livery: 4, spoiler: 0, kit: 0, num: 46 },
-  mx: { paint: '#d81f26', accent: '#eef0ee', rim: '#e0a100', rims: 0, livery: 4, spoiler: 2, kit: 2, num: 93 },
+  mx: { paint: '#d81f26', accent: '#eef0ee', rim: '#c9ccd1', rims: 0, livery: 4, spoiler: 2, kit: 2, num: 93 },
   ridge: { paint: '#ff6a13', accent: '#1a1d2b', rim: '#15171c', rims: 2, livery: 4, spoiler: 0, kit: 0, num: 45 },
   volt: { paint: '#45e6c8', accent: '#1a1d2b', rim: '#45e6c8', rims: 2, livery: 4, spoiler: 0, kit: 0, num: 7 },
-  gt: { paint: '#1a1d2b', accent: '#e0a100', rim: '#b6b9be', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 12 },
+  gt: { paint: '#1a1d2b', accent: '#c9ccd1', rim: '#b6b9be', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 12 },
   iron: { paint: '#12683f', accent: '#eef0ee', rim: '#c9ccd1', rims: 2, livery: 1, spoiler: 1, kit: 0, num: 54 },
-  rally: { paint: '#eef0ee', accent: '#1668e0', rim: '#e0a100', rims: 4, livery: 4, spoiler: 0, kit: 2, num: 5 },
+  rally: { paint: '#eef0ee', accent: '#1668e0', rim: '#c9ccd1', rims: 4, livery: 4, spoiler: 0, kit: 2, num: 5 },
   f10: { paint: '#ff6a13', accent: '#1a1d2b', rim: '#15171c', rims: 1, livery: 1, spoiler: 0, kit: 0, num: 10 },
   pulse: { paint: '#7a3cff', accent: '#eef0ee', rim: '#1b1d22', rims: 3, livery: 0, spoiler: 0, kit: 2, num: 1 },
   rx7: { paint: '#eef0ee', accent: '#d81f26', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 7 },
   challenger: { paint: '#ff6a13', accent: '#15171c', rim: '#15171c', rims: 0, livery: 1, spoiler: 0, kit: 0, num: 15 },
   gtr: { paint: '#1668e0', accent: '#eef0ee', rim: '#c9ccd1', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 34 },
   viper: { paint: '#21b35a', accent: '#eef0ee', rim: '#15171c', rims: 2, livery: 4, spoiler: 0, kit: 0, num: 25 },
-  nomad: { paint: '#1668e0', accent: '#eef0ee', rim: '#e0a100', rims: 2, livery: 4, spoiler: 0, kit: 0, num: 50 },
+  nomad: { paint: '#1668e0', accent: '#eef0ee', rim: '#c9ccd1', rims: 2, livery: 4, spoiler: 0, kit: 0, num: 50 },
   corvette: { paint: '#ffc814', accent: '#15171c', rim: '#15171c', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 1 },
   camaro: { paint: '#d81f26', accent: '#15171c', rim: '#15171c', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 28 },
   f40: { paint: '#c4151c', accent: '#eef0ee', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 40 },
   charger: { paint: '#5b2a86', accent: '#eef0ee', rim: '#c9ccd1', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 69 },
   m3: { paint: '#e9ebea', accent: '#15171c', rim: '#c9ccd1', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 3 },
   m4: { paint: '#1e5fa8', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 4 },
-  urus: { paint: '#f2b705', accent: '#15171c', rim: '#15171c', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 63 },
+  urus: { paint: '#ffdf00', accent: '#15171c', rim: '#15171c', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 63 },
   ae86: { paint: '#eef0ee', accent: '#15171c', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 86 },
-  vetted: { paint: '#8e0f16', accent: '#15171c', rim: '#24262a', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 3 },
+  vetted: { paint: GOLD, accent: '#15171c', rim: '#15171c', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 3 },
   stroker: { paint: '#ffc814', accent: '#15171c', rim: '#c9ccd1', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 78 }
 };
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -621,6 +625,7 @@ function cleanLook(veh, o) {
     if (Number.isInteger(o.num) && o.num >= 0 && o.num <= 99) L.num = o.num;
   }
   for (const k of ['rims', 'livery', 'spoiler', 'kit']) if (L[k] >= op[k].length) L[k] = 0;
+  if (isGolden(veh)) L.paint = GOLD; else for (const k of ['paint', 'accent', 'rim']) L[k] = noGold(L[k]);
   return L;
 }
 /* ---------- Blender car bodies (models/<id>.glb) ----------
@@ -716,8 +721,8 @@ function sideAt(B, x, y, s) {
 }
 /** How far out the real surface is, looked at from one side (front false, s +1/-1) or from the nose (front true). Null where nothing is hit. */
 function reach(g, front, s) {
-  const key = front ? '_nose' : s > 0 ? '_right' : '_left'; if (g[key]) return g[key]; const T = [];
-  for (const pr of g.base) { if (pr.id === M_GLASS) continue; const { P, I } = pr, n = I ? I.length : P.length / 3; for (let i = 0; i < n; i += 3) { const q = []; for (let k = 0; k < 3; k++) { const o = 3 * (I ? I[i + k] : i + k); q.push(front ? P[o + 2] : P[o], P[o + 1], front ? P[o] : P[o + 2] * s); } if (Math.max(q[2], q[5], q[8]) > 2) T.push(q); } }
+  const tail = front === 'tail', key = tail ? '_tail' : front ? '_nose' : s > 0 ? '_right' : '_left'; if (g[key]) return g[key]; const T = [];
+  for (const pr of g.base) { if (pr.id === M_GLASS) continue; const { P, I } = pr, n = I ? I.length : P.length / 3; for (let i = 0; i < n; i += 3) { const q = []; for (let k = 0; k < 3; k++) { const o = 3 * (I ? I[i + k] : i + k); q.push(front ? P[o + 2] : P[o], P[o + 1], tail ? -P[o] : front ? P[o] : P[o + 2] * s); } if (Math.max(q[2], q[5], q[8]) > 2) T.push(q); } }
   return (g[key] = (u, v) => { let best = null; for (const q of T) { const [a, b, , c, d, , e, f] = q; if ((u < a && u < c && u < e) || (u > a && u > c && u > e) || (v < b && v < d && v < f) || (v > b && v > d && v > f)) continue;
     const D = (d - f) * (a - e) + (e - c) * (b - f); if (Math.abs(D) < 1e-7) continue; const k = ((d - f) * (u - e) + (e - c) * (v - f)) / D, l = ((f - b) * (u - e) + (a - e) * (v - f)) / D, m = 1 - k - l; if (k < -.001 || l < -.001 || m < -.001) continue; const w = k * q[2] + l * q[5] + m * q[8]; if (best == null || w > best) best = w; } return best; });
 }
@@ -760,29 +765,11 @@ function splitter(b, g, B, w, lite) {
     for (let k = -3; k <= 3; k++) b.beam([x0 + 2.6, low + 0.3, k * w * 0.14], [x0 + 0.3, low + 1.7, k * w * 0.14], 0.07, 0.5, CARBON); }
   if (kit === 3) sideBand(b, g, s0 + 0.5, s1 - 0.5, low + 1.75, 2.5, lite);
 }
-/** Rally-raid touches that follow the car's own panels (body space; the whole car is lifted afterwards). */
-function dirtKit(b, g, spec, look, id, lite) {
-  const B = bodyBox(g), low = B.mny, w = B.hw, cy = spec.r0, r = spec.r0, seg = lite ? 10 : 22, TRIM = [.045, .047, .05];
-  if (look.kit !== 2) for (const ax of spec.ax) for (const s of [-1, 1]) { // slim satin-black arch: starts on the body, ends just outside the tyre
-    const side = []; for (let i = 0; i <= seg; i++) { const a = lerp(-0.1, Math.PI + 0.1, i / seg); side.push(sideAt(B, ax + Math.cos(a) * (r + 1.0), cy + Math.sin(a) * (r + 1.0), s) || w * 0.93); }
-    const soft = side.map((_, i) => { let q = 0, n = 0; for (let k = -3; k <= 3; k++) { const v = side[i + k]; if (v) { q += v; n++; } } return q / n; }), rows = [];
-    for (let i = 0; i <= seg; i++) { const a = lerp(-0.1, Math.PI + 0.1, i / seg), c = Math.cos(a), q = Math.sin(a), z = soft[i], out = Math.max(z + 0.1, spec.tw + spec.ty - 0.42), p = (k, zz) => [ax + c * (r + k), cy + q * (r + k), zz * s];
-      rows.push([p(0.86, z - 0.15), p(0.8, lerp(z, out, 0.35)), p(0.68, lerp(z, out, 0.8)), p(0.55, out), p(0.46, out), p(0.42, out - 0.2), p(0.45, out - 1.3)]); }
-    surf(b, rows, () => [TRIM, 0]);
-    b.box(ax - spec.r - 0.35, low + 0.05, (spec.tw + 0.05) * s, 0.06, 1.0, 1.25, INK); // short mud flap
-  }
-  for (const s of [-1, 1]) b.beam([spec.ax[0] - r - 1, low + 0.12, (w * 0.86) * s], [spec.ax[1] + r + 1, low + 0.12, (w * 0.86) * s], 0.22, 0.3, TRIM); // sill guard
-  b.beam([B.mxx - 2.2, low + 0.12, 0], [B.mxx - 5.4, low - 0.25, 0], 0.07, w * 0.5, [.2, .205, .21], 0); // skid plate tucked under the nose
-  if (look.kit === 1) { // one slim lamp bar sitting on the front edge of the roof
-    let ty = low; const x = -1.2; for (const pr of g.base) { const P = pr.P; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i] - x) < 1.2 && Math.abs(P[i + 2]) < w * 0.5) ty = Math.max(ty, P[i + 1]); }
-    b.box(x, ty + 0.36, 0, 0.3, 0.22, w * 0.46, INK); b.box(x + 0.31, ty + 0.36, 0, 0.04, 0.15, w * 0.44, LAMP, M_GLOW); for (const s of [-1, 1]) b.box(x - 0.1, ty + 0.08, w * 0.36 * s, 0.2, 0.14, 0.12, INK); }
-  bodyAero(b, g, spec, { ...look, kit: 0 }, lite);
-  if (look.kit === 3) sideBand(b, g, spec.ax[1] + r + 1.6, spec.ax[0] - r - 1.6, low + 1.75, 2.4, lite);
-}
-/** Dust thrown up from the tyres: strongest low down and behind each wheel, fading out before the windows. */
-function dustAt(p, spec, low) {
-  const h = clamp((p[1] - low) / 4.6, 0, 1), behind = Math.max(...spec.ax.map(x => { const d = x - p[0]; return d > -1 ? Math.exp(-Math.max(0, d - 3) * 0.28) : 0.25; }));
-  return clamp((1 - h) * (1 - h) * (0.5 + 0.55 * behind) + 0.1 * (1 - h) + 0.05 * Math.sin(p[0] * 2.1 + p[1] * 3.7), 0, 0.8);
+/** The MODDED number plate in its frame, set flat on the tail. */
+function moddedPlate(b, g) {
+  const B = bodyBox(g), at = reach(g, 'tail'), W = 4.7, H = 1.08, y = B.mny + PLATE_Y; let x = null;
+  for (const dy of [-.5, 0, .5]) for (const z of [-2.2, -1.1, 0, 1.1, 2.2]) { const v = at(z, y + dy * H); if (v != null && (x == null || v > x)) x = v; } if (x == null) return; x = -x;
+  b.box(x + .1, y, 0, .2, H / 2 + .13, W / 2 + .13, INK); b.box(x - .1, y, 0, .03, H / 2, W / 2, WHITE); VX.Scene.print(b, 'modded', x - .15, y, 0, W, H, 'x-', .25);
 }
 /** Even out the shading of a coarse body: corners share a normal wherever neighbouring faces meet at less than the crease angle. */
 function smoothBody(g, crease = .80) {
@@ -805,7 +792,7 @@ function glbCar(veh, look, lite) {
   const v7 = CONFIG.vehicles[veh].id === 'rx7', g = GLB[veh], spec = CARS[veh], main = lite && g.lod ? 'lod' : 'base', b = new Mesher(lite ? 14000 : 40000), parts = [main];
   if (look.spoiler && g['sp' + look.spoiler]) parts.push('sp' + look.spoiler);
   if (look.kit && g['kit' + look.kit]) parts.push('kit' + look.kit);
-  const W = [.95, .95, .93], roundels = [], dusty = isDirt(veh) ? bodyBox(g) : null, glass = lite ? null : new Mesher(4000);
+  const W = [.95, .95, .93], roundels = [], glass = lite ? null : new Mesher(4000);
   // race number: find the door and bonnet points on the actual body
   if (look.livery === 4) { const xd = lerp(spec.ax[0] - spec.r - 1.3, spec.ax[1] + spec.r + 1.3, 0.45), xb = lerp(spec.st[0][0], spec.ax[0], 0.4) - 2;
     const best = [{ d: 1e9 }, { d: 1e9 }, { d: 1e9 }];
@@ -818,17 +805,17 @@ function glbCar(veh, look, lite) {
   const fns = liveryFields(spec, look.livery, roundels);
   for (const name of parts) for (const pr of g[name] || []) {
     const { P, N, I, id, col } = pr, cnt = I ? I.length : P.length / 3, paint = id === M_PAINT && name === main && fns.length;
-    const emit = (T, cls) => { const m = cls === 1 ? M_ACCENT : cls === 2 ? 0 : id, c = cls === 2 ? W : col; for (const v of T) { let k = c; if (dusty && (m === M_PAINT || m === 0)) { const d = dustAt(v.p, spec, dusty.mny); k = m === M_PAINT ? [1 - d, c[1], 0] : [lerp(c[0], .42, d * .7), lerp(c[1], .33, d * .7), lerp(c[2], .24, d * .7)]; } if (m === M_GLOW && v7 && k[2] > .5) k = [1, .95, .62]; (glass && m === M_GLASS ? glass : b).v(v.p, v.n[0], v.n[1], v.n[2], k, dusty && m === M_PAINT ? M_DUSTY : m); } };
+    const emit = (T, cls) => { const m = cls === 1 ? M_ACCENT : cls === 2 ? 0 : id, c = cls === 2 ? W : col; for (const v of T) { let k = c; if (m === M_GLOW && v7 && k[2] > .5) k = [1, .95, .62]; (glass && m === M_GLASS ? glass : b).v(v.p, v.n[0], v.n[1], v.n[2], k, m); } };
     for (let i = 0; i < cnt; i += 3) {
       const T = [0, 1, 2].map(k => { const q = (I ? I[i + k] : i + k) * 3; return { p: [P[q], P[q + 1], P[q + 2]], n: [N[q], N[q + 1], N[q + 2]] }; });
       if (paint) clipTri(b, T, fns, 0, emit); else emit(T, 0);
     }
   }
-  if (isDirt(veh)) dirtKit(b, g, spec, look, CONFIG.vehicles[veh].id, lite); else if (FIXED_BODY.has(CONFIG.vehicles[veh].id)) bodyAero(b, g, spec, look, lite);
+  if (FIXED_BODY.has(CONFIG.vehicles[veh].id)) bodyAero(b, g, spec, look, lite);
   for (const R of roundels) { const n = R.n, side = Math.abs(n[2]) > 0.5, u = side ? (n[2] > 0 ? [1, 0, 0] : [-1, 0, 0]) : [0, 0, -1], v0 = side ? norm(cross(n, u)) : [-1, 0, 0], v = side && v0[1] < 0 ? mulv(v0, -1) : v0;
     digits(b, look.num, add(R.p, mulv(n, 0.06)), u, v, side ? 2.4 : 2.3, INK, 0); }
   if (!lite) cabin(b, g);
-  if (spec.lift) for (const q of [b, glass]) if (q) for (let i = 1; i < q.n * 10; i += 10) q.a[i] += spec.lift;
+  if (isGolden(veh)) { for (let i = 9; i < b.n * 10; i += 10) if (b.a[i] === M_PAINT) b.a[i] = M_GOLD; moddedPlate(b, g); }
   if (!lite) for (const x of spec.ax) for (const s of [-1, 1]) { const R = spec.r, z = (spec.tw + spec.ty * .33) * s; limbLoft(b, [[-.44, .22], [-.52, 0], [-.44, -.22]].map(([u, v], i) => [x + u * R, R + v * R * 1.2, z, R * (i === 1 ? .12 : .09), spec.ty * .2, WHITE, M_ACCENT]), 10, 3, [1, 0, 0], { e: 3.4 }); } // callipers stay still while the wheel turns
   b.glass = glass; return b;
 }
@@ -1113,6 +1100,7 @@ function artFor(veh, L, lite) {
 }
 const clampN = (v, lo, hi) => Math.round(clamp(v, lo, hi));
 const Car = VX.Car = {
+  noGold,
   KEY,
   modelState: index => modelJobs.get(index)?.state || 'loading',
   modelFile: index => modelJobs.get(index)?.file || '',
@@ -1138,7 +1126,7 @@ const Car = VX.Car = {
   dress(c, look) { const L = cleanLook(c.veh, look); c.look = L; c.paint = rgb(L.paint); c.accent = rgb(L.accent); c.rim = rgb(L.rim); if (R3.gl) c.art = artFor(c.veh, L, c !== G.player || G.phase === 'attract'); return c; },
   random(veh, seed) {
     const rnd = seed == null ? Math.random : (() => { let s = (seed * 9301 + 49297) % 233280; return () => (s = (s * 9301 + 49297) % 233280) / 233280; })();
-    const op = OPTS(veh), pick = n => Math.floor(rnd() * n), P = PAINTS.map(p => p.hex), A = ['#15171c', '#eef0ee', '#e0a100', '#1a1d2b', '#ff6a13', '#45e6c8'], RM = ['#c9ccd1', '#15171c', '#e0a100', '#8a8f98'];
+    const op = OPTS(veh), pick = n => Math.floor(rnd() * n), P = PAINTS.map(p => p.hex), A = ['#15171c', '#eef0ee', '#1a1d2b', '#ff6a13', '#45e6c8'], RM = ['#c9ccd1', '#15171c', '#8a8f98'];
     return cleanLook(veh, { paint: P[pick(P.length)], accent: A[pick(A.length)], rim: RM[pick(RM.length)], rims: pick(op.rims.length), livery: pick(op.livery.length), spoiler: KIND(veh) === 'car' ? [0, 1, 3][pick(3)] : pick(op.spoiler.length), kit: KIND(veh) === 'car' ? (rnd() < 0.25 ? 2 : 0) : pick(op.kit.length), num: 1 + pick(98) });
   },
   stats(veh) {

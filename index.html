@@ -5,202 +5,81 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VergentX</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=20261218d">
-<style>
-  :root { --vx-notice-top: 64px; }
-  /* ---------- sign-in: a solid column for the form, the game as the picture ---------- */
-  #login { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(360px, 520px) 1fr; }
-  #login .bg { position: relative; background: url(art-login.jpg) 60% center / cover; animation: vxFade 1.2s ease both; }
-  #login .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0, rgba(7, 10, 28, .2) 22%, transparent 50%), linear-gradient(0deg, rgba(7, 10, 28, .6), transparent 40%); }
-  #login .rail { display: none; }
-  #login .side { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 48px clamp(28px, 4.5vw, 64px); background: var(--bg); position: relative; z-index: 1; }
-  #login .bg { grid-column: 2; grid-row: 1; }
-  #login .logo { font-size: clamp(54px, 6vw, 76px); }
-  #login .tag { margin-top: -10px; color: var(--dim); font-size: 17px; font-weight: 500; min-height: 50px; max-width: 26em; }
-  #form { display: grid; gap: 16px; padding: 0; background: none; box-shadow: none; }
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 8px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 6px; }
-  .tabs button { min-height: 40px; border: 0; border-radius: 6px; background: none; color: var(--dim); text-transform: uppercase; letter-spacing: .1em; font-size: 13px; font-weight: 700; transition: background .2s, color .2s; }
-  .tabs button:hover { color: var(--ink); }
-  .tabs button[aria-selected=true] { background: var(--s3); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line2); }
-  .secret { position: relative; display: block; }
-  .secret input { padding-right: 78px; }
-  .secret button { position: absolute; right: 8px; top: 7px; height: 34px; padding: 0 10px; border: 0; border-radius: 4px; background: none; color: var(--dim); text-transform: uppercase; font-size: 12px; letter-spacing: .12em; font-weight: 700; }
-  .secret button:hover { color: var(--ink); background: var(--s2); }
-  .hint { display: block; margin-top: 7px; font-size: 13px; color: var(--dim); font-weight: 500; }
-  #error { min-height: 22px; font-weight: 600; font-size: 14px; }
-  #submit { width: 100%; min-height: 54px; font-size: 16px; letter-spacing: .14em; }
-  #login .foot { display: flex; align-items: center; gap: 10px; color: var(--dim); font-weight: 600; font-size: 14px; min-height: 22px; }
-  #login .side > * { animation: vxRise .6s cubic-bezier(.2, .8, .2, 1) both; }
-  #login .side > :nth-child(2) { animation-delay: .06s; } #login .side > :nth-child(3) { animation-delay: .12s; } #login .side > :nth-child(4) { animation-delay: .18s; } #login .side > :nth-child(5) { animation-delay: .24s; }
-  @media (max-width: 820px) { #login { grid-template-columns: 1fr; } #login .bg { grid-column: 1; grid-row: 1; } #login .bg::after { background: linear-gradient(180deg, rgba(7, 10, 28, .55), var(--bg) 70%); } #login .side { background: transparent; justify-content: flex-end; padding: 32px 22px 28px; } }
-
-  /* ---------- lobby ---------- */
-  #lobby main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: clamp(18px, 2.4vw, 32px); padding: clamp(18px, 2.6vw, 34px) clamp(14px, 3.4vw, 48px) 48px; max-width: 1600px; margin: auto; align-items: start; }
-  @media (max-width: 1000px) { #lobby main { grid-template-columns: minmax(0, 1fr); } }
-  .view { animation: vxRise .45s cubic-bezier(.2, .8, .2, 1) both; }
-  .view > h2 { margin-bottom: 14px; }
-  #tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
-  .tile { position: relative; grid-column: span 3; min-height: 230px; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 24px 22px; text-decoration: none; overflow: hidden; border-radius: 12px; background: var(--s1) center / cover; isolation: isolate; box-shadow: inset 0 0 0 1px var(--line); transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s; animation: vxRise .5s cubic-bezier(.2, .8, .2, 1) both; }
-  #tiles .tile:nth-child(2) { animation-delay: .05s; } #tiles .tile:nth-child(3) { animation-delay: .1s; } #tiles .tile:nth-child(4) { animation-delay: .15s; } #tiles .tile:nth-child(5) { animation-delay: .2s; } #tiles .tile:nth-child(6) { animation-delay: .25s; }
-  .tile::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 25%, rgba(5, 7, 20, .92) 95%); }
-  .tile:hover, .tile:focus-visible { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(--line2), 0 16px 40px rgba(0, 0, 0, .45); outline: none; }
-  .tile:focus-visible { box-shadow: inset 0 0 0 2px var(--paint); }
-  .tile.big { grid-column: span 6; min-height: clamp(280px, 32vw, 400px); }
-  .tile.wide { grid-column: span 2; min-height: 160px; }
-  .tile b { font-size: clamp(26px, 2.6vw, 38px); line-height: 1; text-transform: uppercase; letter-spacing: -.01em; }
-  .tile.big b { font-size: clamp(44px, 5.4vw, 76px); font-style: italic; letter-spacing: -.03em; }
-  .tile span { margin-top: 8px; color: #c9d0ea; font-weight: 500; max-width: 34em; }
-  .tile i { position: absolute; top: 16px; left: 24px; padding: 4px 10px; border-radius: 4px; font-style: normal; font-size: 11px; text-transform: uppercase; letter-spacing: .14em; background: var(--paint); color: var(--accInk); }
-  #lobby .me a { display: flex; }
-  .tile i.stat { left: auto; right: 16px; background: rgba(5, 7, 20, .78); color: var(--ink); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  .tile .play { position: absolute; right: 24px; bottom: 22px; }
-  #tube { background-image: linear-gradient(135deg, #2a0a14, #7a1124 70%, #a91b32); }
-  #tube::before { background: linear-gradient(180deg, transparent, rgba(5, 7, 20, .6)); }
-  @media (max-width: 760px) { .tile, .tile.wide { grid-column: span 6; min-height: 180px; } .tile .play { display: none; } }
-
-  /* side panel: who is online, and the admin's announcement box */
-  aside { display: grid; gap: 16px; position: sticky; top: 84px; }
-  aside .plate { padding: 18px 20px 14px; }
-  aside header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
-  aside header span { color: var(--live); font-weight: 700; }
-  #who { max-height: min(58vh, 560px); overflow: auto; }
-  #announce textarea { width: 100%; min-height: 84px; resize: vertical; margin: 8px 0 10px; padding: 10px 12px; border: 0; border-radius: 6px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line2); font-weight: 500; }
-  #announce textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--paint); }
-  #announce .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  #announce small { color: var(--dim); font-weight: 500; }
-
-  #lobby main{grid-template-columns:minmax(0,1fr)}
-  #lobby main>div:has(.view:not([hidden])){min-width:0}
-  #tiles .tile:not(.big){grid-column:span 3}
-  #tiles .tile.big{min-height:clamp(300px,37vw,510px)}
-  #tiles .tile{border-radius:9px}
-  #tiles .tile span:not(.btn){max-width:30em}
-  .tile-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
-  .tile-actions .btn{margin:0;color:#070a1c;padding:10px 15px;background:#ffd02e}
-  .tile-actions small{color:#c9d0ea;font-size:13px}
-  .settings-panel{padding:18px 20px}
-  #admin{position:static;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
-  @media(max-width:600px){#tiles .tile:not(.big){grid-column:span 6}#lobby .top .me #name{display:none}}
-  .reduce-motion *{animation:none!important;transition:none!important}
-
-  #lobby .top{background:#070a1c;border-bottom:1px solid rgba(170,185,255,.2);box-shadow:none}
-  #lobby .top .logo{font-size:clamp(25px,3vw,42px)}
-  #lobby .top nav{gap:4px}
-  #lobby .top nav [aria-current]{color:#ffd02e}
-  #lobby .top .me .ava{border:1px solid #ffd02e}
-  #lobby #leave{background:#070a1c;border:1px solid rgba(243,245,251,.45)}
-  #lobby .view>h2{font-size:clamp(23px,2.4vw,34px);letter-spacing:-.025em;text-transform:none}
-  #tiles .tile{justify-content:center;padding:clamp(20px,3.1vw,48px);border:1px solid rgba(170,185,255,.4);box-shadow:none}
-  #tiles .tile.big{min-height:clamp(315px,25vw,430px);background-position:64% center}
-  #tiles .tile:not(.big){min-height:clamp(215px,19vw,310px);background-position:75% center}
-  #tiles .tile::before,#tiles #tube::before{background:linear-gradient(90deg,rgba(7,10,28,.94) 0%,rgba(7,10,28,.69) 31%,rgba(7,10,28,.08) 74%)}
-  #tiles .tile.big::before{background:linear-gradient(90deg,rgba(7,10,28,.31),transparent 68%)}
-  #tiles .tile b{font-size:clamp(29px,4vw,55px);line-height:1}
-  #tiles .tile.big b{font-size:clamp(48px,6.4vw,96px)}
-  #tiles .tile span:not(.btn){font-size:clamp(14px,1.45vw,19px);color:#eef1fa}
-  #tiles .tile-actions{margin-top:20px}
-  #tiles .tile-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:126px;border-radius:7px;font-size:14px;font-weight:800;letter-spacing:.01em}
-  #tiles .tile-actions .btn span{margin:0;color:inherit;font-size:inherit}
-  #tiles .tile .stat{border:1px solid #ffd02e;background:#070a1cde;border-radius:7px}
-  #tiles .tile:focus-visible{outline:2px solid #ffd02e;outline-offset:3px}
-  .settings-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:1070px}
-  .settings-panel{align-self:start;background:#0c1130;border:1px solid rgba(170,185,255,.18);border-radius:10px;box-shadow:none;padding:22px}
-  .settings-panel h3{font-size:20px;color:#f3f5fb;margin:0 0 12px;text-transform:none;letter-spacing:0}
-  .settings-toggle,.settings-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:65px;padding:12px;color:#f3f5fb;text-decoration:none;background:#141b44;border:1px solid rgba(170,185,255,.13);border-radius:7px}
-  .settings-link+.settings-link{margin-top:8px}
-  .settings-toggle strong,.settings-link strong,.settings-toggle small,.settings-link small{display:block}
-  .settings-toggle small,.settings-link small{margin-top:4px;color:#97a1c6;font-size:13px}
-  .settings-toggle input{width:22px;height:22px;accent-color:#ffd02e;flex:none}
-  .settings-link:hover{border-color:rgba(170,185,255,.4)}
-  .settings-link>span:last-child{color:#ffd02e;font-size:25px}
-  @media(max-width:680px){
-    #tiles .tile{padding:18px;justify-content:flex-end}
-    #tiles .tile.big{min-height:345px;background-position:73% top}
-    #tiles .tile.big::before{background:linear-gradient(0deg,#070a1c 0%,#070a1cbd 32%,transparent 79%)}
-    #tiles .tile:not(.big){min-height:205px}
-    .settings-layout{grid-template-columns:1fr}
-  }
-</style>
-<link rel="stylesheet" href="vx-release.css?v=20261219b">
-<link rel="stylesheet" href="vx-theme.css?v=20261220a">
-<link rel="stylesheet" href="vx-site2.css?v=20261222b">
+<link rel="stylesheet" href="hub.css?v=20261223d">
 </head>
-<body class="vx-release site2">
+<body>
 <section id="login" hidden>
-  <div class="bg" role="img" aria-label="Racing cars on the start line of Sunset Coast"></div>
-  <div class="rail"></div>
-  <div class="side">
-    <h1 class="logo"><span>Vergent<b>X</b></span></h1>
-    <p class="tag">Race supercars and dirt bikes, fight robots, and race your friends. One account for every game.</p>
-    <form id="form" class="plate" novalidate>
+  <div class="pitch">
+    <span class="logo">Vergent<b>X</b></span>
+    <div><h1>Race. Ride. Wreck robots.</h1>
+    <p class="tag">Supercars, dirt bikes and robot battles in your browser. One account for everything.</p></div>
+    <p class="foot" id="foot" hidden><i></i><span id="count"></span></p>
+  </div>
+    <form id="form" class="card" novalidate>
       <div class="tabs" role="tablist"><button type="button" role="tab" id="tabIn" aria-selected="true">Sign in</button><button type="button" role="tab" id="tabUp" aria-selected="false">Create account</button></div>
       <label class="field"><span>Username</span><input id="user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20"></label>
-      <div class="field"><span><label for="pass">Password</label></span><span class="secret"><input id="pass" type="password" autocomplete="current-password" maxlength="100"><button type="button" id="peek" aria-label="Show password">Show</button></span><small class="hint" id="rule" hidden>At least 8 characters. Your VergentGames account works here too.</small></div>
+      <div class="field"><label for="pass">Password</label><span class="secret"><input id="pass" type="password" autocomplete="current-password" maxlength="100"><button type="button" id="peek" aria-label="Show password">Show</button></span><small id="rule" hidden>At least 8 characters. Your VergentGames account works here too.</small></div>
       <label class="field" id="twice" hidden><span>Repeat password</span><input id="pass2" type="password" autocomplete="new-password" maxlength="100"></label>
       <p id="error" class="error" role="alert"></p>
       <button class="btn go" id="submit">Sign in</button>
     </form>
-    <ul class="l-feats" aria-label="What is inside"><li><b>8</b> race modes</li><li><b>Coins</b> for every win</li><li><b>Codes</b> to race friends</li></ul>
-    <p class="foot" id="foot" hidden><i class="dot on"></i><span id="count"></span></p>
-  </div>
 </section>
 
 <div id="lobby" hidden>
   <header class="top">
-    <a class="logo" data-text="VergentX" href="#play"><span>Vergent<b>X</b></span></a>
-    <nav aria-label="Main"><a href="#play">Play</a><a href="watch.html?v=20261222b">Watch</a><a href="#settings">Settings</a><a id="adminLink" href="#admin" hidden>Admin</a></nav>
-    <div class="me"><i class="ava" id="myFace" aria-hidden="true"></i><span class="me-stats" id="meStats" hidden></span><b id="name"></b><span class="admin" id="adminTag" hidden>Admin</span><button class="btn small" id="leave">Sign out</button></div>
+    <a class="logo" href="#play">Vergent<b>X</b></a>
+    <nav aria-label="Main"><a href="#play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0h12l-2.5 4L17 12H5"/></svg> Play</a><a href="watch.html?v=20261223d"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.3v5.4l4.6-2.7z"/></svg> Watch</a><a href="#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg> Settings</a><a id="adminLink" href="#admin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8-7 10-4.1-2-7-5.4-7-10V6z"/></svg> Admin</a></nav>
+    <div class="me"><i class="ava" id="myFace" aria-hidden="true"></i><div><b id="name"></b><span class="me-stats" id="meStats"></span></div><button class="icon" id="leave" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button></div>
   </header>
   <main>
-    <div>
-      <section class="view" id="play">
-        <h2>Games</h2>
-        <div id="tiles">
-          <a class="tile big" href="race.html?v=20261222b" style="background-image:url(art-apex-lobby.jpg)"><i class="stat" id="race"></i><span class="hero-chips" id="heroChips"></span><b>Apex Riot</b><span>Start in the Revuelto, win races for coins, and level up to the Jesko and the Chiron.</span><span class="tile-actions"><span class="btn go">Play Apex Riot <span aria-hidden="true">↗</span></span><small data-plays="race" hidden></small></span></a>
-          <a class="tile" href="shooter.html?v=20261222b" style="background-image:url(art-boltbreakers-arena.jpg)"><i class="stat" id="shoot" hidden></i><b>Boltbreakers</b><span>Survive waves of robots or race the clock.</span><span class="tile-actions"><span class="btn go">Play Boltbreakers <span aria-hidden="true">↗</span></span><small data-plays="shooter" hidden></small></span></a>
-
-          <a class="tile plain" href="race.html?v=20261222b&duel=1"><span class="card-ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c.6-3.6 2.8-5.6 5.5-5.6s4.9 2 5.5 5.6M14 15c.9-.6 1.9-.9 3-.9 2.3 0 4 1.6 4.5 4.9"/></svg></span><b>Race a friend</b><span>Make a race, send the code, race head to head.</span><span class="tile-actions"><span class="btn go">Get a code</span></span></a>
-          <a class="tile" id="tube" href="watch.html?v=20261222b"><span class="card-ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><b>Watch</b><span>Paste a YouTube link and play it here.</span><span class="tile-actions"><span class="btn go">Watch</span></span></a>
-        </div>
-      </section>
-
-
-
-      <section class="view" id="settings" hidden>
-        <h2>Settings</h2>
-        <div class="settings-layout">
-          <section class="plate settings-panel" aria-labelledby="acctSettings"><h3 id="acctSettings">Account</h3><div class="acct-row"><i class="ava" id="acctFace"></i><div><b id="acctName"></b><small id="acctLine"></small></div><button type="button" id="acctOut">Sign out</button></div></section>
-          <section class="plate settings-panel" aria-labelledby="displaySettings">
-            <h3 id="displaySettings">Display</h3>
-            <label class="settings-toggle">
-              <span><strong>Reduce motion</strong><small>Turn off lobby animations and transitions.</small></span>
-              <input id="reduceMotion" type="checkbox" role="switch">
-            </label>
-          </section>
-          <section class="plate settings-panel" aria-labelledby="gameSettings">
-            <h3 id="gameSettings">Games</h3>
-            <a class="settings-link" href="race.html?v=20261222b#settings"><span><strong>Apex Riot</strong><small>Graphics, audio, and driving controls</small></span><span aria-hidden="true">&#8250;</span></a>
-            <a class="settings-link" href="shooter.html?v=20261222b#settings"><span><strong>Boltbreakers</strong><small>Graphics, audio, and controls</small></span><span aria-hidden="true">&#8250;</span></a>
-          </section>
-        </div>
-      </section>
-    </div>
-
-    <aside class="view" id="admin" hidden><h2>Admin dashboard</h2>
-      <div class="plate"><header><h2>Online now</h2><span id="whoCount"></span></header><ul class="people" id="who"></ul><p class="empty" id="whoNote"></p></div>
-      <div class="plate" id="announce" hidden>
-        <header><h2>Announcement</h2></header>
-        <small>Shows on every page for everyone, even mid-game.</small>
-        <textarea id="noticeText" maxlength="290" aria-label="Announcement text"></textarea>
-        <div class="row"><button class="btn go small" id="noticePost">Post</button><button class="btn small" id="noticeClear">Clear</button><small id="noticeMsg"></small></div>
+    <section class="view" id="play">
+      <div class="side">
+        <p class="hello" id="hello">Welcome back</p>
+        <h1>Apex Riot</h1>
+        <p>Cars and dirt bikes on fourteen tracks. Win races, earn coins, unlock faster rides.</p>
+        <div class="row"><a class="btn go big" href="race.html?v=20261223d">Play</a><a class="btn big" href="race.html?v=20261223d&amp;duel=1">Race a friend</a></div>
+        <ul class="facts"><li><span>Goals</span><b id="race"></b></li><li><span>Next car</span><b id="nextCar"></b></li><li data-row="race" hidden><span>Total plays</span><b data-plays="race"></b></li></ul>
       </div>
-    <div class="plate"><h2>Game plays</h2><p id="adminPlays" role="status"></p></div></aside>
+      <div class="tiles">
+        <a class="tile main" href="race.html?v=20261223d"><i style="background-image:url(art-mode-race.jpg)"></i><h2>Apex Riot</h2><p>Race, drift and jump. Eight ways to play.</p></a>
+        <a class="tile" href="shooter.html?v=20261223d"><i style="background-image:url(art-boltbreakers-arena.jpg)"></i><small id="shoot" hidden></small><h2>Boltbreakers</h2><p>Fight off waves of robots.</p></a>
+        <a class="tile" href="race.html?v=20261223d#garage"><i style="background-image:url(art-garage.jpg)"></i><h2>Garage</h2><p>Paint, tune and upgrade every ride.</p></a>
+        <a class="tile" href="watch.html?v=20261223d"><i style="background-image:url(art-watch.jpg)"></i><h2>Watch</h2><p>Play any YouTube link here.</p></a>
+      </div>    </section>
+    <section class="view" id="settings" hidden>
+      <h1 class="title">Settings</h1>
+      <p class="lead">Your account, motion and game options.</p>
+      <div class="stack">
+        <div class="card panel"><div class="line"><span class="who"><i class="ava" id="acctFace"></i><span><strong id="acctName"></strong><small id="acctLine"></small></span></span><button type="button" class="btn small" id="acctOut">Sign out</button></div></div>
+        <div class="card panel"><h3>Motion</h3>
+          <label class="line"><span><strong>Reduce motion</strong><small>Turn off transitions on this site.</small></span><input id="reduceMotion" type="checkbox" role="switch"></label></div>
+        <div class="card panel"><h3>Games</h3>
+          <a class="line" href="race.html?v=20261223d#settings"><span><strong>Apex Riot settings</strong><small>Graphics, sound and driving controls</small></span><span aria-hidden="true">&rarr;</span></a>
+          <a class="line" href="shooter.html?v=20261223d#settings"><span><strong>Boltbreakers settings</strong><small>Graphics, sound and controls</small></span><span aria-hidden="true">&rarr;</span></a></div>
+        <div class="card panel"><h3>Model credits</h3><p class="credits" id="credits">Simplified and adapted for VergentX: <a href="https://sketchfab.com/3d-models/chevrolet-corvette-c7-2b509d1bce104224b147c81757f6f43a" target="_blank" rel="noopener">Chevrolet Corvette (C7)</a> by Martin Trafas (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <a href="https://poly.pizza/m/1jB8I4t5w4" target="_blank" rel="noopener">2015 Dodge Challenger</a> by Grzybek, <a href="https://poly.pizza/m/a_HKCtYAv2W" target="_blank" rel="noopener">Nissan GTR</a> by David Sirera and <a href="https://poly.pizza/m/SnIoWlh7S2" target="_blank" rel="noopener">Mazda RX-7</a> by IvOfficial (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>). <a href="https://sketchfab.com/3d-models/bmw-m4-competition-m-package-5c0a2dafb1ad408d9fc9eeef9aee531b" target="_blank" rel="noopener">BMW M4 Competition</a> by SRT Performance, <a href="https://sketchfab.com/3d-models/5d5d35f670b9460bbd7fbd725f0bd114" target="_blank" rel="noopener">BMW M3 E92</a> and <a href="https://sketchfab.com/3d-models/20c94f353d944dabb168ba8ef89bcbd4" target="_blank" rel="noopener">Lamborghini Urus</a> by David_Holiday (CC BY 4.0). <a href="https://poly.pizza/m/kVcKsd2dEk" target="_blank" rel="noopener">Chevrolet Camaro</a> and <a href="https://poly.pizza/m/RTwim9bhNd" target="_blank" rel="noopener">Ferrari F40</a> by PuKkBuMXDD, <a href="https://poly.pizza/m/4b80hRVxqvv" target="_blank" rel="noopener">Dodge Charger</a> by David Sirera, <a href="https://poly.pizza/m/ZEFWmOPSgh" target="_blank" rel="noopener">Toyota AE86</a> by IvOfficial (CC BY 3.0). Every other model credit is in <a href="models/CREDITS.txt" target="_blank" rel="noopener">the credits file</a>.</p></div>
+      </div>
+    </section>
+
+    <section class="view" id="admin" hidden>
+      <h1 class="title">Admin</h1>
+      <p class="lead">Accounts, players and announcements.</p>
+      <div class="card nums" role="group" aria-label="Accounts made"><div><b id="accAll">&ndash;</b><small>Accounts made</small></div><div><b id="accWeek">&ndash;</b><small>Last 7 days</small></div><div><b id="accDay">&ndash;</b><small>Last 24 hours</small></div></div>
+      <p class="note" id="accNote" role="status">Counting accounts&hellip;</p>
+      <h2 class="sec">Game plays</h2>
+      <div class="card nums"><div><b data-plays="race">&ndash;</b><small>Apex Riot</small></div><div><b data-plays="shooter">&ndash;</b><small>Boltbreakers</small></div><div><b data-plays="gtk">&ndash;</b><small>GTK</small></div></div>
+      <p class="note" id="playNote" role="status" hidden></p>
+      <h2 class="sec">Right now</h2>
+      <div class="admin-grid">
+        <div class="card"><h3>Online <span class="dim" id="whoCount"></span></h3><ul class="people" id="who"></ul><p class="empty" id="whoNote"></p></div>
+        <div class="card" id="announce"><h3>Announcement</h3><small>Shows on every page for everyone, even mid-game.</small><textarea id="noticeText" maxlength="290" aria-label="Announcement text"></textarea><div class="row"><button class="btn go small" id="noticePost">Post</button><button class="btn small" id="noticeClear">Clear</button><small id="noticeMsg" role="status"></small></div></div>
+      </div>
+    </section>
   </main>
 </div>
-<p id="toast" class="plate" role="status" hidden></p>
+<p id="toast" role="status" hidden></p>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="session.js?v=20261222b" data-page="home"></script>
+<script src="session.js?v=20261223d" data-page="home"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), el = (t, cls, text) => { const e = document.createElement(t); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -210,15 +89,13 @@ let toastT; function toast(t) { $('toast').textContent = t; $('toast').hidden = 
 
 /* ---------- scores on the game tiles ---------- */
 function scores() {
-  let n = 0, best = null; const g = read('afterimage.v2.goals') || {}, dirt = ['mx', 'timber', 'quarry', 'dunes'];
-  for (const id of ['meadow', 'canyon', 'glacier', 'coast', 'sakura', 'bowl', ...dirt]) if (Array.isArray(g[id])) for (const k of dirt.includes(id) ? ['win', 'flips', 'air', 'combo'] : ['win', 'clean', 'gold', 'combo']) if (g[id].includes(k)) n++;
-  $('race').textContent = n + ' / 40 goals';
+  let n = 0, best = null; const g = read('afterimage.v2.goals3') || {}, dirt = ['mx', 'timber', 'quarry', 'dunes', 'ember', 'frost'], paved = ['meadow', 'canyon', 'glacier', 'coast', 'sakura', 'bowl', 'crimson', 'neonmile'];
+  for (const id of [...paved, ...dirt]) if (Array.isArray(g[id])) for (const k of dirt.includes(id) ? ['win', 'flips', 'air', 'combo'] : ['win', 'clean', 'gold', 'combo']) if (g[id].includes(k)) n++;
+  $('race').textContent = n + ' of ' + (paved.length + dirt.length) * 4;
   for (const m of ['canyon', 'neon', 'snow']) { const b = read('scrapstorm.v1.best.waves.' + m); if (b && Number.isFinite(b.s) && Number.isFinite(b.w) && (!best || b.s > best.s)) best = b; }
-  $('shoot').hidden = !best; if (best) $('shoot').textContent = 'Best ' + best.s.toLocaleString('en') + ' / wave ' + best.w;
+  $('shoot').hidden = !best; if (best) $('shoot').textContent = 'Best ' + best.s.toLocaleString('en') + ', wave ' + best.w;
 }
 addEventListener('pageshow', scores);
-/* the tagline types itself in, once */
-(() => { const tag = document.querySelector('#login .tag'); if (!tag || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const full = tag.textContent; tag.textContent = ''; const txt = document.createTextNode(''), caret = el('span', 'caret'); tag.append(txt, caret); let i = 0; setTimeout(function tick() { txt.data = full.slice(0, ++i); if (i < full.length) setTimeout(tick, full[i - 1] === '.' ? 260 : 26); else setTimeout(() => caret.remove(), 1600); }, 500); })();
 try { for (const k of Object.keys(localStorage)) if (/^vrgtllc\.(play|arcade)\./.test(k)) localStorage.removeItem(k); } catch (e) { /* storage is off */ }
 
 /* ---------- sign-in ---------- */
@@ -248,7 +125,7 @@ function nextPage() { const n = new URLSearchParams(location.search).get('next')
 const VIEWS = ['play', 'admin', 'settings'];
 function route() {
   const requested = location.hash.slice(1); const v = VIEWS.includes(requested) && (requested !== 'admin' || Site.isAdmin) ? requested : 'play';
-  for (const k of VIEWS) $(k).hidden = k !== v;
+  for (const k of VIEWS) $(k).hidden = k !== v; $('lobby').className = v === 'play' ? 'home' : ''; scrollTo(0, 0);
   for (const a of document.querySelectorAll('.top nav a')) if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
 }
 addEventListener('hashchange', route);
@@ -260,7 +137,7 @@ const drawOnline = (people, live) => {
   for (const p of people) {
     const li = el('li'), box = el('div'), a = el('i', 'ava'); face(a, Site.Look.face(p.avatar, p.id));
     box.append(el('b', '', p.name + (p.me ? ' (you)' : '')), el('small', '', p.room ? 'In race room ' + p.room : p.doing)); li.append(a, box);
-    if (!p.me && p.page !== 'gtk' && p.room && /^[A-Z0-9]{4,8}$/.test(p.room)) { const j = el('a', 'btn small go', 'Join'); j.href = 'race.html?v=20261222b&room=' + p.room; li.append(j); }
+    if (!p.me && p.page !== 'gtk' && p.room && /^[A-Z0-9]{4,8}$/.test(p.room)) { const j = el('a', 'btn small go', 'Join'); j.href = 'race.html?v=20261223d&room=' + p.room; li.append(j); }
     list.append(li);
   }
   $('whoCount').textContent = live ? people.length : ''; $('whoNote').hidden = live && people.length > 0;
@@ -278,14 +155,20 @@ reduceMotion.onchange = () => {
 async function refreshPlays() {
   try {
     const counts = new Map((await Site.playCounts()).map(row => [row.game, Number(row.plays)]));
-    const labels = document.querySelectorAll('[data-plays]');
-    for (const label of labels) {
-      label.textContent = (counts.get(label.dataset.plays) || 0).toLocaleString() + ' plays';
-      label.hidden = false;
-    }
-    $('adminPlays').textContent = 'Apex Riot ' + (counts.get('race') || 0) + ' · Boltbreakers ' + (counts.get('shooter') || 0) + ' · GTK ' + (counts.get('gtk') || 0);
-  } catch { $('adminPlays').textContent = 'Play counts unavailable.'; }
+    for (const label of document.querySelectorAll('[data-plays]')) label.textContent = (counts.get(label.dataset.plays) || 0).toLocaleString();
+    document.querySelector('[data-row=race]').hidden = false; $('playNote').hidden = true;
+  } catch { $('playNote').hidden = false; $('playNote').textContent = 'Play counts could not be loaded.'; }
 }
+/* ---------- admin: how many accounts were made ---------- */
+async function refreshAccounts() {
+  if (!Site.isAdmin) return;
+  try {
+    const n = await Site.accountCounts(), put = (id, v) => { $(id).textContent = v == null ? '–' : v.toLocaleString(); };
+    put('accAll', n.all); put('accWeek', n.week); put('accDay', n.day);
+    $('accNote').textContent = 'VergentX and VergentGames share accounts, so this counts both. Guests are not included.' + (n.week == null ? ' Sign-up dates are not available.' : '');
+  } catch (e) { $('accNote').textContent = 'The account count could not be loaded. ' + e.message; }
+}
+addEventListener('hashchange', () => { if (location.hash === '#admin') { refreshAccounts(); refreshPlays(); } });
 /* ---------- admin announcement ---------- */
 Site.onNotice(t => { if (document.activeElement !== $('noticeText')) $('noticeText').value = t; });
 const postNotice = async t => { $('noticeMsg').textContent = 'Posting…'; try { await Site.postNotice(t); $('noticeMsg').textContent = t ? 'Posted.' : 'Cleared.'; } catch (e) { $('noticeMsg').textContent = e.message; } };
@@ -301,17 +184,18 @@ Site.onUser(async u => {
   route(); scores(); $('name').textContent = await Site.myName(); const me = Site.me;
   const avatar = Site.Look.face(me && me.avatar_url, Site.user.id);
   face($('myFace'), avatar);
-  $('adminTag').hidden = $('adminLink').hidden = $('announce').hidden = !Site.isAdmin;
-  refreshPlays(); stats();
+  $('adminLink').hidden = !Site.isAdmin; route();
+  const h = new Date().getHours(); $('hello').textContent = (h < 5 ? 'Good evening, ' : h < 12 ? 'Good morning, ' : h < 18 ? 'Good afternoon, ' : 'Good evening, ') + $('name').textContent;
+  refreshPlays(); refreshAccounts(); stats();
   face($('acctFace'), avatar); $('acctName').textContent = $('name').textContent;
 });
 $('acctOut').onclick = () => $('leave').click();
 /* level and coins from Apex Riot, shown in the top bar and on the hero card */
 function stats() {
-  const p = read('vx.prog') || {}, xp = +p.xp || 0, coins = +p.coins || 0; let l = 1, x = xp; while (x >= 500 + 220 * (l - 1) && l < 99) { x -= 500 + 220 * (l - 1); l++; }
-  const s = $('meStats'); s.hidden = false; s.innerHTML = '<span>Level <b></b></span><span class="coin"></span>'; s.querySelector('b').textContent = l; s.lastChild.textContent = coins.toLocaleString('en');
-  const h = $('heroChips'); h.textContent = ''; for (const [t, c] of [['Level ' + l, 'acc'], [coins.toLocaleString('en') + ' coins', ''], [l >= 10 ? 'Chiron unlocked' : l >= 5 ? 'Jesko unlocked' : 'Jesko at level 5', '']]) h.append(el('em', c, t));
-  $('acctLine').textContent = 'Level ' + l + ' · ' + coins.toLocaleString('en') + ' coins';
+  const p = read('vx.prog2') || {}, xp = +p.xp || 0, coins = +p.coins || 0; let l = 1, x = xp; while (x >= 500 + 220 * (l - 1) && l < 99) { x -= 500 + 220 * (l - 1); l++; }
+  const line = 'Level ' + l + ', ' + coins.toLocaleString('en') + ' coins'; $('meStats').textContent = line;
+  const next = [[2, 'BMW M3 E92'], [3, 'Dodge Challenger'], [4, 'Chevrolet Corvette C7'], [5, 'BMW M4 Competition'], [6, 'Lamborghini Urus'], [7, 'Ferrari F40'], [8, 'Lamborghini Revuelto'], [11, 'Bugatti Chiron'], [14, 'Koenigsegg Jesko']].find(c => l < c[0]); $('nextCar').textContent = next ? next[1] + ', level ' + next[0] : 'All unlocked';
+  $('acctLine').textContent = line;
 }
 addEventListener('pageshow', () => { if (Site.user) stats(); });
 </script>

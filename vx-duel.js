@@ -1,6 +1,7 @@
 /* vx-duel.js - race a friend with a share code.
    One player makes a race and gets a six-letter code; friends type it in. Everyone in the
-   lobby shows up live; the host picks the circuit and starts. Each player drives their own
+   lobby picks a car from their garage and marks themselves ready; the host also picks the
+   track and starts. Each player drives their own
    physics; positions travel over a Supabase realtime channel named after the code, and the
    other drivers are drawn on track and counted in the standings. No rivals, 3 laps. */
 (() => {
@@ -18,82 +19,83 @@ const peers = new Map(); // id -> { name, car, pose, total, laps, finished, fini
 /* ---------- lobby screen ---------- */
 const sec = document.createElement('section');
 sec.className = 'screen dark'; sec.id = 'duel'; sec.hidden = true;
-sec.innerHTML = `<div class="d-card ui2-card">
-  <div class="ui2-head"><button type="button" class="ui2-back ui2-ico d-back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Race a friend</h2></div>
+sec.innerHTML = `<div class="d-top"><button type="button" class="btn slim d-back">Back</button><h2>Race a friend</h2></div>
+<div class="d-side">
   <div class="d-start">
+    <h3>Race a friend</h3>
     <p class="s-note">Make a race and send the code to your friends, or type the code a friend sent you. Up to ${MAX} drivers.</p>
     <button type="button" class="btn go d-make">Create a race</button>
     <div class="d-or">or join one</div>
     <form class="d-join"><input class="d-in" maxlength="6" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Race code"><button class="btn d-go">Join</button></form>
   </div>
   <div class="d-lobby" hidden>
-    <div class="d-codebox"><small>Race code</small><b class="d-code"></b><button type="button" class="btn d-copy">Copy</button></div>
-    <h3>Drivers</h3><ul class="d-list"></ul>
-    <label class="d-trackrow">Circuit <select class="d-track"></select></label>
-    <p class="d-wait s-note"></p>
-    <div class="d-acts"><button type="button" class="btn go d-startbtn">Start race</button><button type="button" class="btn d-leave">Leave</button></div>
+    <h3 class="d-name"></h3><dl class="specs d-specs"></dl>
+    <div class="d-codebox" style="margin-top:18px"><small>Race code</small><b class="d-code"></b><button type="button" class="btn slim d-copy">Copy</button></div>
+    <ul class="d-list"></ul>
   </div>
   <p class="d-err" role="alert"></p>
+</div>
+<div class="d-rides" hidden>
+  <div class="d-tabs" role="tablist"><button type="button" role="tab" data-t="car">Choose your car</button><button type="button" role="tab" data-t="track">Track</button></div>
+  <div class="d-row d-cars"></div><div class="d-row d-tracks" hidden></div>
+  <div class="d-acts"><p class="d-wait s-note"></p><button type="button" class="btn d-leave">Leave</button><button type="button" class="btn d-ready">Ready</button><button type="button" class="btn go d-startbtn">Start race</button></div>
 </div>`;
 document.body.append(sec);
 const q = s => sec.querySelector(s);
-const css = `
-html.vx body.ui2 #duel:not([hidden]){display:grid!important;place-items:center;padding:24px!important;background:rgba(5,6,10,.72)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-#duel .d-card{width:min(520px,100%);padding:26px}
-#duel .btn{width:100%;margin:0!important;padding:15px 18px!important;border-radius:12px!important;border:0!important;background:rgba(255,255,255,.06)!important;box-shadow:inset 0 0 0 1px var(--u-ln)!important;color:var(--u-tx)!important;font-weight:700!important;font-size:16px!important;letter-spacing:.06em;text-transform:uppercase;clip-path:none!important}
-#duel .btn:hover{background:rgba(255,255,255,.11)!important}
-#duel .btn.go{background:var(--u-acc)!important;color:var(--u-ink)!important;box-shadow:none!important}
-#duel .btn:disabled{opacity:.45;cursor:not-allowed}
-#duel .d-or{margin:18px 0 10px;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--u-tx2);text-align:center}
-#duel .d-join{display:grid;grid-template-columns:1fr 120px;gap:8px}
-#duel .d-in{height:52px;border-radius:12px;border:0;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px var(--u-ln2);color:var(--u-tx);font:inherit;font-size:24px;font-weight:800;letter-spacing:.35em;text-align:center;text-transform:uppercase}
-#duel .d-in:focus{outline:2px solid var(--u-acc)}
-#duel .d-codebox{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:16px 18px;border-radius:14px;background:rgba(255,208,46,.08);box-shadow:inset 0 0 0 1px rgba(255,208,46,.25)}
-#duel .d-codebox small{grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--u-tx2)}
-#duel .d-code{font-size:40px;font-weight:800;letter-spacing:.28em;color:var(--u-acc)}
-#duel .d-copy{width:auto!important;padding:12px 18px!important}
-#duel h3{margin:20px 0 8px;font-size:12px;letter-spacing:.2em;color:var(--u-tx2)}
-#duel .d-list{list-style:none;margin:0;padding:0}
-#duel .d-list li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--u-ln);font-weight:700}
-#duel .d-list li small{margin-left:auto;font-weight:500;color:var(--u-tx2)}
-#duel .d-list li em{font-style:normal;font-size:10px;letter-spacing:.14em;padding:3px 7px;border-radius:5px;background:var(--u-acc);color:var(--u-ink)}
-#duel .d-trackrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-weight:700}
-#duel .d-track{flex:1;max-width:280px;height:44px;border-radius:10px;border:0;padding:0 12px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px var(--u-ln2);color:var(--u-tx);font:inherit;font-size:15px}
-#duel .d-acts{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:14px}
-#duel .d-err{min-height:1em;margin:12px 0 0;color:#ff9aa6;font-size:14px}
-.d-tags{position:fixed;inset:0;pointer-events:none;z-index:3}
-.d-tags span{position:absolute;transform:translate(-50%,-100%);padding:3px 8px;border-radius:6px;background:rgba(8,9,13,.75);color:#fff;font-weight:700;font-size:12px;white-space:nowrap}
-`;
-document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
 const err = t => { q('.d-err').textContent = t || ''; };
 
-for (const [i, t] of TRACKS.entries()) { const o = document.createElement('option'); o.value = i; o.textContent = t.name + (t.dirt ? ' (dirt)' : ''); q('.d-track').append(o); }
+/* ---------- car and track select ---------- */
+let track = 0, ready = false, tab = 'car', drawn = '';
+const isMine = i => !CONFIG.vehicles[i].hidden && (!VX.Prog || VX.Prog.owns(i));
+const myRides = () => CONFIG.vehicles.map((v, i) => i).filter(isMine).sort((a, b) => ladder(a) - ladder(b)); // slowest first
+const suits = i => fits(CONFIG.vehicles[i], TRACKS[track].dirt);
+/** If the host moves to a surface your ride can't race on, put you in your quickest one that can. */
+function suit() { if (suits(settings.vehicle)) return; const o = myRides().filter(suits); if (o.length) pick(o[o.length - 1], true); }
+function pick(i, quiet) {
+  if (!suits(i) || !isMine(i)) return; settings.vehicle = i; saveSettings(); VX.Car.wantModel(i); if (UI.open === 'duel') showroom(); if (!quiet) try { Sound.click(); } catch (e) { /* muted */ }
+  syncLobby(); send(); VX.enter?.(q('.d-specs'));
+}
+const send = () => { if (ch) ch.track(me()); };
+function rows() {
+  const cars = q('.d-cars'), tr = q('.d-tracks'), key = [track, myRides().join()].join('|');
+  if (drawn !== key) { drawn = key; cars.innerHTML = ''; myRides().forEach((i, n) => { const v = CONFIG.vehicles[i], b = document.createElement('button'); b.type = 'button'; b.className = 'setup-ride'; b.dataset.i = i; b.style.setProperty('--i', n); b.disabled = !suits(i);
+      b.innerHTML = `<strong>${esc(v.name)}</strong><small>${suits(i) ? v.real.hp.toLocaleString('en') + ' hp, ' + v.real.top + ' km/h' : TRACKS[track].dirt ? 'Tarmac only' : 'Dirt only'}</small><i class="pi pi-${v.real.pi[0].toLowerCase()}">${v.real.pi}</i>`; b.onclick = () => pick(i); cars.append(b); }); }
+  if (!tr.children.length) TRACKS.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.style.setProperty('--i', Math.min(i, 9)); b.innerHTML = `<canvas></canvas><div><b>${esc(t.name)}</b><span>${t.dirt ? 'Dirt' : 'Paved'}</span></div>`; b.onclick = () => { if (!isHost()) return; track = i; suit(); syncLobby(); send(); }; tr.append(b);
+    const src = $('tracks').children[i]?.querySelector('canvas'), c = b.firstChild; if (src && src.width) { c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); } });
+  for (const b of cars.children) b.setAttribute('aria-pressed', String(+b.dataset.i === settings.vehicle));
+  [...tr.children].forEach((b, i) => { b.setAttribute('aria-pressed', String(i === track)); b.disabled = !isHost(); });
+  cars.hidden = tab !== 'car'; tr.hidden = tab !== 'track';
+  for (const b of q('.d-tabs').children) { b.setAttribute('aria-selected', String(b.dataset.t === tab)); if (b.dataset.t === 'track') b.textContent = 'Track: ' + TRACKS[track].name; }
+}
+for (const b of q('.d-tabs').children) b.onclick = () => { tab = b.dataset.t; rows(); q(tab === 'car' ? '.d-cars' : '.d-tracks').querySelector('[aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); };
+for (const r of sec.querySelectorAll('.d-row')) r.addEventListener('wheel', e => { if (!e.deltaX) r.scrollLeft += e.deltaY; }, { passive: true });
+q('.d-ready').onclick = () => { ready = !ready; syncLobby(); send(); };
 
 function open() {
   if (!online()) { UI.toast('Sign in to race friends.'); return; }
   err(''); show(); UI.show('duel');
   setTimeout(() => (ch ? q('.d-startbtn') : q('.d-make')).focus(), 30);
 }
-function show() { q('.d-start').hidden = !!ch; q('.d-lobby').hidden = !ch; if (ch) syncLobby(); }
+function show() { q('.d-start').hidden = !!ch; q('.d-lobby').hidden = q('.d-rides').hidden = !ch; if (ch) syncLobby(); }
 q('.d-back').onclick = () => { UI.show('menu'); };
+const backTo = UI.back.bind(UI); UI.back = function () { return this.open === 'duel' ? UI.show('menu') : backTo(); };
 q('.d-make').onclick = () => join(makeCode());
 q('.d-join').onsubmit = e => { e.preventDefault(); const c = q('.d-in').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 6) return err('Codes are six letters and numbers.'); join(c); };
 q('.d-in').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
 q('.d-copy').onclick = async () => { try { await navigator.clipboard.writeText(code); UI.toast('Code copied: ' + code); } catch (e) { UI.toast('Your code is ' + code); } };
 q('.d-leave').onclick = () => { leave(); show(); };
-q('.d-track').onchange = () => { if (isHost()) ch.track(me()); };
 q('.d-startbtn').onclick = () => {
-  if (!isHost() || roster.length < 2) return;
-  const track = +q('.d-track').value;
+  if (!isHost() || roster.length < 2 || !allReady()) return;
   ch.send({ type: 'broadcast', event: 'start', payload: { track, by: Site.user.id } });
   go(track);
 };
 
-const me = () => ({ name: myName(), veh: settings.vehicle, at: joinedAt, track: +q('.d-track').value });
+const me = () => ({ name: myName(), veh: settings.vehicle, at: joinedAt, track, ready });
+const allReady = () => roster.every(r => r.id === Site.user.id || r.ready);
 const isHost = () => !!roster.length && roster[0].id === Site.user.id;
 
 function join(c) {
-  leave(); err(''); code = c; joinedAt = Date.now();
+  leave(); err(''); code = c; joinedAt = Date.now(); track = settings.track; ready = false; tab = 'car'; VX.Prog?.keepLegal();
   ch = Site.db.channel('vx-duel-' + code, { config: { presence: { key: Site.user.id }, broadcast: { self: false } } });
   ch.on('presence', { event: 'sync' }, () => {
     const st = ch.presenceState(); roster = Object.entries(st).map(([id, m]) => ({ id, ...m[0] })).sort((a, b) => a.at - b.at);
@@ -103,7 +105,7 @@ function join(c) {
   ch.on('broadcast', { event: 'start' }, ({ payload: p }) => { if (p && roster[0] && p.by === roster[0].id && Number.isInteger(p.track) && TRACKS[p.track]) go(p.track); });
   ch.on('broadcast', { event: 'pose' }, ({ payload: p }) => pose(p));
   ch.on('broadcast', { event: 'done' }, ({ payload: p }) => { const e = p && peers.get(p.id); if (e && Number.isFinite(p.finishT)) { e.finished = true; e.finishT = p.finishT; if (UI.open === 'results') table(); } });
-  ch.subscribe(s => { if (s === 'SUBSCRIBED') ch.track(me()); else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') { err('Could not connect. Check your connection and try again.'); leave(); show(); } });
+  ch.subscribe(s => { if (s === 'SUBSCRIBED') send(); else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') { err('Could not connect. Check your connection and try again.'); leave(); show(); } });
   show();
 }
 function leave() { if (ch) { try { Site.db.removeChannel(ch); } catch (e) { /* gone */ } } ch = null; roster = []; peers.clear(); racing = false; tags.innerHTML = ''; }
@@ -111,19 +113,21 @@ function syncLobby() {
   if (!ch) return;
   q('.d-code').textContent = code;
   const host = isHost();
-  q('.d-list').innerHTML = roster.map((r, i) => `<li>${esc(r.name || 'Driver')}${i === 0 ? ' <em>HOST</em>' : ''}${r.id === Site.user.id ? ' (you)' : ''}<small>${esc((CONFIG.vehicles[r.veh] || {}).name || '')}</small></li>`).join('') || '<li>Connecting…</li>';
-  const sel = q('.d-track'); sel.disabled = !host;
-  if (!host && roster[0] && Number.isInteger(roster[0].track)) sel.value = roster[0].track;
-  q('.d-startbtn').hidden = !host;
-  q('.d-startbtn').disabled = roster.length < 2;
-  q('.d-wait').textContent = host ? (roster.length < 2 ? 'Send the code to a friend. The race can start once someone joins.' : 'Everyone is in. Start when ready.') : 'Waiting for the host to start the race.';
+  if (!host && roster[0] && TRACKS[roster[0].track] && roster[0].track !== track) { track = roster[0].track; suit(); }
+  const name = CONFIG.vehicles[settings.vehicle].name;
+  if (q('.d-name').textContent !== name) { q('.d-name').textContent = name; q('.d-specs').innerHTML = VX.specRow(settings.vehicle).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); }
+  const html = roster.map((r, i) => `<li><b>${esc(r.name || 'Driver')}${r.id === Site.user.id ? ' (you)' : ''}${i === 0 ? '<em>Host</em>' : ''}</b><small>${esc((CONFIG.vehicles[r.veh] || {}).name || '')}</small><span class="st${r.ready || i === 0 ? ' rdy' : ''}">${i === 0 ? '' : r.ready ? 'Ready' : 'Choosing'}</span></li>`).join('') || '<li><b>Connecting…</b></li>';
+  if (q('.d-list').dataset.html !== html) { q('.d-list').innerHTML = html; q('.d-list').dataset.html = html; }
+  rows();
+  const go = q('.d-startbtn'), rd = q('.d-ready'); go.hidden = !host; rd.hidden = host; go.disabled = roster.length < 2 || !allReady(); rd.textContent = ready ? 'Ready' : 'Ready up'; rd.classList.toggle('is-ready', ready);
+  q('.d-wait').textContent = host ? (roster.length < 2 ? 'Send the code to a friend. The race can start once someone joins.' : allReady() ? 'Everyone is ready.' : 'Waiting for everyone to pick a car and ready up.') : ready ? 'Waiting for the host to start the race.' : 'Pick your car, then ready up.';
 }
 
 /* ---------- the race ---------- */
-function go(track) {
-  if (starting) return; starting = true;
-  VX.Prog?.keepLegal(); VX.setMode?.('race');
-  settings.track = track; racing = true; peers.clear();
+function go(at) {
+  if (starting) return; starting = true; track = at; ready = false;
+  VX.Prog?.keepLegal(); suit(); VX.setMode?.('race');
+  settings.track = at; racing = true; peers.clear();
   for (const r of roster) if (r.id !== Site.user.id) peers.set(r.id, { name: r.name || 'Driver', car: null, pose: null, total: 0, laps: 0, finished: false, finishT: 0, seen: 0 });
   const n = CONFIG.race.rivals; CONFIG.race.rivals = 0;
   try { startSession('race'); restart(false); } finally { CONFIG.race.rivals = n; starting = false; }
@@ -132,7 +136,7 @@ function go(track) {
 function pose(p) {
   if (!racing || !p || typeof p.id !== 'string') return;
   const e = peers.get(p.id); if (!e || p.track !== G.trk?.id || !Array.isArray(p.v) || p.v.length !== 13 || !p.v.every(Number.isFinite)) return;
-  if (!e.car || e.car.veh !== p.veh) { if (!CONFIG.vehicles[p.veh] || !PAINTS[p.color]) return; e.car = newCar(p.veh, p.color); [e.car.rx, e.car.ry, e.car.rz] = p.v; e.car.bf = [1, 0, 0]; e.car.bu = [0, 1, 0]; }
+  if (!e.car || e.car.veh !== p.veh) { if (!CONFIG.vehicles[p.veh] || !PAINTS[p.color]) return; VX.Car.wantModel(p.veh); e.car = newCar(p.veh, p.color); [e.car.rx, e.car.ry, e.car.rz] = p.v; e.car.bf = [1, 0, 0]; e.car.bu = [0, 1, 0]; }
   e.pose = p.v; e.total = +p.total || 0; e.laps = +p.laps || 0; e.seen = performance.now();
 }
 const tags = document.createElement('div'); tags.className = 'd-tags'; document.body.append(tags);
@@ -191,7 +195,7 @@ UI.show = function (id) {
   if (id === 'results' && G.duel && ch && G.player?.finished) ch.send({ type: 'broadcast', event: 'done', payload: { id: Site.user.id, finishT: G.player.finishT } }).catch(() => {});
   if (id === 'menu' || id === 'select') { if (G.duel) { G.duel = false; racing = false; tags.innerHTML = ''; } }
   const r = prevShow.apply(this, arguments);
-  if (id === 'menu' && ch) syncLobby();
+  if (id === 'duel') { showroom(); } if ((id === 'menu' || id === 'duel') && ch) syncLobby();
   return r;
 };
 VX.duel = { open, get code() { return code; } };

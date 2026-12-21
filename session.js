@@ -70,7 +70,7 @@ const Site = (() => {
   function gate(u) {
     if (!gated) return true;
     if (u && !u.is_anonymous) { document.documentElement.classList.remove('vx-wait'); return true; }
-    location.replace('index.html?v=20261222b&next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search + location.hash));
+    location.replace('index.html?v=20261223c&next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search + location.hash));
     return false;
   }
   if (gated && !db) { document.documentElement.classList.remove('vx-wait'); addEventListener('DOMContentLoaded', () => { document.body.innerHTML = '<p style="font:600 20px/1.5 sans-serif;color:#fff;padding:40px;max-width:36em">VergentX needs its account service, which could not be loaded. Check your connection, then reload.</p>'; }); }
@@ -170,7 +170,7 @@ const Site = (() => {
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'vx-notice'; bar.setAttribute('role', 'status');
       bar.innerHTML = '<b>Announcement</b><p></p><button type="button" aria-label="Dismiss announcement">OK</button>';
-      const css = document.createElement('style'); css.textContent = '#vx-notice{position:fixed;z-index:2147483000;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + var(--vx-notice-top,0px));transform:translateX(-50%);width:min(620px,calc(100vw - 24px));display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;padding:12px 12px 13px 20px;background:rgba(9,13,34,.94);border-radius:10px;box-shadow:inset 0 0 0 1px rgba(170,185,255,.16),inset 3px 0 #ffd02e,0 14px 40px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#f3f5fb;font:600 15px/1.4 Bahnschrift,"DIN Alternate","Segoe UI",Arial,sans-serif;font-stretch:88%;animation:vxdrop .45s cubic-bezier(.2,.8,.2,1)}#vx-notice b{color:#ffd02e;text-transform:uppercase;letter-spacing:.16em;font-size:11px}#vx-notice p{grid-column:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#vx-notice button{grid-row:1/3;grid-column:2;border:0;border-radius:6px;padding:9px 16px;background:#141b44;box-shadow:inset 0 0 0 1px rgba(170,185,255,.22);color:#f3f5fb;font:700 12px Bahnschrift,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}#vx-notice button:hover{background:#ffd02e;color:#151000}@keyframes vxdrop{from{translate:0 -24px;opacity:0}}#vx-notice.vx-out{animation:vxup .42s cubic-bezier(.5,0,.8,.4) forwards}@keyframes vxup{to{translate:0 -28px;opacity:0}}';
+      const css = document.createElement('style'); css.textContent = '#vx-notice{position:fixed;z-index:2147483000;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));display:grid;grid-template-columns:1fr auto;gap:1px 16px;align-items:center;padding:12px 12px 12px 18px;background:#0d0e11;border:1px solid #4c515d;border-left:4px solid #2b8cff;border-radius:2px;color:#f6f3e8;font:400 15px/1.45 "Segoe UI",Roboto,system-ui,sans-serif;animation:vxdrop .2s ease-out}#vx-notice[hidden]{display:none}#vx-notice b{color:#8fc4ff;font-size:13px;font-weight:700}#vx-notice p{grid-column:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#vx-notice button{grid-row:1/3;grid-column:2;min-height:36px;padding:0 14px;border:1px solid #4c515d;border-radius:2px;background:#272a31;color:inherit;font:inherit;font-weight:550;cursor:pointer}#vx-notice button:hover{background:#363a44}@keyframes vxdrop{from{opacity:0}}#vx-notice.vx-out{opacity:0;transition:opacity .3s}';
       document.head.append(css); const lobbyHeader = page === 'home' && document.querySelector('#lobby .top'); if (lobbyHeader) lobbyHeader.after(bar); else document.body.append(bar);
       bar.querySelector('button').onclick = () => { bar.hidden = true; try { localStorage.setItem('vx.notice.seen', bar.dataset.t); } catch (e) { /* storage off */ } };
     }
@@ -243,6 +243,16 @@ const Site = (() => {
     ok: !!db, get db() { return db; }, page, ADMIN, Look, Chat,
     get user() { return user; }, get me() { return me; },
     get isAdmin() { return !!(me && !me.is_guest && me.username.toLowerCase() === ADMIN); },
+    /** Accounts made so far: all, in the last 7 days, in the last 24 hours. The last two are null if sign-up dates cannot be read. */
+    async accountCounts() {
+      need(); if (!api.isAdmin) throw new Error('Only the admin can see this.');
+      const count = async days => {
+        let q = db.from('profiles').select('id', { count: 'exact', head: true }).eq('is_guest', false);
+        if (days) q = q.gte('created_at', new Date(Date.now() - days * 864e5).toISOString());
+        const { count: n, error } = await q; if (error || n == null) throw new Error(friendly(error)); return n;
+      };
+      const [all, week, day] = await Promise.all([count(0), count(7).catch(() => null), count(1).catch(() => null)]); return { all, week, day };
+    },
     async playCounts() { need(); return ok(db.rpc('vx_play_counts')); },
     async recordPlay() {
       if (!user || user.is_anonymous || !['race', 'shooter', 'gtk'].includes(page)) return;

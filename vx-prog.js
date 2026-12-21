@@ -3,7 +3,7 @@
    Saved in this browser and, when signed in, on the account. */
 (() => {
 'use strict';
-const KEY = 'vx.prog', today = () => new Date().toISOString().slice(0, 10);
+const KEY = 'vx.prog2', today = () => new Date().toISOString().slice(0, 10);
 const need = l => 500 + 220 * (l - 1);                 // XP from level l to l+1
 const levelOf = xp => { let l = 1; while (xp >= need(l) && l < 99) { xp -= need(l); l++; } return { lvl: l, into: xp, span: need(l) }; };
 /* the level each garage part needs; index 0 is always free */
@@ -20,26 +20,41 @@ if (!Array.isArray(P.owned)) P.owned = []; if (!P.upg || typeof P.upg !== 'objec
 
 /* ---------- upgrades: five steps each; the owner accounts are maxed out ---------- */
 const UPG = [
-  { id: 'eng', name: 'Engine', note: 'Raises top speed' },
-  { id: 'turbo', name: 'Turbo', note: 'Harder launch, faster boost' },
-  { id: 'tires', name: 'Tyres', note: 'More grip, sharper steering' },
-  { id: 'weight', name: 'Weight', note: 'Quicker off the line, shorter braking' }
+  { id: 'eng', name: 'Engine', group: 'Power', note: 'Raises top speed' },
+  { id: 'turbo', name: 'Turbo', group: 'Power', note: 'Harder launch, faster boost' },
+  { id: 'gears', name: 'Gearbox', group: 'Power', note: 'Pulls harder all the way up' },
+  { id: 'nitro', name: 'Nitrous', group: 'Power', note: 'Boost lasts longer and kicks harder' },
+  { id: 'tires', name: 'Tyres', group: 'Handling', note: 'More grip, sharper steering' },
+  { id: 'susp', name: 'Suspension', group: 'Handling', note: 'Quicker turn-in, more control in the air' },
+  { id: 'brakes', name: 'Brakes', group: 'Handling', note: 'Stops much shorter' },
+  { id: 'drift', name: 'Drift kit', group: 'Handling', note: 'Slides charge boost faster and keep more speed' },
+  { id: 'dirt', name: 'Off-road kit', group: 'Chassis', note: 'More grip on dirt and grass' },
+  { id: 'weight', name: 'Weight', group: 'Chassis', note: 'Quicker off the line, shorter braking' },
+  { id: 'cage', name: 'Roll cage', group: 'Chassis', note: 'Walls and bumps cost you less speed' }
 ];
 const UPG_MAX = 5, UPG_COST = [500, 1000, 1800, 3000, 4500];
+/** Fits upgrades u to the numbers s. A missing key counts as stage 0, so old saves still work. */
 function boost(s, u) {
-  const e = u.eng || 0, t = u.turbo || 0, g = u.tires || 0, w = u.weight || 0;
+  const n = k => u[k] || 0, e = n('eng'), t = n('turbo'), g = n('tires'), w = n('weight'), x = n('nitro'), p = n('susp'), d = n('drift'), o = n('dirt'), c = n('cage');
+  const toward = (key, goal, k) => { if (s[key] < goal) s[key] += (goal - s[key]) * k; };
   s.maxSpeed *= 1 + 0.03 * e; s.boostMaxSpeed *= 1 + 0.025 * e + 0.02 * t;
-  s.accel *= 1 + 0.06 * t + 0.03 * w; s.brake *= 1 + 0.04 * w;
+  s.accel *= 1 + 0.06 * t + 0.03 * w + 0.04 * n('gears'); s.brake *= 1 + 0.04 * w + 0.08 * n('brakes');
+  s.boostTime *= 1 + 0.1 * x; s.boostAccel *= 1 + 0.06 * x;
   s.gripMax *= 1 + 0.05 * g; s.gripRate *= 1 + 0.04 * g; s.steerHigh *= 1 + 0.03 * g; if (s.driftGripMax) s.driftGripMax *= 1 + 0.04 * g;
+  s.steerIn *= 1 + 0.05 * p; s.yawResponse *= 1 + 0.03 * p; s.airSteer *= 1 + 0.1 * p;
+  s.chargeTime *= 1 - 0.06 * d; toward('driftKeep', 0.95, 0.1 * d);
+  toward('dirtGrip', 1.12, 0.12 * o); toward('dirtPower', 1, 0.14 * o); toward('grassGrip', 0.95, 0.1 * o); toward('grassAccel', 0.95, 0.1 * o); s.grassDrag *= 1 - 0.1 * o;
+  s.wallScrub *= 1 - 0.09 * c; s.wallSlide *= 1 - 0.09 * c;
   return s;
 }
-
-/* ---------- the roster: start in the Revuelto, earn the rest ---------- */
+/* ---------- the roster: start in the slowest car, earn the faster ones ---------- */
 const RETIRED = new Set(['ray', 'iron', 'rally', 'f10']);      // kept in the data so old saves load, never offered
-const STARTER = 'c8';
+const STARTER = 'ae86', FREE = new Set([STARTER, 'rx7']);
 /* lvl: free once you reach it. coins: buy it earlier. */
-const PRICE = { pulse: { lvl: 5, coins: 6000 }, gt: { lvl: 10, coins: 12000 } };
-CONFIG.vehicles.forEach(v => { if (RETIRED.has(v.id)) v.hidden = true; });
+const PRICE = { charger: { lvl: 2, coins: 800 }, m3: { lvl: 2, coins: 1400 }, challenger: { lvl: 3, coins: 2000 }, corvette: { lvl: 4, coins: 4000 }, camaro: { lvl: 5, coins: 5000 }, m4: { lvl: 5, coins: 6000 }, urus: { lvl: 6, coins: 7000 }, gtr: { lvl: 6, coins: 8000 }, f40: { lvl: 7, coins: 9500 }, c8: { lvl: 8, coins: 12000 }, gt: { lvl: 11, coins: 20000 }, pulse: { lvl: 14, coins: 30000 } };
+/* secret rides: only the named account sees them; for everyone else they don't exist */
+const userName = () => { try { return String(typeof Site !== 'undefined' && Site.me && Site.me.username || '').toLowerCase(); } catch (e) { return ''; } };
+CONFIG.vehicles.forEach(v => { if (RETIRED.has(v.id)) v.hidden = true; else if (v.only) Object.defineProperty(v, 'hidden', { get: () => userName() !== v.only }); });
 const idOf = i => CONFIG.vehicles[i] && CONFIG.vehicles[i].id;
 const starter = () => Math.max(0, CONFIG.vehicles.findIndex(v => v.id === STARTER));
 /* the owner's accounts have every ride and part */
@@ -50,20 +65,21 @@ if (typeof Goals !== 'undefined' && Goals.count) { const gc = Goals.count; Goals
 function owns(i) {
   const v = CONFIG.vehicles[i]; if (!v || v.hidden) return false;
   if (vip()) return true;
-  if (v.kind === 'bike' || v.id === STARTER) return true;
+  if (v.kind === 'bike' || FREE.has(v.id)) return true;
   const p = PRICE[v.id]; if (!p) return true;
   return P.owned.includes(v.id) || (p.lvl && levelOf(P.xp).lvl >= p.lvl);
 }
 /** Never leave the player sitting in a ride they can't drive. */
 function keepLegal() { if (!owns(settings.vehicle)) { settings.vehicle = starter(); try { saveSettings(); } catch (e) { /* not ready */ } } }
-keepLegal();
+const wanted = settings.vehicle; keepLegal();
+if (settings.vehicle !== wanted && typeof Site !== 'undefined' && Site.onUser) Site.onUser(u => { let n = 0; const back = () => { if (Site.me) { if (owns(wanted) && !G.paused && (UI.open === 'menu' || UI.open === 'select')) { settings.vehicle = wanted; saveSettings(); VX.Car.wantModel(wanted); showroom(); } badge(); } else if (u && ++n < 20) setTimeout(back, 300); }; back(); });
 function rollDaily() {
   const d = today(); if (P.day === d && P.daily.length === 3) return;
   let h = 0; for (const ch of d) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const pool = DAILY.slice(), pick = [];
   while (pick.length < 3) { h = (h * 1103515245 + 12345) >>> 0; pick.push(pool.splice(h % pool.length, 1)[0].id); }
   P.day = d; P.daily = pick.map(id => ({ id, p: 0, done: false }));
 }
-function save() { P._t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* full */ } if (window.Site && Site.saveMeta) try { Site.saveMeta('vx_prog', P); } catch (e) { /* offline */ } }
+function save() { P._t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* full */ } if (window.Site && Site.saveMeta) try { Site.saveMeta('vx_prog2', P); } catch (e) { /* offline */ } }
 rollDaily();
 
 const Prog = VX.Prog = {
@@ -125,35 +141,6 @@ function settle() {
 }
 
 /* ---------- the tally on the results screen ---------- */
-const css = `
-.vx-tally{margin:22px 0 10px;width:min(460px,90vw)}
-.vx-tally .r{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(170,185,255,.1);font-size:16px;font-weight:600;opacity:0;transform:translateX(-12px);transition:opacity .3s,transform .3s}
-.vx-tally .r.in{opacity:1;transform:none}
-.vx-tally .r b{color:#ffd02e;font-variant-numeric:tabular-nums}
-.vx-tally .lv{display:flex;align-items:center;gap:14px;margin-top:16px}
-.vx-tally .lv .n{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:700;background:#141b44;box-shadow:inset 0 0 0 2px #ffd02e;flex:none}
-.vx-tally .lv .xpbar{flex:1}
-.vx-tally .lv .xpbar small{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;color:#97a1c6;text-transform:uppercase;font-weight:700}
-.vx-tally .lv .xpbar i{display:block;height:8px;margin-top:7px;border-radius:4px;background:#1c2558;overflow:hidden}
-.vx-tally .lv .xpbar i::after{content:"";display:block;height:100%;width:var(--w,0%);background:#ffd02e;border-radius:4px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.vx-up{margin-top:14px;padding:12px 16px;border-radius:8px;background:#ffd02e;color:#151000;font-weight:700;font-size:18px;animation:vxUp .5s cubic-bezier(.2,1.4,.4,1) both}
-.vx-up small{display:block;font-size:14px;font-weight:600;margin-top:2px}
-@keyframes vxUp{from{opacity:0;transform:scale(.85)}}
-.vx-lvl{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:40px;background:rgba(5,7,20,.82);box-shadow:inset 0 0 0 1px rgba(170,185,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-weight:700}
-.vx-lvl .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:#141b44;box-shadow:inset 0 0 0 2px #ffd02e}
-.vx-lvl small{display:block;font-size:11px;letter-spacing:.16em;color:#97a1c6;text-transform:uppercase}
-.vx-lvl i{display:block;width:140px;height:5px;margin-top:5px;border-radius:3px;background:#1c2558;overflow:hidden}
-.vx-lvl i::after{content:"";display:block;height:100%;width:var(--w);background:#ffd02e}
-.vx-lvl .st{margin-left:6px;padding-left:12px;border-left:1px solid rgba(170,185,255,.15);font-size:13px;color:#f3f5fb}
-.vx-daily{position:absolute;right:clamp(18px,3vw,40px);bottom:clamp(18px,4vh,40px);width:300px;padding:16px 18px;border-radius:10px;background:rgba(5,7,20,.84);box-shadow:inset 0 0 0 1px rgba(170,185,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.vx-daily h4{font-size:11px;letter-spacing:.18em;color:#97a1c6;margin:0 0 10px;display:flex;justify-content:space-between;font-weight:700}
-.vx-daily div{font-size:14px;font-weight:600;padding:7px 0}
-.vx-daily div i{display:block;height:3px;margin-top:6px;border-radius:2px;background:#1c2558;overflow:hidden}
-.vx-daily div i::after{content:"";display:block;height:100%;width:var(--w);background:#f3f5fb}
-.vx-daily div.done{color:#5fe08f}.vx-daily div.done i::after{background:#5fe08f}
-@media (max-width:860px){.vx-daily{display:none}.vx-lvl i{width:90px}}
-`;
-document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
 const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 function tally(rows, from, to, lv0, cash = []) {
   const host = document.getElementById('results'); let box = host.querySelector('.vx-tally'); if (box) box.remove();
@@ -186,7 +173,7 @@ function badge() {
   const L = levelOf(P.xp); lvlEl.innerHTML = `<span class="n">${L.lvl}</span><div><small>Level ${L.lvl} · ${L.into.toLocaleString('en')} / ${L.span.toLocaleString('en')} XP</small><i style="--w:${L.into / L.span * 100}%"></i></div><span class="vx-coins" title="Coins: win races and set records to earn them">${P.coins.toLocaleString('en')}</span>${P.streak ? `<span class="st">${P.streak}-day streak</span>` : ''}`;
   for (const fn of Prog.onChange) try { fn(); } catch (e) { /* ignore */ }
   const left = Math.max(0, Math.ceil((new Date(today() + 'T00:00:00Z').getTime() + 864e5 - Date.now()) / 36e5));
-  dayEl.innerHTML = `<h4><span>DAILY CHALLENGES</span><span>${left} H LEFT</span></h4>` + Prog.daily().map(d => `<div class="${d.done ? 'done' : ''}"><span></span> <small style="float:right;color:#97a1c6">${d.done ? '+500 XP' : Math.min(d.p, d.n).toLocaleString('en') + ' / ' + d.n.toLocaleString('en')}</small><i style="--w:${Math.min(1, d.p / d.n) * 100}%"></i></div>`).join('');
+  dayEl.innerHTML = `<h4><span>DAILY CHALLENGES</span><span>${left} H LEFT</span></h4>` + Prog.daily().map(d => `<div class="${d.done ? 'done' : ''}"><span></span> <small style="float:right">${d.done ? '+500 XP' : Math.min(d.p, d.n).toLocaleString('en') + ' / ' + d.n.toLocaleString('en')}</small><i style="--w:${Math.min(1, d.p / d.n) * 100}%"></i></div>`).join('');
   [...dayEl.querySelectorAll('div > span')].forEach((s, i) => { s.textContent = (Prog.daily()[i].done ? '✓ ' : '') + Prog.daily()[i].text; });
 }
 VX.afterBoot.push(badge);

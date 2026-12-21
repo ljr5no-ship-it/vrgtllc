@@ -62,12 +62,6 @@ const drift = { score: 0 };
 const hud = document.createElement('div'); hud.className = 'vx-drift'; hud.hidden = true;
 hud.innerHTML = '<small>Drift attack</small><b>0:90</b><span>0</span>';
 document.body.append(hud);
-document.head.append(Object.assign(document.createElement('style'), { textContent: `
-.vx-drift{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:16px;padding:10px 20px;border-radius:14px;background:rgba(14,16,23,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#f4f5f8;font-weight:800;pointer-events:none}
-.vx-drift small{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#9aa1b5}
-.vx-drift b{font-size:26px;font-variant-numeric:tabular-nums}
-.vx-drift span{font-size:26px;color:#ffd02e;font-variant-numeric:tabular-nums}
-.vx-drift.low b{color:#ff8a8a}` }));
 const _add = Combo.add;
 Combo.add = function (name, pts) { const before = this.n; _add.call(this, name, pts); if (cur.drift && this.n !== before) drift.score += pts * this.n; };
 function driftTick() {

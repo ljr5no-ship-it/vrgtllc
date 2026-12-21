@@ -8,75 +8,6 @@ const $ = id => document.getElementById(id), el = (tag, cls, html) => { const e 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const calm = () => settings.reduced || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- styles ---------- */
-const css = `
-html.vx body #vxgarage{--line:rgba(170,185,255,.16);background:none}
-html.vx body.vx-apex #vxgarage .gx-panel{background:#0c1130;box-shadow:none;border:1px solid var(--line);backdrop-filter:none}
-html.vx body.vx-apex #vxgarage .gx-right{left:22px;right:auto;top:24px;width:min(245px,20vw);padding:16px 18px}
-html.vx body.vx-apex #vxgarage .gx-right .gx-specs{display:none}
-html.vx body.vx-apex #vxgarage .gx-left{right:22px;left:auto;top:136px;width:min(376px,32vw);bottom:82px;padding:22px}
-html.vx body.vx-apex #vxgarage .gx-rail{left:auto;right:22px;top:24px;width:min(376px,32vw);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;gap:4px;box-sizing:border-box}
-html.vx body.vx-apex #vxgarage .gx-step{min-width:0;min-height:43px;padding:4px 2px;border-radius:6px;transform:none}
-html.vx body.vx-apex #vxgarage .gx-step b{font-size:12px;letter-spacing:.02em}
-html.vx body.vx-apex #vxgarage .gx-actions{left:auto;right:22px;bottom:20px;width:min(376px,32vw);gap:8px}
-html.vx body.vx-apex #vxgarage .gx-actions button{flex:1;min-width:0}
-html.vx body.vx-apex #vxgarage .gx-tools{left:22px;right:auto;bottom:20px;align-items:flex-start}
-html.vx body.vx-apex #vxgarage .gx-tools button{border-radius:6px;border-color:var(--line);background:#0c1130;box-shadow:none}
-html.vx body.vx-apex #vxgarage .gx-views{background:#0c1130;border:1px solid var(--line);border-radius:7px;padding:5px 8px}
-html.vx body.vx-apex #vxgarage .gx-views button[aria-pressed=true]{background:#ffd02e;color:#070a1c}
-html.vx body.vx-apex #vxgarage .gx-rand{background:#0c1130;border:1px solid var(--line);box-shadow:none}
-html.vx body.vx-apex #vxgarage .gx-orn{display:none}
-html.vx body.vx-apex #vxgarage .gx-body{margin-top:10px}
-html.vx body.vx-apex #vxgarage .gx-title{font-size:clamp(24px,2.2vw,34px)}
-@media(max-width:860px),(max-height:520px){
- html.vx body.vx-apex #vxgarage .gx-panel{box-sizing:border-box}
- html.vx body.vx-apex #vxgarage .gx-right{display:none}
- html.vx body.vx-apex #vxgarage .gx-rail,html.vx body.vx-apex #vxgarage .gx-left{position:relative;inset:auto;width:auto;margin:6px 12px 12px}
- html.vx body.vx-apex #vxgarage .gx-left{padding:16px}
- html.vx body.vx-apex #vxgarage .gx-actions{position:sticky;inset:auto 0 0;width:auto;padding:10px 12px;background:#070a1c}
- html.vx body.vx-apex #vxgarage .gx-tools{left:12px;right:12px;bottom:auto;justify-content:space-between}
-}
-
-#vxgarage .gx-part{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 15px;padding:0;border:0;min-width:0}
-#vxgarage .gx-part legend{padding:0 0 8px}
-#vxgarage .gx-part .gx-pill{min-height:38px;margin:0;text-align:left;white-space:normal;font-size:13px}
-#vxgarage .gx-pill[aria-pressed=true]{background:#ffd02e;border-color:#ffd02e;color:#070a1c}
-#vxgarage .gx-box,#vxgarage .gx-embw{display:none}
-#vxgarage .gx-part button:disabled{opacity:.45}
-
-#vxgarage{padding:0;overflow:hidden;background:radial-gradient(70% 80% at 50% 55%,transparent 40%,rgba(6,10,30,.55) 100%);--gold:#ffd02e;--line:rgba(255,208,46,.38);--line2:rgba(120,240,218,.2);--ink:#0a1130;font-style:normal}
-#vxgarage *{font-style:normal}
-#vxgarage .gx-stage{position:absolute;inset:0;cursor:grab;touch-action:none}
-#vxgarage .gx-stage:active{cursor:grabbing}
-.gx-left{left:clamp(150px,13vw,190px);top:clamp(14px,3.5vh,40px);bottom:clamp(90px,12vh,120px);width:clamp(330px,26vw,400px);padding:22px 26px 20px;display:flex;flex-direction:column}
-.gx-right{right:clamp(12px,1.6vw,26px);top:clamp(14px,3.5vh,40px);width:clamp(280px,21vw,330px);padding:16px 22px 20px;text-align:center;max-height:calc(100% - 150px);overflow:auto;scrollbar-width:none}
-.gx-actions{position:absolute;left:50%;bottom:clamp(14px,2.4vh,26px);transform:translateX(-50%);display:flex;gap:16px;z-index:2}
-.gx-tools{position:absolute;right:clamp(12px,1.6vw,26px);bottom:clamp(14px,2.4vh,26px);display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:2}
-.gx-enter .gx-left{animation:gxSlideL .55s cubic-bezier(.2,.8,.2,1) both}
-.gx-enter .gx-right{animation:gxSlideR .55s .08s cubic-bezier(.2,.8,.2,1) both}
-.gx-enter .gx-rail .gx-step{animation:gxSlideL .45s both}
-.gx-enter .gx-actions{animation:gxUp .5s .15s both}
-.gx-enter .gx-tools{animation:gxUp .5s .22s both}
-#gxMenuBtn small,#gxSelBtn small{color:#b9c6ee}
-@media (max-width:1180px){.gx-left{left:132px;width:320px}.gx-step small{display:none}.gx-right{width:270px}}
-@media (max-width:860px),(max-height:520px){
- #vxgarage{overflow:auto;touch-action:pan-y}
- #vxgarage .gx-stage{position:sticky;top:0;height:44vh;display:block}
- .gx-rail{position:static;transform:none;flex-direction:row;overflow-x:auto;gap:4px;padding:6px 10px;background:rgba(7,11,32,.94);scrollbar-width:none}
- .gx-step{flex:none;padding:4px 10px 4px 4px}.gx-step i{width:28px;height:28px}.gx-step b{font-size:13px}
- .gx-panel{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-height:none;margin:0 10px 12px}
- .gx-left{padding:16px 16px 22px}.gx-body{overflow:visible}
- .gx-actions{position:sticky;bottom:0;left:0;transform:none;justify-content:center;padding:10px;background:linear-gradient(transparent,rgba(7,11,32,.95) 30%);gap:10px}
- .gx-big{min-width:0;flex:1;max-width:220px;font-size:17px;padding:11px 16px}
- .gx-tools{position:absolute;top:calc(44vh - 54px);bottom:auto;right:10px;flex-direction:row;align-items:center}
- .gx-views,.gx-rand>span{display:none}
- .gx-title{font-size:24px}
-}
-@media (prefers-reduced-motion:reduce){#vxgarage *{animation:none!important;transition:none!important}}
-
-`;
-document.head.append(el('style', null, css)); if (!document.querySelector('link[href^="vx-ui.css"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = 'vx-ui.css?v=20261218e'; document.head.prepend(l); }
-
 /* ---------- icons ---------- */
 const I = {
   check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4L19 7"/></svg>',
@@ -120,7 +51,7 @@ PAINTS.forEach(p => { NAMES[p.hex.toLowerCase()] = p.name; });
 const colName = h => NAMES[h] || 'Custom ' + h.toUpperCase();
 const tuneOf = v => (VX.Prog && VX.Prog.tuned ? VX.Prog.tuned(v) : { ...CONFIG.car, ...CONFIG.vehicles[v].tune });
 const baseOf = v => ({ ...CONFIG.car, ...CONFIG.vehicles[v].tune });
-const kmhOf = (v, boost) => Math.round(tuneOf(v)[boost ? 'boostMaxSpeed' : 'maxSpeed'] * CONFIG.car.kmh);
+const kmhOf = (v, boost) => Math.round(tuneOf(v)[boost ? 'boostMaxSpeed' : 'maxSpeed'] * CONFIG.vehicles[v].tune.kmh);
 const KINDS = { car: 'Car', formula: 'Open-wheel racer', gp: 'Superbike', moto: 'Dirt bike' };
 
 /* ---------- state ---------- */
@@ -138,7 +69,7 @@ const S = { on: false, step: 0, veh: 0, drafts: {}, hist: [], histAt: -1, seen: 
   cam: { yaw: 0.8, pitch: 0.2, dist: 90, zoom: 1, tyaw: 0.8, tpitch: 0.2, tzoom: 1, h: 4, idle: 0, drag: null, spin: false, wx: 0 } };
 const draft = () => S.drafts[S.veh] || (S.drafts[S.veh] = VX.Car.get(S.veh));
 
-function countTo(node, v) { const from = +node.textContent || 0; if (calm() || from === v) { node.textContent = v; return; } const t0 = performance.now(); const f = now => { const k = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - k, 3); node.textContent = Math.round(from + (v - from) * e); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function countTo(node, v) { const from = +node.textContent || 0; if (calm() || from === v) { node.textContent = v; return; } const t0 = performance.now(); const f = now => { const k = clamp((now - t0) / 600, 0, 1), e = 1 - Math.pow(1 - k, 3); node.textContent = Math.round(from + (v - from) * e); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 
 /* ---------- DOM ---------- */
 const root = el('section', 'screen', ''); root.id = 'vxgarage'; root.classList.add('gx-root'); root.hidden = true; root.setAttribute('aria-label', 'Garage');
@@ -164,7 +95,7 @@ const q = s => root.querySelector(s);
 /* ---------- rendering the panels ---------- */
 function rail() {
   const nav = q('.gx-rail'), L = draft(); nav.innerHTML = '';
-  STEPS.forEach((st, i) => { const b = el('button', 'gx-step' + (S.seen.has(i) && i !== S.step ? ' done' : ''), `<i>${I.check}</i><span><b>${st.name}</b><small></small></span>`);
+  STEPS.forEach((st, i) => { const b = el('button', 'gx-step' + (S.seen.has(i) && i !== S.step ? ' done' : ''), `<i>${st.icon}</i><span><b>${st.name}</b><small></small></span>`);
     b.querySelector('small').textContent = st.sub(S.veh, L); b.setAttribute('aria-current', i === S.step); b.style.animationDelay = i * 0.04 + 's'; b.onpick = () => go(i); nav.append(b); });
 }
 function stepper(icon, label, value, onMinus, onPlus) {
@@ -210,10 +141,10 @@ function body() {
   if (id === 'ride') {
     add(el('div', 'gx-h', 'Cars'));
     const list = (kind) => { const w = el('div'); w.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 4px 8px';
-      CONFIG.vehicles.forEach((o, i) => { if ((o.kind === 'car') !== (kind === 'car') || !usable(i)) return; const b = el('button', 'gx-pill'); b.style.cssText = 'border-radius:6px;padding:8px 10px;text-align:left;font-size:14px'; b.textContent = o.name; b.setAttribute('aria-pressed', String(i === S.veh)); b.onpick = () => setRide(i); w.append(b); }); return w; };
-    add(list('car')); add(el('div', 'gx-h', 'Bikes')); add(list('bike'));
+      order().forEach(i => { const o = CONFIG.vehicles[i]; if ((o.both ? 'dirt' : o.kind) !== kind || !usable(i)) return; const b = el('button', 'gx-pill'); b.style.cssText = 'border-radius:6px;padding:8px 10px;text-align:left;font-size:14px'; b.append(el('b', '', o.name), el('small', '', o.real ? o.real.pi + ', ' + o.real.hp.toLocaleString('en') + ' hp' : '')); b.setAttribute('aria-pressed', String(i === S.veh)); b.onpick = () => setRide(i); w.append(b); }); return w; };
+    add(list('car')); const dl = list('dirt'); if (dl.children.length) { add(el('div', 'gx-h', 'Dirt cars')); add(dl); } add(el('div', 'gx-h', 'Bikes')); add(list('bike'));
   } else if (id === 'tune') {
-    const b = baseOf(S.veh), u = tuneOf(S.veh), up = n => Math.round(n * CONFIG.car.kmh);
+    const b = baseOf(S.veh), u = tuneOf(S.veh), up = n => Math.round(n * v.tune.kmh);
     const hero = add(el('div', 'gx-speed', `<div><small>Top speed</small><b>${up(u.maxSpeed)}</b><em>km/h</em></div><div><small>With boost</small><b>${up(u.boostMaxSpeed)}</b><em>km/h</em></div>`));
     const gain = up(u.maxSpeed) - up(b.maxSpeed); if (gain > 0) hero.append(el('p', 'gx-gain', `+${gain} km/h from upgrades`));
     const bars = add(el('div', 'gx-perf'));
@@ -221,7 +152,7 @@ function body() {
     if (!VX.Prog || !VX.Prog.UPG) return;
     const ups = VX.Prog.upgrades(S.veh), coins = VX.Prog.coins;
     add(el('div', 'gx-h', VX.Prog.vip ? 'Upgrades · maxed on your account' : `Upgrades · <b class="gx-coin">${coins.toLocaleString()}</b> coins`));
-    VX.Prog.UPG.forEach((g, i) => { const lv = ups[g.id], cost = VX.Prog.upgCost(S.veh, g.id);
+    let shown = ''; VX.Prog.UPG.forEach((g, i) => { if (g.group !== shown) add(el('div', 'gx-h', shown = g.group)); const lv = ups[g.id], cost = VX.Prog.upgCost(S.veh, g.id);
       const r = add(el('div', 'gx-upg', `<div><b></b><small></small></div><span class="gx-pips">${Array.from({ length: VX.Prog.UPG_MAX }, (_, k) => `<i class="${k < lv ? 'on' : ''}"></i>`).join('')}</span><button class="gx-pill"></button>`));
       r.style.animationDelay = i * 0.05 + 's'; r.querySelector('b').textContent = g.name; r.querySelector('small').textContent = g.note;
       const btn = r.querySelector('button'); btn.textContent = cost == null ? 'Maxed' : `${cost.toLocaleString()} coins`; btn.disabled = cost == null || coins < cost;
@@ -265,10 +196,10 @@ function right(animate) {
   q('.gx-name').textContent = v.name; q('.gx-kind').textContent = KINDS[kind] + ' · ' + v.note;
   const S2 = q('.gx-stats'); if (!S2.children.length) S2.innerHTML = ['TOP', 'ACC', 'GRIP', 'DRIFT', 'DIRT'].map(k => `<div><small>${k}</small><b>0</b><i></i></div>`).join('');
   [st.top, st.accel, st.grip, st.drift, st.offroad].forEach((n, i) => { const d = S2.children[i]; countTo(d.querySelector('b'), n); d.querySelector('i').style.setProperty('--v', n + '%'); });
-  const badges = [[kind === 'car' || kind === 'formula' ? I.car : I.bike, kind === 'car' || kind === 'formula' ? 'Four wheels' : 'Two wheels'], [t.dirtGrip >= 0.95 ? I.dirt : I.road, t.dirtGrip >= 0.95 ? 'Dirt pro' : 'Tarmac'], [I.bolt, v.id === 'volt' || v.id === 'pulse' ? 'Electric' : 'Combustion']];
+  const badges = [[kind === 'car' || kind === 'formula' ? I.car : I.bike, kind === 'car' || kind === 'formula' ? 'Four wheels' : 'Two wheels'], [t.dirtGrip >= 0.95 ? I.dirt : I.road, v.both ? 'Dirt and tarmac' : t.dirtGrip >= 0.95 ? 'Dirt' : 'Tarmac'], [I.bolt, v.id === 'volt' || v.id === 'pulse' ? 'Electric' : 'Combustion']];
   q('.gx-badges').innerHTML = badges.map(([ic, n]) => `<div class="gx-badge">${ic}<span>${n}</span></div>`).join('');
-  const kmh = Math.round(t.maxSpeed * CONFIG.car.kmh), boost = Math.round(t.boostMaxSpeed * CONFIG.car.kmh);
-  q('.gx-sheet').innerHTML = [['Top speed', `${kmh} km/h`], ['With boost', `${boost} km/h`], ['Paint', colName(L.paint)], ['Accent', colName(L.accent)], ['Rims', `${op.rims[L.rims]}, ${colName(L.rim).toLowerCase()}`], ['Aero', `${op.spoiler[L.spoiler]}, ${op.kit[L.kit].toLowerCase()}`], ['Livery', `${op.livery[L.livery]} #${L.num}`]]
+  const kmh = Math.round(t.maxSpeed * v.tune.kmh), boost = Math.round(t.boostMaxSpeed * v.tune.kmh), real = v.real;
+  q('.gx-sheet').innerHTML = [...(real ? [['Class', real.pi], ['Power', real.hp.toLocaleString('en') + ' hp'], ['0-100 km/h', real.t.toFixed(1) + ' s'], ['Weight', real.kg.toLocaleString('en') + ' kg']] : []), ['Top speed', `${kmh} km/h`], ['With boost', `${boost} km/h`], ['Paint', colName(L.paint)], ['Accent', colName(L.accent)], ['Rims', `${op.rims[L.rims]}, ${colName(L.rim).toLowerCase()}`], ['Aero', `${op.spoiler[L.spoiler]}, ${op.kit[L.kit].toLowerCase()}`], ['Livery', `${op.livery[L.livery]} #${L.num}`]]
     .map(([a, b]) => `<div>${esc(a)} - <span>${esc(b)}</span></div>`).join('');
 }
 function head(animate) {
@@ -296,7 +227,8 @@ function setRide(i) {
   S.hist = [JSON.stringify(draft())]; S.histAt = 0; syncTools(); fitCam(); render(true);
 }
 const usable = i => !CONFIG.vehicles[i].hidden && (!VX.Prog || VX.Prog.owns(i));
-const pickRide = d => { const n = CONFIG.vehicles.length; let i = S.veh; for (let k = 0; k < n; k++) { i = (i + d + n) % n; if (usable(i)) return setRide(i); } };
+const order = () => CONFIG.vehicles.map((v, i) => i).sort((a, b) => ladder(a) - ladder(b)); // slowest first
+const pickRide = d => { const o = order().filter(usable), n = o.length; if (n) setRide(o[(o.indexOf(S.veh) + d + n) % n]); };
 function save() {
   if (VX.Prog) for (const [v, L] of Object.entries(S.drafts)) for (const k of ['rims', 'livery', 'spoiler', 'kit']) if (VX.Prog.locked(k, L[k]) && VX.Car.get(+v)[k] !== L[k]) { toast('Reach level ' + VX.Prog.needFor(k, L[k]) + ' to unlock that ' + VX.Prog.PARTS[k]); return; }
   for (const [v, L] of Object.entries(S.drafts)) VX.Car.set(+v, L);
@@ -324,6 +256,7 @@ function close(saved) {
   if (S.from === 'select') { UI.show('select', false); showroom(); } else act('menu');
 }
 VX.garage = { open, close, get on() { return S.on; } };
+if (location.hash === '#garage') VX.afterBoot.push(() => setTimeout(open, 0)); // the home page links straight here
 
 /* ---------- input ---------- */
 root.addEventListener('click', e => { const b = e.target.closest('[data-x],[data-view]'); if (!b || b.disabled) return; const x = b.dataset.x;
@@ -355,9 +288,8 @@ R3.render = function (cars, n, gh, g, focus) {
     C.tx = cx; C.ty = cy; C.tz = cz; C.ux = 0; C.uy = 1; C.uz = 0; C.fov = 0.62;
     // shift the view so the car sits in the middle of the space the panels leave free
     const W = innerWidth, H = innerHeight, mobile = W <= 860 || H <= 520;
-    const rebuilt = document.body.classList.contains('vx-apex');
-    const L = mobile ? 0 : rebuilt ? 0 : q('.gx-left').getBoundingClientRect().right;
-    const Rr = mobile ? W : q(rebuilt ? '.gx-left' : '.gx-right').getBoundingClientRect().left;
+    const L = mobile ? 0 : q('.gx-left').getBoundingClientRect().right;
+    const Rr = W;
     const free = mobile ? W / 2 : (L + Rr) / 2, sx = (free - W / 2) / (W / 2), sy = mobile ? (H / 2 - H * 0.23) / (H / 2) : -0.04; // where the car should sit, in screen units (up is positive)
     if (mobile) { const k2 = Math.max(1, 1.45 * (W / H) ** -0.6); C.x = cx + (C.x - cx) * k2; C.y = cy + (C.y - cy) * k2; C.z = cz + (C.z - cz) * k2; }
     const fw = [C.tx - C.x, C.ty - C.y, C.tz - C.z], fl = Math.hypot(fw[0], fw[1], fw[2]), rx = -fw[2] / Math.hypot(fw[0], fw[2]), rz = fw[0] / Math.hypot(fw[0], fw[2]);
@@ -379,26 +311,3 @@ VX.afterBoot.push(() => {
 });
 })();
 
-/* speed readout and upgrades */
-(() => { const s = document.createElement('style'); s.textContent = `
-.gx-speed{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 4px 6px}
-.gx-speed div{padding:14px 16px;border-radius:12px;background:linear-gradient(150deg,rgba(255,208,46,.16),rgba(255,255,255,.03));border:1px solid rgba(255,208,46,.22);animation:gxRise .45s both}
-.gx-speed div+div{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);animation-delay:.06s}
-.gx-speed small{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#aab0c4}
-.gx-speed b{font-size:40px;font-weight:800;line-height:1.05;color:#fff;font-variant-numeric:tabular-nums}
-.gx-speed em{margin-left:6px;font-style:normal;font-size:13px;font-weight:700;color:#ffd02e}
-.gx-gain{grid-column:1/-1;margin:0;font-size:13px;font-weight:700;color:#57e39a}
-.gx-perf{display:grid;gap:8px;margin:12px 4px 16px}
-.gx-perf div{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#cfd3e0}
-.gx-perf i{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
-.gx-perf s{display:block;height:100%;width:var(--v);border-radius:4px;background:linear-gradient(90deg,#ffb100,#ffd02e);animation:gxGrow .7s cubic-bezier(.2,.8,.2,1) both}
-.gx-upg{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;margin:0 4px 8px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);animation:gxRise .4s both;transition:background .18s,transform .18s}
-.gx-upg:hover{background:rgba(255,255,255,.07);transform:translateX(3px)}
-.gx-upg{grid-template-columns:minmax(0,1fr) auto auto!important;gap:8px!important}.gx-upg b{display:block;font-size:15px;color:#fff}.gx-upg small{display:block;font-size:11.5px;line-height:1.25;color:#9aa1b5}
-.gx-pips{display:flex;gap:4px}.gx-pips i{width:7px;height:16px;border-radius:3px;background:rgba(255,255,255,.12);transform:skewX(-12deg)}
-.gx-pips i.on{background:#ffd02e;box-shadow:0 0 8px rgba(255,208,46,.5)}
-.gx-upg .gx-pill{min-width:0;margin:0!important;padding:8px 10px!important;font-size:12px!important;white-space:nowrap}
-.gx-coin{color:#ffd02e}
-@keyframes gxRise{from{opacity:0;transform:translateY(10px)}}
-@keyframes gxGrow{from{width:0}}
-@media (prefers-reduced-motion:reduce){.gx-speed div,.gx-perf s,.gx-upg{animation:none}}`; document.head.append(s); })();

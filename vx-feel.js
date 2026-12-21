@@ -4,18 +4,6 @@
 (() => {
 'use strict';
 const ELECTRIC = new Set(['volt', 'pulse']);
-const css = `
-#vxfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-#vxvig{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(ellipse at 50% 55%,transparent 52%,rgba(2,4,14,.78) 100%);transition:opacity .25s}
-#vxflash{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(ellipse at 50% 60%,rgba(255,230,140,.0) 30%,rgba(255,214,80,.35) 100%)}
-#speedo .vx-gear{position:absolute;left:16px;top:12px;display:flex;flex-direction:column;align-items:center;font-size:10px;letter-spacing:.14em;font-weight:700;color:var(--tx2,#97a1c6);line-height:1}
-#speedo .vx-gear b{font-size:30px;color:#fff;margin-top:4px;font-style:italic;letter-spacing:0}
-#speedo .vx-rpm{display:flex;gap:2px;margin-top:6px}
-#speedo .vx-rpm i{flex:1;height:5px;border-radius:1px;background:rgba(255,255,255,.12)}
-#speedo .vx-rpm i.on{background:#f3f5fb}#speedo .vx-rpm i.on.hi{background:#ffd02e}#speedo .vx-rpm i.on.red{background:#ff4d5e}
-#speedo{position:absolute}
-`;
-document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
 const fx = Object.assign(document.createElement('canvas'), { id: 'vxfx' }), vig = Object.assign(document.createElement('div'), { id: 'vxvig' }), flash = Object.assign(document.createElement('div'), { id: 'vxflash' });
 const view = document.getElementById('view'); view.after(fx, vig, flash);
 const g2 = fx.getContext('2d');
@@ -48,9 +36,8 @@ VX.rumble = rumble;
 
 function step(dt) {
   const c = G.player, live = !UI.open && !G.paused && (G.phase === 'run' || G.phase === 'sand' || G.phase === 'count') && c;
-  if (fx.width !== innerWidth || fx.height !== innerHeight) { fx.width = innerWidth; fx.height = innerHeight; }
-  g2.clearRect(0, 0, fx.width, fx.height);
-  if (!live) { vig.style.opacity = 0; flash.style.opacity = 0; return; }
+  const wipe = () => { if (fx.hidden) return; g2.clearRect(0, 0, fx.width, fx.height); fx.hidden = true; };
+  if (!live) { wipe(); if (vig._o !== 0) vig.style.opacity = vig._o = 0; if (flash._o !== 0) flash.style.opacity = flash._o = 0; return; }
   hudBits();
   const top = c.spec.maxSpeed, sp = Math.abs(c.fwd), r = sp / top, boost = c.boost > 0, calm = settings.reduced;
   // gears: the same five-gear map the engine sound uses
@@ -66,12 +53,14 @@ function step(dt) {
   // boost: whoosh, flash, rumble
   if (boost && !wasBoost) { boostFlash = 1; Sound.tone(180, 0, 0.35, 'sawtooth', 0.12, 900); rumble(0.5, 0.6, 220); }
   wasBoost = boost; boostFlash = Math.max(0, boostFlash - dt * 2.6);
-  flash.style.opacity = calm ? 0 : (boostFlash * 0.9).toFixed(3);
+  const fo = calm ? 0 : +(boostFlash * 0.9).toFixed(2); if (fo !== flash._o) flash.style.opacity = flash._o = fo;
   if (c.hit > 60) rumble(clamp(c.hit / 400, 0.2, 1), 0.3, 140); if (c.land > 120) rumble(clamp(c.land / 900, 0.2, 0.8), 0.2, 120); if (c.drifting && G.phase !== 'count') rumble(0, 0.12, 40);
   // speed streaks and vignette
   const k = calm ? 0 : clamp((r - 0.55) / 0.45, 0, 1) * 0.8 + (boost ? 0.5 : 0);
-  vig.style.opacity = (Math.min(1, k) * 0.85).toFixed(3);
-  if (k > 0.02) {
+  const vo = +(Math.min(1, k) * 0.85).toFixed(1); if (vo !== vig._o) vig.style.opacity = vig._o = vo;
+  if (k <= 0.02 || !R3.tier) return wipe();
+  {
+    fx.hidden = false; const fw = Math.round(innerWidth / 2), fh = Math.round(innerHeight / 2); if (fx.width !== fw || fx.height !== fh) { fx.width = fw; fx.height = fh; } else g2.clearRect(0, 0, fw, fh); // half size: streaks are soft anyway
     const W = fx.width, H = fx.height, cx = W / 2, cy = H * 0.52, R0 = Math.hypot(W, H) * 0.5;
     g2.lineCap = 'round';
     for (const s of streaks) {

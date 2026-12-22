@@ -51,7 +51,7 @@ function boost(s, u) {
 const RETIRED = new Set(['ray', 'iron', 'rally', 'f10', 'bee', 'mx']); // our own cars and road bikes: kept in the data so old saves load, never offered
 const STARTER = 'ae86', FREE = new Set([STARTER, 'rx7']);
 /* lvl: free once you reach it. coins: buy it earlier. */
-const PRICE = { charger: { lvl: 2, coins: 800 }, m3: { lvl: 2, coins: 1400 }, challenger: { lvl: 3, coins: 2000 }, corvette: { lvl: 4, coins: 4000 }, camaro: { lvl: 5, coins: 5000 }, m4: { lvl: 5, coins: 6000 }, urus: { lvl: 6, coins: 7000 }, gtr: { lvl: 6, coins: 8000 }, f40: { lvl: 7, coins: 9500 }, c8: { lvl: 8, coins: 12000 }, gt: { lvl: 11, coins: 20000 }, pulse: { lvl: 14, coins: 30000 } };
+const PRICE = { charger: { lvl: 2, coins: 300 }, m3: { lvl: 2, coins: 500 }, challenger: { lvl: 2, coins: 700 }, corvette: { lvl: 3, coins: 1000 }, camaro: { lvl: 3, coins: 1300 }, m4: { lvl: 4, coins: 1600 }, urus: { lvl: 4, coins: 2000 }, gtr: { lvl: 5, coins: 2400 }, f40: { lvl: 5, coins: 2800 }, c8: { lvl: 6, coins: 3500 }, gt: { lvl: 7, coins: 4500 }, pulse: { lvl: 8, coins: 5500 }, svj: { lvl: 9, coins: 7000 }, lvn: { lvl: 10, coins: 8500 } };
 /* secret rides: only the named account sees them; for everyone else they don't exist */
 const userName = () => { try { return String(typeof Site !== 'undefined' && Site.me && Site.me.username || '').toLowerCase(); } catch (e) { return ''; } };
 CONFIG.vehicles.forEach(v => { if (RETIRED.has(v.id)) v.hidden = true; else if (v.only) Object.defineProperty(v, 'hidden', { get: () => userName() !== v.only }); });
@@ -133,7 +133,7 @@ function settle() {
   for (const x of P.daily) if (x.fresh) { x.fresh = false; rows.push(['Daily: ' + DAILY.find(q => q.id === x.id).text, 500]); }
   /* coins: for winning and for beating your own record */
   const cash = [];
-  if (race && G.place === 1) cash.push(['Race win', 500]); else if (race && G.place <= 3) cash.push(['Podium', G.place === 2 ? 200 : 100]);
+  if (race && G.place === 1) cash.push(['Race win', 500]); else if (race && G.place <= 3) cash.push(['Podium', G.place === 2 ? 350 : 250]); else if (race) cash.push(['Race finished', 150]); else if (S.laps && VX.modeId !== 'drift') cash.push([S.laps + (S.laps === 1 ? ' lap' : ' laps') + ' driven', Math.min(8, S.laps) * 40]);
   try { const best = recordFor(G.trk, G.player.veh).time; if (best != null && (S.startBest == null || best < S.startBest - 1e-6)) cash.push([S.startBest == null ? 'First record on this track' : 'New record', 250]); } catch (e) { /* no record */ }
   if (VX.modeId === 'drift' && S.style > 0) cash.push(['Drift score', Math.min(900, Math.round(S.style / 8))]);
   const coins = cash.reduce((a, r) => a + r[1], 0); P.coins += coins;
@@ -178,5 +178,7 @@ function badge() {
   dayEl.innerHTML = `<h4><span>DAILY CHALLENGES</span><span>${left} H LEFT</span></h4>` + Prog.daily().map(d => `<div class="${d.done ? 'done' : ''}"><span></span> <small style="float:right">${d.done ? '+500 XP' : Math.min(d.p, d.n).toLocaleString('en') + ' / ' + d.n.toLocaleString('en')}</small><i style="--w:${Math.min(1, d.p / d.n) * 100}%"></i></div>`).join('');
   [...dayEl.querySelectorAll('div > span')].forEach((s, i) => { s.textContent = (Prog.daily()[i].done ? '✓ ' : '') + Prog.daily()[i].text; });
 }
+// coins paid in while another VergentX page was in front
+addEventListener('storage', e => { if (e.key === KEY && e.newValue) try { Prog.load(JSON.parse(e.newValue)); } catch (x) { /* unreadable */ } });
 VX.afterBoot.push(badge);
 })();

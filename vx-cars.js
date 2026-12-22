@@ -308,7 +308,7 @@ const CARS = {
       const y = body.yAt(20.6, 0); let prev = null; for (let i = 0; i <= 10; i++) { const z = lerp(-6.2, 6.2, i / 10), p = [body.endX(y + 0.25, z, true) - 0.05, y + 0.25, z]; if (prev) b.beam(prev, p, 0.07, 0.12, c, M_GLOW); prev = p; } } }
 };
 // Downloaded bodies (see models/CREDITS.txt): the stations only guide liveries and race numbers.
-CONFIG.vehicles.forEach((v, i) => { const s = { rx7: [6, 3.2], challenger: [7, 3.15], gtr: [7, 3.2], corvette: [6, 3.2], camaro: [7, 3.1], charger: [7, 3.05], f40: [6, 2.95], ae86: [6, 3.0], m3: [6, 3.0], m4: [7, 3.16], urus: [7, 3.4] }[v.id]; if (s) CARS[i] = { ...CARS[s[0]], r: s[1], tw: { ae86: 7.3, m3: 7.2, m4: 7.3, urus: 7.35 }[v.id] || 7.85, ty: { ae86: 1.15, m3: 1.2, m4: 1.28, urus: 1.3 }[v.id] || 1.4, ax: [12.1, -12.1] }; });
+CONFIG.vehicles.forEach((v, i) => { const s = { rx7: [6, 3.4], challenger: [7, 3.34], gtr: [7, 3.26], corvette: [6, 3.2], camaro: [7, 3.12], charger: [7, 2.95], f40: [6, 3.2], ae86: [6, 3.1], svj: [6, 3.45], lvn: [6, 0], m3: [6, 3.0], m4: [7, 3.16], urus: [7, 3.4] }[v.id]; if (v.id === 'lvn') CARS[i] = { ...CARS[6] }; else if (s) CARS[i] = { ...CARS[s[0]], r: s[1], tw: { ae86: 8, rx7: 7.65, camaro: 7.6, challenger: 7.75, gtr: 7.6, charger: 7.4, f40: 8.15, svj: 7.6, m3: 7.2, m4: 7.3, urus: 7.35 }[v.id] || 7.85, ty: { ae86: 1.15, rx7: 1.25, camaro: 1.4, gtr: 1.35, charger: 1.2, svj: 1.5, m3: 1.2, m4: 1.28, urus: 1.3 }[v.id] || 1.4, ax: [12.1, -12.1] }; });
 /* Dirt builds share the road car's downloaded body: a modest lift, all-terrain tyres, slim arches that follow the panels, and dust. */
 /* The owner's car: the C7 body in solid gold. Gold belongs to this car alone. */
 const PLATE_Y = 4.2, M_GOLD = 19, GOLD_CAR = 'vetted', GOLD = '#e09c36', isGolden = veh => CONFIG.vehicles[veh].id === GOLD_CAR;
@@ -578,7 +578,7 @@ if (referenceBike) {
 }
 CONFIG.vehicles.forEach(v => { const n = NAMES[v.id]; if (n) { v.name = n[0]; v.note = n[1]; } });
 // Imported bodies with their aero built in: no separate spoilers or body kits to fit.
-const FIXED_BODY = new Set(['gt', 'c8', 'pulse', 'rx7', 'challenger', 'gtr', 'corvette', 'vetted', 'camaro', 'f40', 'charger', 'ae86', 'm3', 'm4', 'urus']);
+const FIXED_BODY = new Set(['gt', 'c8', 'pulse', 'rx7', 'challenger', 'gtr', 'corvette', 'vetted', 'camaro', 'f40', 'charger', 'ae86', 'm3', 'm4', 'urus', 'svj', 'lvn']);
 // Imported supercars take bolt-on wings and kits, drawn to fit each body.
 const OPTS = i => { const op = OPTIONS[KIND(i)]; const id = CONFIG.vehicles[i].id; return FIXED_BODY.has(id) ? { ...op, spoiler: id === 'pulse' ? ['Factory wing'] : ['Factory', 'Lip', 'Ducktail', 'GT wing', 'Swan neck'], kit: ['Factory', 'Splitter', 'Track aero', 'KRYZIXS'] } : op; };
 const KIND = i => { const v = CONFIG.vehicles[i]; return v.kind === 'bike' ? (v.moto ? 'moto' : 'gp') : v.id === 'f10' ? 'formula' : 'car'; };
@@ -608,11 +608,13 @@ const DEF = {
   corvette: { paint: '#ffc814', accent: '#15171c', rim: '#15171c', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 1 },
   camaro: { paint: '#d81f26', accent: '#15171c', rim: '#15171c', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 28 },
   f40: { paint: '#c4151c', accent: '#eef0ee', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 40 },
-  charger: { paint: '#5b2a86', accent: '#eef0ee', rim: '#c9ccd1', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 69 },
+  charger: { paint: '#17191d', accent: '#ff6a13', rim: '#c9ccd1', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 69 },
   m3: { paint: '#e9ebea', accent: '#15171c', rim: '#c9ccd1', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 3 },
   m4: { paint: '#1e5fa8', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 4 },
   urus: { paint: '#ffdf00', accent: '#15171c', rim: '#15171c', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 63 },
   ae86: { paint: '#eef0ee', accent: '#15171c', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 86 },
+  svj: { paint: '#4fc21a', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 63 },
+  lvn: { paint: '#0b0c0f', accent: '#15171c', rim: '#8d9197', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 1 },
   vetted: { paint: GOLD, accent: '#15171c', rim: '#15171c', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 3 },
   stroker: { paint: '#ffc814', accent: '#15171c', rim: '#c9ccd1', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 78 }
 };
@@ -840,11 +842,11 @@ const modelJobs = new Map();
 /* Every body carries a full mesh (base) and a light one (lod) used for rivals, traffic, ghosts and shadows. */
 const modelFiles = {gt:'gt-chiron-lite', c8:'c8-revuelto-cc-lite', pulse:'pulse-jesko-cc-lite', vetted:'corvette'};
 
-const MODEL_VERSION = '20261223', MODEL_TIMEOUT = 60000, modelListeners = new Set();
+const MODEL_VERSION = '20261224', MODEL_STALL = 20000, MODEL_TRIES = 3, modelListeners = new Set();
 const modelQueue = [], told = new Map(); // the last state each ride's screen was told about
 let modelsActive = 0;
 const tellModel = index => { for (const f of modelListeners) try { f(index, modelJobs.get(index)); } catch (e) { console.error(e); } const st = modelJobs.get(index)?.state; if (R3.gl && told.get(index) !== st && (UI.open === 'select' || UI.open === 'vxgarage')) UI.sync(); told.set(index, st); };
-/** Download one ride's body. Rides wait in a queue (two at a time) so the one on screen is never stuck behind the rest. */
+/** Download one ride's body. The ride on screen starts first, then every other one downloads alongside it. */
 function requestRideModel(index, retry = false, urgent = false) {
   const vehicle = CONFIG.vehicles[index];
   const old = modelJobs.get(index);
@@ -860,35 +862,55 @@ function requestRideModel(index, retry = false, urgent = false) {
   return job.promise;
 }
 function pumpModels() {
-  // unpacking a body costs a few frames, so rides nobody is looking at wait until the race is over
-  while (modelsActive < 2 && modelQueue.length) { if (!modelQueue[0].urgent && (G.phase === 'run' || G.phase === 'count' || G.phase === 'sand')) { clearTimeout(pumpModels.t); pumpModels.t = setTimeout(pumpModels, 1200); return; }
+  while (modelsActive < 20 && modelQueue.length) {
     const job = modelQueue.shift(); job.queued = false; modelsActive++; fetchModel(job).finally(() => { modelsActive--; pumpModels(); }); }
+}
+const racing = () => G.phase === 'run' || G.phase === 'count' || G.phase === 'sand';
+const nap = ms => new Promise(r => setTimeout(r, ms));
+/** Bodies are unpacked one at a time, the ride on screen first. Unpacking costs a few frames, so rides nobody is looking at wait until the race is over. */
+const unpackQueue = []; let unpacking = false;
+function unpackTurn(job) { return new Promise(go => { unpackQueue.push({ job, go }); if (!unpacking) nextUnpack(); }); }
+async function nextUnpack() {
+  unpacking = true;
+  while (unpackQueue.length) {
+    let i = unpackQueue.findIndex(q => q.job.urgent || q.job.index === settings.vehicle);
+    if (i < 0) { if (racing()) { await nap(800); continue; } i = 0; }
+    const q = unpackQueue.splice(i, 1)[0]; await new Promise(done => { q.job.unpacked = done; q.go(); }); await nap(16);
+  }
+  unpacking = false;
+}
+/** One download. It is given up only when nothing arrives for a while, so a slow connection is fine. */
+async function downloadModel(job, url, fresh) {
+  const { index } = job, abort = new AbortController(); let timer; const alive = () => { clearTimeout(timer); timer = setTimeout(() => abort.abort(), MODEL_STALL); };
+  alive(); job.loaded = 0; job.total = 0;
+  try {
+    const response = await fetch(url, { cache: fresh ? 'reload' : 'default', signal: abort.signal, priority: job.urgent ? 'high' : 'low' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    // GitHub Pages gzips .glb files: Content-Length is then the compressed size, so it only drives progress for plain responses.
+    const encoded = !!(response.headers.get('content-encoding') || '').replace(/identity/i, '').trim();
+    job.total = encoded ? 0 : +response.headers.get('content-length') || 0;
+    if (!response.body || !response.body.getReader) return await response.arrayBuffer();
+    const reader = response.body.getReader(), parts = []; let at = 0, lastTell = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break;
+      alive(); parts.push(value); at += value.length; job.loaded = at;
+      if (performance.now() - lastTell > 150) { lastTell = performance.now(); tellModel(index); } }
+    if (job.total && at < job.total) throw new Error('Download ended early');
+    const out = new Uint8Array(at); let o = 0; for (const part of parts) { out.set(part, o); o += part.length; }
+    return out.buffer;
+  } finally { clearTimeout(timer); }
 }
 async function fetchModel(job) {
   const { index, file } = job, vehicle = CONFIG.vehicles[index];
   const url = new URL(file + '.glb', modelBase);
   url.searchParams.set('v', MODEL_VERSION);
   if (job.retry) url.searchParams.set('retry', String(Date.now()));
-  const abort = new AbortController(), timer = setTimeout(() => abort.abort(), MODEL_TIMEOUT);
   try {
-    const response = await fetch(url, { cache: job.retry ? 'reload' : 'default', signal: abort.signal });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    // GitHub Pages gzips .glb files: Content-Length is then the compressed size, so it only drives progress for plain responses.
-    const encoded = !!(response.headers.get('content-encoding') || '').replace(/identity/i, '').trim();
-    job.total = encoded ? 0 : +response.headers.get('content-length') || 0;
     let buffer;
-    if (response.body && response.body.getReader) {
-      const reader = response.body.getReader(), parts = []; let at = 0, lastTell = 0;
-      for (;;) { const { done, value } = await reader.read(); if (done) break;
-        parts.push(value); at += value.length; job.loaded = at;
-        if (performance.now() - lastTell > 150) { lastTell = performance.now(); tellModel(index); } }
-      if (job.total && at < job.total) throw new Error('Download ended early');
-      const out = new Uint8Array(at); let o = 0; for (const part of parts) { out.set(part, o); o += part.length; }
-      buffer = out.buffer;
-    } else buffer = await response.arrayBuffer();
+    for (let n = 1; !buffer; n++) try { buffer = await downloadModel(job, url, job.retry || n > 1); }
+      catch (error) { if (n >= MODEL_TRIES) throw error; await nap(700 * n); }
+    await unpackTurn(job);
     const model = parseGLB(buffer);
     if (!model.base?.length) throw new Error('Missing vehicle exterior');
-    if (['gtr', 'rx7', 'challenger', 'camaro', 'f40', 'charger', 'ae86'].includes(vehicle.id)) smoothBody(model);
     GLB[index] = model;
     job.state = 'ready';
     refresh(index);
@@ -897,7 +919,7 @@ async function fetchModel(job) {
     job.error = error.name === 'AbortError' ? 'timeout' : String(error.message || error);
     console.warn('model', vehicle.id, job.error);
   } finally {
-    clearTimeout(timer);
+    if (job.unpacked) job.unpacked();
     tellModel(index);
     job.resolve(job.state === 'ready');
   }
@@ -914,7 +936,10 @@ function loadModels() {
   const first = Number.isInteger(settings.vehicle) && CONFIG.vehicles[settings.vehicle] ? settings.vehicle : 0;
   const order = [first, ...['c8', 'pulse', 'gt'].map(id => CONFIG.vehicles.findIndex(v => v.id === id)), ...CONFIG.vehicles.keys()];
   const retired = new Set(['ray', 'iron', 'rally', 'f10', 'bee', 'mx']); // no longer offered: never downloaded
-  for (const index of order) if (index >= 0 && !modelJobs.has(index) && !retired.has(CONFIG.vehicles[index].id) && !CONFIG.vehicles[index].only) requestRideModel(index);
+  const rest = () => { for (const index of order) if (index >= 0 && !modelJobs.has(index) && !retired.has(CONFIG.vehicles[index].id) && !CONFIG.vehicles[index].only) requestRideModel(index); };
+  // everything downloads at once; the saved ride just gets a short head start
+  let started = false; const go = () => { if (!started) { started = true; rest(); } };
+  requestRideModel(first, false, true).then(go); setTimeout(go, 600);
 }
 function refresh(veh) {
   if (!R3.gl) return;
@@ -1110,6 +1135,8 @@ const Car = VX.Car = {
   retryModel: index => requestRideModel(index, true),
   wantModel: index => requestRideModel(index, false, true),
   onModel: fn => { modelListeners.add(fn); },
+  /** [finished, all] car bodies, for the loading line */
+  modelCount: () => { let done = 0, all = 0; for (const [i, j] of modelJobs) if (!isBike(i)) { all++; if (j.state !== 'loading') done++; } return [done, all]; },
   DEFAULT: veh => cleanLook(veh, null),
   get: veh => cleanLook(veh, store[CONFIG.vehicles[veh].id]),
   set(veh, look) {

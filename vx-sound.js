@@ -26,7 +26,7 @@
     blown: { fire: even(8), cyc: 2, amp: [1, .58, .92, .98, .52, .95, .62, .84], pipe: [[52, 38, 1], [114, 25, 1], [250, 12, .55], [720, 5, .2]], hiss: .22, idle: 720, red: 6600, gears: [.2, .32, .46, .61, .78, 1.03], lug: .4, pop: .75, whine: .11 },
     motor: { electric: true, idle: 0, red: 14000, gears: [1.05], lug: 0, pop: 0 }
   };
-  const OF = { viper: 'single', ridge: 'thumper', nomad: 'thumper', bee: 'i4bike', stroker: 'stroke2', volt: 'motor', mx: 'v4', rx7: 'rotary', challenger: 'hemi', corvette: 'v8', vetted: 'v8', gtr: 'i6', ae86: 'i4', charger: 'hemi', camaro: 'blown', f40: 'flatv8', m3: 'nav8', m4: 'i6', urus: 'v8', c8: 'v12', gt: 'w16', pulse: 'flatv8' };
+  const OF = { viper: 'single', ridge: 'thumper', nomad: 'thumper', bee: 'i4bike', stroker: 'stroke2', volt: 'motor', mx: 'v4', rx7: 'rotary', challenger: 'hemi', corvette: 'v8', vetted: 'v8', gtr: 'i6', ae86: 'i4', charger: 'hemi', camaro: 'blown', f40: 'flatv8', m3: 'nav8', m4: 'i6', urus: 'v8', c8: 'v12', svj: 'v12', gt: 'w16', lvn: 'w16', pulse: 'flatv8' };
   const LAYERS = [.22, .52, .88], cache = {};
 
   /** Record one engine at a steady speed as a seamless loop: each stroke is a thump ringing through the exhaust, plus a puff of noise. */

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#242321">
 <title>VergentX / Apex Riot</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="vx-game.css?v=20261223f">
+<link rel="stylesheet" href="vx-game.css?v=20261224a">
 
 </head>
 <body class="vx-game vx-apex">
@@ -203,7 +203,7 @@ const CONFIG = {
       tune: { maxSpeed: 568, accel: 620, steerLow: 3.2, steerHigh: 1, chargeTime: 0.8, boostAccel: 620, boostMaxSpeed: 735 } },
     { id: 'rx7', name: 'Mazda RX-7', kind: 'car', note: 'Light rotary coupe. Lives sideways.',
       tune: { maxSpeed: 575, accel: 385, steerLow: 3.2, steerHigh: 1.02, gripRate: 11.5, driftGripMax: 960, driftKeep: 0.79, chargeTime: 0.72, boostMaxSpeed: 742 } },
-    { id: 'challenger', name: 'Dodge Challenger', kind: 'car', note: 'Big-block muscle. Huge shove, heavy nose.',
+    { id: 'challenger', name: 'Dodge Challenger', kind: 'car', note: 'Scat Pack wide-body. Huge shove, heavy nose.',
       tune: { maxSpeed: 598, accel: 440, steerHigh: 0.9, gripRate: 11, gripMax: 1240, driftGripMax: 950, driftKeep: 0.77, chargeTime: 0.78, boostMaxSpeed: 752 } },
     { id: 'gtr', name: 'Nissan GT-R', kind: 'car', note: 'All-wheel grip. Fires out of corners.',
       tune: { maxSpeed: 604, accel: 470, steerHigh: 1.02, gripRate: 15.5, gripMax: 1480, grassAccel: 0.8, grassGrip: 0.75, dirtGrip: 0.8, dirtPower: 0.92, boostMaxSpeed: 748 } },
@@ -222,7 +222,7 @@ const CONFIG = {
       tune: { steerLow: 3.4, steerHigh: 1.14, driftGripMax: 930, driftKeep: 0.84, chargeTime: 0.66 } },
     { id: 'charger', name: 'Dodge Charger R/T', kind: 'car', note: 'Old-school 440 big block. All torque, all tyre smoke.',
       tune: { steerHigh: 0.84, driftGripMax: 930, driftKeep: 0.78, chargeTime: 0.74 } },
-    { id: 'camaro', name: 'Chevrolet Camaro ZL1', kind: 'car', note: 'Supercharged V8. Big punch and real track grip.',
+    { id: 'camaro', name: 'Chevrolet Camaro ZL1', kind: 'car', note: 'Wide-body, supercharged V8. Big punch, real track grip.',
       tune: { steerHigh: 0.99, driftGripMax: 960, driftKeep: 0.77, chargeTime: 0.78 } },
     { id: 'f40', name: 'Ferrari F40', kind: 'car', note: 'Twin-turbo legend. No driver aids, no mercy.',
       tune: { steerHigh: 1.06, driftGripMax: 950, driftKeep: 0.74, chargeTime: 0.8 } },
@@ -231,7 +231,11 @@ const CONFIG = {
     { id: 'm4', name: 'BMW M4 Competition', kind: 'car', note: 'Twin-turbo six and all-wheel drive. Launches like a rocket.',
       tune: { steerHigh: 1.03, driftGripMax: 985, driftKeep: 0.79, chargeTime: 0.74 } },
     { id: 'urus', name: 'Lamborghini Urus', kind: 'car', note: 'Super SUV. Heavy, brutally quick, happy off the track.',
-      tune: { steerHigh: 0.94, driftGripMax: 970, driftKeep: 0.78, chargeTime: 0.8, dirtGrip: 0.86, grassGrip: 0.86, grassAccel: 0.86, grassDrag: 0.2 } }
+      tune: { steerHigh: 0.94, driftGripMax: 970, driftKeep: 0.78, chargeTime: 0.8, dirtGrip: 0.86, grassGrip: 0.86, grassAccel: 0.86, grassDrag: 0.2 } },
+    { id: 'svj', name: 'Modded Lambo SVJ', kind: 'car', note: 'Wide-body, twin-turbo V12. Passes everything.',
+      tune: { steerLow: 3.6, steerHigh: 1.24, brake: 1040, driftGripMax: 1080, driftKeep: 0.79, chargeTime: 0.7 } },
+    { id: 'lvn', name: 'Bugatti La Voiture Noire', kind: 'car', note: 'One of one, tuned to 2,000 hp. The car to chase.',
+      tune: { steerLow: 3.6, steerHigh: 1.22, brake: 1050, driftGripMax: 1080, driftKeep: 0.82, chargeTime: 0.64 } }
   ],
   race: { laps: 3, rivals: 5 },
   countdown: { full: 2.4, quick: 0.35 } // R uses "quick": driving again in 0.35 s
@@ -245,14 +249,16 @@ const REAL = {
   camaro: { hp: 580, top: 296, t: 3.9, kg: 1869, pi: 'A 685', g: 1400, gr: 13.5 }, f40: { hp: 478, top: 324, t: 4.1, kg: 1254, pi: 'S 785', g: 1500, gr: 14.5, a: 500 },
   rx7: { hp: 181, top: 230, t: 7.0, kg: 1250, pi: 'C 480', g: 1210, gr: 11.5 }, challenger: { hp: 485, top: 283, t: 4.5, kg: 1923, pi: 'B 590', g: 1190, gr: 11 },
   corvette: { hp: 460, top: 291, t: 4.1, kg: 1562, pi: 'A 675', g: 1370, gr: 13 }, gtr: { hp: 565, top: 315, t: 3.0, kg: 1782, pi: 'S 760', g: 1470, gr: 15 },
-  c8: { hp: 1001, top: 350, t: 2.5, kg: 1990, pi: 'S 865', g: 1500, gr: 15 }, gt: { hp: 1479, top: 420, t: 2.4, kg: 1996, pi: 'X 945', g: 1510, gr: 14.5 }, pulse: { hp: 1280, top: 480, t: 2.5, kg: 1420, pi: 'X 998', g: 1680, gr: 17 },
+  c8: { hp: 1001, top: 350, t: 2.5, kg: 1990, pi: 'S 865', g: 1500, gr: 15 }, gt: { hp: 1479, top: 420, t: 2.4, kg: 1996, pi: 'X 945', g: 1510, gr: 14.5 }, pulse: { hp: 1280, top: 480, t: 2.5, kg: 1420, pi: 'X 980', g: 1680, gr: 17 },
+  // the two cars to chase: tuned far past stock (a real SVJ makes 759 hp, a real La Voiture Noire 1,479 hp and 420 km/h)
+  svj: { hp: 1800, top: 488, t: 2.1, kg: 1480, pi: 'X 992', g: 1880, gr: 19.5, u: 682, a: 670 }, lvn: { hp: 2000, top: 495, t: 1.9, kg: 1750, pi: 'X 996', g: 1920, gr: 20, u: 690, a: 715 },
   // our own race build, not a car you can buy
   vetted: { hp: 1600, top: 500, t: 1.8, kg: 1290, pi: 'X 999', g: 2100, gr: 22, u: 700, a: 780 },
   bee: { hp: 118, top: 265, t: 3.3, kg: 190, pi: 'A 640', u: 505, a: 520 }, mx: { hp: 215, top: 300, t: 3.0, kg: 172, pi: 'S 790', u: 560, a: 590 },
   viper: { hp: 41, top: 121, t: 4.6, kg: 105, pi: 'C 410', u: 500, a: 545 }, ridge: { hp: 55, top: 134, t: 4.0, kg: 110, pi: 'B 520', u: 520, a: 580 }, volt: { hp: 80, top: 142, t: 3.2, kg: 118, pi: 'A 610', u: 532, a: 690 },
   stroker: { hp: 60, top: 145, t: 3.7, kg: 101, pi: 'A 640', u: 540, a: 615 }, nomad: { hp: 60, top: 160, t: 4.4, kg: 141, pi: 'A 670', u: 566, a: 590 }
 };
-const LADDER = ['ae86', 'charger', 'rx7', 'm3', 'challenger', 'corvette', 'camaro', 'm4', 'urus', 'gtr', 'f40', 'c8', 'gt', 'pulse', 'vetted', 'bee', 'mx', 'viper', 'ridge', 'volt', 'stroker', 'nomad'];
+const LADDER = ['ae86', 'charger', 'rx7', 'm3', 'challenger', 'corvette', 'camaro', 'm4', 'urus', 'gtr', 'f40', 'c8', 'gt', 'pulse', 'svj', 'lvn', 'vetted', 'bee', 'mx', 'viper', 'ridge', 'volt', 'stroker', 'nomad'];
 const fits = (v, dirt) => v.both || !!v.moto === !!dirt; // which rides suit a surface
 for (const v of CONFIG.vehicles) { const r = REAL[v.id]; if (!r) continue; const k = v.tune; v.real = r;
   k.maxSpeed = r.u || Math.round(530 + 142 * Math.pow((r.top - 230) / 250, 0.85)); k.accel = r.a || Math.round(330 + (7 - r.t) * 48); if (r.g) { k.gripMax = r.g; k.gripRate = r.gr; }
@@ -2789,9 +2795,9 @@ function camera(dt) {
   if (G.phase === 'show') {
     // fit the whole ride, rider's head included, into the space the panels leave free
     const bike = c.spec.bike, W = innerWidth, H = innerHeight, F = showFrame(W, H), th = Math.tan(.28), k = UI.rollT == null ? 1 : UI.rollT, fh = Math.max(90, F.b - F.t), fw = Math.max(120, F.r - F.l);
-    const a = .72 + (calm ? 0 : Math.sin(C.t * .16) * .2) - (1 - k) * .3, dist = Math.max((bike ? 26 : 14.5) * H / (2 * th * fh), (bike ? 33 : 45) * H / (2 * th * fw), bike ? 50 : 66) * (1 + (1 - k) * .1);
+    const a = .72 + (calm ? 0 : Math.sin(C.t * .16) * .2) - (1 - k) * .3, dist = Math.max((bike ? 26 : 14.5) * H / (2 * th * fh), (bike ? 33 : 50) * H / (2 * th * fw), bike ? 50 : 66) * (1 + (1 - k) * .1);
     C.fov = .56; C.x = Math.cos(a) * dist; C.z = Math.sin(a) * dist; C.y = dist * .155; C.tx = C.tz = 0; C.ty = bike ? 11.2 : 5;
-    const side = ((F.l + F.r) / W - 1) * dist * th * asp; C.x -= Math.sin(a) * side; C.tx -= Math.sin(a) * side; C.z += Math.cos(a) * side; C.tz += Math.cos(a) * side; const down = (1 - (F.t + F.b) / H) * dist * th; C.ty -= down; C.y -= down * .2;
+    const side = ((F.l + F.r - (bike ? 0 : fw * .08)) / W - 1) * dist * th * asp; C.x -= Math.sin(a) * side; C.tx -= Math.sin(a) * side; C.z += Math.cos(a) * side; C.tz += Math.cos(a) * side; const down = (1 - (F.t + F.b) / H) * dist * th; C.ty -= down; C.y -= down * .2;
     return;
   }
   const want = sp > 60 && c.fwd > 0 ? c.ra + clamp(wrapAngle(Math.atan2(c.vy, c.vx) - c.ra), -0.9, 0.9) * 0.68 : c.ra; C.yaw = snap ? want : C.yaw + wrapAngle(want - C.yaw) * ex(5.8); C.kick = snap ? 0 : lerp(C.kick || 0, calm ? 0 : c.boost > 0 ? 0.16 : c.draft * 0.07, ex(c.boost > 0 ? 9 : 4)); C.air = snap ? 0 : lerp(C.air || 0, c.air > 0.15 ? 1 : 0, ex(c.air > 0.15 ? 4 : 5));
@@ -2921,20 +2927,20 @@ document.addEventListener('DOMContentLoaded', () => { for (const f of VX.beforeB
 <script src="vx-art.js?v=20261223f"></script>
 <script src="vx-scene.js?v=20261223f"></script>
 <script src="vx-bikes.js?v=20261223f"></script>
-<script src="vx-cars.js?v=20261223f"></script>
+<script src="vx-cars.js?v=20261224a"></script>
 
-<script src="vx-garage.js?v=20261223f"></script>
-<script src="vx-shell.js?v=20261223f"></script>
+<script src="vx-garage.js?v=20261224a"></script>
+<script src="vx-shell.js?v=20261224a"></script>
 <script src="vx-feel.js?v=20261223f"></script>
-<script src="vx-prog.js?v=20261223f"></script>
+<script src="vx-prog.js?v=20261224a"></script>
 <script src="vx-modes.js?v=20261223f"></script>
 <script src="vx-ui2.js?v=20261223f"></script>
 <script src="vx-duel.js?v=20261223f"></script>
 <script src="vx-motion.js?v=20261223f"></script>
-<script src="vx-sound.js?v=20261223f"></script>
+<script src="vx-sound.js?v=20261224a"></script>
 
 <!--vx-game-->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>
-<script src="session.js?v=20261223i" data-page="race" defer></script>
+<script src="session.js?v=20261223j" data-page="race" defer></script>
 </body>
 </html>

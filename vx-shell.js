@@ -119,6 +119,7 @@ let modelBox;
 function syncModel() {
   const where = UI.open === 'select' ? 'select' : UI.open === 'vxgarage' ? 'garage' : '';
   const index = settings.vehicle, state = where ? VX.Car.modelState(index) : 'ready';
+  if (state === 'loading') VX.Car.wantModel(index); // a ride nobody asked for yet is asked for now, never waited on forever
   if (!modelBox) {
     if (state === 'ready') return;
     modelBox = el('div', 'vx-model', '<b></b><p></p><div class="vx-model-bar"><i></i></div><button class="btn go" type="button">Retry</button>');
@@ -162,7 +163,7 @@ function syncSelect() {
   setup.querySelector('.setup-garage').disabled = !!lock;
   const track = built(settings.track);
   title.textContent = step === 'ride' ? 'Choose your ride' : ride.both ? 'All tracks' : group === 'dirt' ? 'Dirt tracks' : 'Paved circuits';
-  description.textContent = step === 'ride' ? 'Slowest first. Cars race the circuits, dirt bikes the dirt.' : track.def.name + ' / ' + (track.L * .00011).toFixed(1) + ' km' + (levels[track.def.level] ? ' / ' + levels[track.def.level] : '');
+  description.textContent = step === 'ride' ? 'Slowest first. Cars race the circuits, dirt bikes the dirt.' + (([done, all]) => done < all ? ' Loading cars, ' + done + ' of ' + all + '.' : '')(VX.Car.modelCount()) : track.def.name + ' / ' + (track.L * .00011).toFixed(1) + ' km' + (levels[track.def.level] ? ' / ' + levels[track.def.level] : '');
   stage.firstElementChild.textContent = ride.name;
   const state = VX.Car.modelState(settings.vehicle);
   drive.disabled = state === 'loading';

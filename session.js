@@ -81,17 +81,32 @@ const Site = (() => {
   }
   if (gated && !db) { document.documentElement.classList.remove('vx-wait'); addEventListener('DOMContentLoaded', () => { document.body.innerHTML = '<p style="font:600 20px/1.5 sans-serif;color:#fff;padding:40px;max-width:36em">VergentX needs its account service, which could not be loaded. Check your connection, then reload.</p>'; }); }
 
-  /* ---------- your account's standing: a ban signs you out, and coins from the admin are paid into Apex Riot ---------- */
+  /* ---------- your account's standing: a ban signs you out, and coins from the admin are paid in on whichever page is open ---------- */
   const Status = {
-    timer: 0, busy: false,
+    timer: 0, busy: false, again: false,
     async check() {
-      clearTimeout(this.timer); if (!user) return; this.timer = setTimeout(() => this.check(), 45000); if (this.busy) return; this.busy = true;
+      clearTimeout(this.timer); if (!user) return; this.timer = setTimeout(() => this.check(), 45000); if (this.busy) { this.again = true; return; } this.busy = true;
       try {
         const who = user.id, s = await ok(db.rpc('vx_my_status')); if (!s || !user || user.id !== who) return;
         if (s.banned) { try { sessionStorage.setItem('vx.why', BANNED); } catch (e) { /* storage off */ } await db.auth.signOut({ scope: 'local' }); return; }
-        if (page === 'race' && +s.coins > 0 && window.VX && VX.Prog && VX.Prog.gift) { const n = Number(await ok(db.rpc('vx_claim_coins'))); if (n > 0) VX.Prog.gift(n); }
-      } catch (e) { /* not set up yet, or offline: try again later */ } finally { this.busy = false; }
-    }
+        if (+s.coins > 0) {
+          if (page === 'race' && !(window.VX && VX.Prog && VX.Prog.gift)) { clearTimeout(this.timer); this.timer = setTimeout(() => this.check(), 1500); return; } // the game is still loading
+          localStorage.setItem('vx.test', '1'); localStorage.removeItem('vx.test'); // nowhere to keep them: leave them waiting
+          const n = Number(await ok(db.rpc('vx_claim_coins'))); if (n > 0) this.pay(n);
+        }
+      } catch (e) { /* not set up yet, or offline: try again later */ } finally { this.busy = false; if (this.again) { this.again = false; this.check(); } }
+    },
+    /** Adds coins to the Apex Riot wallet, from any page. */
+    pay(n) {
+      if (window.VX && VX.Prog && VX.Prog.gift) { VX.Prog.gift(n); return; }
+      let p = null; try { p = JSON.parse(localStorage.getItem('vx.prog2')); } catch (e) { /* unreadable: start again */ } if (!p || typeof p !== 'object') p = {};
+      p.coins = Math.max(0, +p.coins || 0) + n; p._t = Date.now(); localStorage.setItem('vx.prog2', JSON.stringify(p)); dispatchEvent(new Event('vx-coins'));
+      const t = document.createElement('div'); t.setAttribute('role', 'status'); t.textContent = '+' + n.toLocaleString('en') + ' coins from the admin';
+      t.style.cssText = 'position:fixed;z-index:2147483000;left:50%;top:84px;transform:translateX(-50%);max-width:calc(100vw - 24px);padding:14px 24px;background:#0d1016f2;border-left:4px solid #e8b64c;color:#f0c766;font:600 20px/1.3 "Segoe UI",Roboto,system-ui,sans-serif;pointer-events:none;transition:opacity .3s';
+      document.body.append(t); setTimeout(() => { t.style.opacity = 0; }, 4600); setTimeout(() => t.remove(), 5000);
+    },
+    /** The admin's page tells the player's open pages to look now instead of at the next check. */
+    nudge(id) { if (user && id === user.id) this.check(); else if (Notice.ch) Notice.ch.send({ type: 'broadcast', event: 'coins', payload: { to: id } }); }
   };
 
   let lastId, started = false;
@@ -175,7 +190,7 @@ const Site = (() => {
           show(text, revision);
         }
       } catch (e) { /* try again later */ }
-      if (!this.ch) { this.ch = db.channel('vx-announce'); this.ch.on('broadcast', { event: 'ping' }, () => setTimeout(() => this.check(), 300)).subscribe(); }
+      if (!this.ch) { this.ch = db.channel('vx-announce'); this.ch.on('broadcast', { event: 'ping' }, () => setTimeout(() => this.check(), 300)).on('broadcast', { event: 'coins' }, e => { if (user && e.payload && e.payload.to === user.id) Status.check(); }).subscribe(); }
     },
     async post(text) {
       if (!Site.isAdmin) throw new Error('Only the admin can post announcements.');
@@ -280,7 +295,7 @@ const Site = (() => {
     },
     async bans() { need(); const rows = await ok(db.rpc('vx_admin_bans')) || []; await names(rows.map(r => r.player)); return rows.map(r => ({ ...(people.get(r.player) || { username: 'Deleted player' }), id: r.player })); },
     async setBan(id, ban) { need(); await ok(db.rpc('vx_admin_set_ban', { target: id, ban: !!ban })); },
-    async giveCoins(id, n) { need(); if (!Number.isInteger(n) || n < 1 || n > 1e6) throw new Error('Give between 1 and 1,000,000 coins.'); await ok(db.rpc('vx_admin_give_coins', { target: id, amount: n })); },
+    async giveCoins(id, n) { need(); if (!Number.isInteger(n) || n < 1 || n > 1e6) throw new Error('Give between 1 and 1,000,000 coins.'); await ok(db.rpc('vx_admin_give_coins', { target: id, amount: n })); Status.nudge(id); },
     async playCounts() { need(); return ok(db.rpc('vx_play_counts')); },
     async recordPlay() {
       if (!user || user.is_anonymous || !['race', 'shooter', 'gtk'].includes(page)) return;

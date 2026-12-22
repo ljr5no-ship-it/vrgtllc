@@ -170,6 +170,8 @@ input[type=range] { width: 170px; height: 26px; accent-color: var(--blue); }
 
 /* ---------- small and short screens ---------- */
 @media (max-height: 640px) { .m-ride b, .setup-stage-copy strong { font-size: 34px; } .vx-daily { margin-top: 14px; } .setup-ride { min-height: 70px; } .card canvas { height: 60px; } .setup-stage-copy { top: 78px; } .m-tiles { padding-bottom: 18px; } #select footer { padding-bottom: 18px; } .pause-panel, .r-card { padding-top: 24px; } .gx-perf { display: none; } #map { height: 110px; } }
+@media (max-height: 720px) { .setup-stage-copy strong { font-size: 36px; } }
+@media (max-height: 500px) { .setup-stage-copy .specs { display: none; } }
 @media (max-width: 1180px) { .m-link, .gx-step { padding: 0 12px; } .m-tile { padding: 10px 12px; } .m-tile b { font-size: 16px; } .m-tile small { font-size: 12.5px; } .vx-lvl { grid-template-columns: auto minmax(132px, max-content) auto; } .vx-lvl small { font-size: 12px; } .m-tile .tag { top: 5px; right: 6px; } .m-side { width: 300px; } .gx-rand span { display: none; } }
 @media (max-width: 860px), (max-height: 480px) { .gx-right, .gx-tools { display: none; } .gx-rail { height: 48px; padding: 0; overflow-x: auto; } .gx-left { top: 46%; width: 100%; padding: 10px 14px 70px; } .gx-actions { left: 14px; right: 14px; bottom: 12px; width: auto; } .gx-left > :is(.gx-sub, .gx-title) { display: none; } }
 @media (max-width: 700px) {

@@ -913,7 +913,7 @@ function loadModels() {
   // the saved ride first, then the rides the menu shows, then the rest
   const first = Number.isInteger(settings.vehicle) && CONFIG.vehicles[settings.vehicle] ? settings.vehicle : 0;
   const order = [first, ...['c8', 'pulse', 'gt'].map(id => CONFIG.vehicles.findIndex(v => v.id === id)), ...CONFIG.vehicles.keys()];
-  const retired = new Set(['ray', 'iron', 'rally', 'f10']); // no longer offered: never downloaded
+  const retired = new Set(['ray', 'iron', 'rally', 'f10', 'bee', 'mx']); // no longer offered: never downloaded
   for (const index of order) if (index >= 0 && !modelJobs.has(index) && !retired.has(CONFIG.vehicles[index].id) && !CONFIG.vehicles[index].only) requestRideModel(index);
 }
 function refresh(veh) {

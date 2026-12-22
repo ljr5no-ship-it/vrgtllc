@@ -48,7 +48,7 @@ function boost(s, u) {
   return s;
 }
 /* ---------- the roster: start in the slowest car, earn the faster ones ---------- */
-const RETIRED = new Set(['ray', 'iron', 'rally', 'f10']);      // kept in the data so old saves load, never offered
+const RETIRED = new Set(['ray', 'iron', 'rally', 'f10', 'bee', 'mx']); // our own cars and road bikes: kept in the data so old saves load, never offered
 const STARTER = 'ae86', FREE = new Set([STARTER, 'rx7']);
 /* lvl: free once you reach it. coins: buy it earlier. */
 const PRICE = { charger: { lvl: 2, coins: 800 }, m3: { lvl: 2, coins: 1400 }, challenger: { lvl: 3, coins: 2000 }, corvette: { lvl: 4, coins: 4000 }, camaro: { lvl: 5, coins: 5000 }, m4: { lvl: 5, coins: 6000 }, urus: { lvl: 6, coins: 7000 }, gtr: { lvl: 6, coins: 8000 }, f40: { lvl: 7, coins: 9500 }, c8: { lvl: 8, coins: 12000 }, gt: { lvl: 11, coins: 20000 }, pulse: { lvl: 14, coins: 30000 } };

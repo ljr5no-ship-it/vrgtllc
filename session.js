@@ -5,7 +5,7 @@
 const Site = (() => {
   const URL_ = 'https://nduqwzfszygscsdmkxlp.supabase.co', KEY = 'sb_publishable_s26i_co_VWYz01Exw1J2lg_nodyE_Wo';
   const ADMIN = 'kryzixs'; // this account's announcements reach everyone; only its owner can change them
-  const DOING = { home: 'In the lobby', race: 'Racing in Apex Riot', gtk: 'Cruising in GTK', shooter: 'Playing Boltbreakers', watch: 'Watching YouTube' };
+  const DOING = { home: 'In the lobby', race: 'Racing in Apex Riot', gtk: 'Cruising in GTK', shooter: 'Playing Hypershot', watch: 'Watching YouTube' };
   const script = document.currentScript, page = script.dataset.page === 'race' && new URLSearchParams(location.search).has('gtk') ? 'gtk' : script.dataset.page, gated = page !== 'home';
   let db = null;
   try { db = window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }); } catch (e) { /* the library was blocked */ }
@@ -73,7 +73,7 @@ const Site = (() => {
   function gate(u) {
     if (!gated) return true;
     if (u && !u.is_anonymous) { document.documentElement.classList.remove('vx-wait'); return true; }
-    location.replace('index.html?v=20261223e&next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search + location.hash));
+    location.replace('index.html?v=20261223f&next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search + location.hash));
     return false;
   }
   if (gated && !db) { document.documentElement.classList.remove('vx-wait'); addEventListener('DOMContentLoaded', () => { document.body.innerHTML = '<p style="font:600 20px/1.5 sans-serif;color:#fff;padding:40px;max-width:36em">VergentX needs its account service, which could not be loaded. Check your connection, then reload.</p>'; }); }

@@ -44,9 +44,9 @@ const clean = o => { const r = {}; if (o && typeof o === 'object') for (const q 
 try { S = clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) { /* private mode */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* full */ } if (VX.changed) VX.changed(); };
 const bits = n => (n & 1) + (n >> 1 & 1) + (n >> 2 & 1), starsOf = q => bits(S[q.id] | 0), total = () => RACES.reduce((n, q) => n + starsOf(q), 0), inRegion = r => RACES.filter(q => q.r === r);
-const vip = () => !!(VX.Prog && VX.Prog.vip), bossOf = r => inRegion(r).find(q => q.type === 'boss');
-const regionOpen = r => r === 0 || vip() || (total() >= REGIONS[r].gate && !!((S[bossOf(r - 1).id] | 0) & 1));
-const isOpen = q => { if (!regionOpen(q.r)) return false; if (vip()) return true; const L = inRegion(q.r), i = L.indexOf(q); return i <= 0 || !!((S[L[i - 1].id] | 0) & 1); };
+const bossOf = r => inRegion(r).find(q => q.type === 'boss');
+const regionOpen = r => r === 0 || (total() >= REGIONS[r].gate && !!((S[bossOf(r - 1).id] | 0) & 1));
+const isOpen = q => { if (!regionOpen(q.r)) return false; const L = inRegion(q.r), i = L.indexOf(q); return i <= 0 || !!((S[L[i - 1].id] | 0) & 1); };
 const nextUp = () => RACES.find(q => isOpen(q) && !(S[q.id] & 1)) || RACES.find(q => isOpen(q) && starsOf(q) < 3) || RACES[0];
 const pay = r => 200 + r * 100, bossPay = r => 2000 * (r + 1);
 
@@ -55,55 +55,61 @@ const mode = { id: 'career', name: 'Career', sub: '', base: 'race', icon: 'flag'
 const M = VX.modes.find(m => m.id === 'career');
 let live = false, scored = null, picked = nextUp().id, before = null, st = { style: 0, combo: 0 }, caught = 0, wait = 0;
 
-/* ---------- the map ---------- */
-const W = 620, H = 560, SPOT = [[78, 420], [176, 470], [280, 420], [226, 318], [118, 262], [212, 178], [342, 212], [470, 292]]; // eight stops in each region
-const spot = q => [q.r * W + SPOT[q.k][0] + (q.r % 2 ? 20 : 0), q.r % 2 ? H + 40 - SPOT[q.k][1] : SPOT[q.k][1]];
+/* ---------- the map: a chapter for each region, its eight races along one road ---------- */
+const ICO = { classic: '<path d="M5 21V4h13l-2.500 4L18 12H5"/>', sprint: '<path d="M13 2L5 14h6l-1 8 9-12h-6z"/>', long: '<path d="M4 12a4 4 0 0 1 8 0 4 4 0 0 0 8 0 4 4 0 0 0-8 0 4 4 0 0 1-8 0z"/>', elim: '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 8.500l7 7m0-7l-7 7"/>', hunted: '<circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/>', drift: '<path d="M3 17c5 0 5-10 9-10s4 10 9 10M16 13l5 4-5 4"/>', boss: '<path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z"/>' };
+const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
+const SPOT = [[7.5, 66], [19.5, 36], [31.5, 68], [43.5, 38], [56, 66], [67.500, 34], [79.500, 64], [92, 40]]; // percent of the road area
 const sec = el('section', 'screen'); sec.id = 'career'; sec.hidden = true;
-sec.innerHTML = `<div class="d-top"><button type="button" class="btn slim k-back">Back</button><h2>Career</h2><span class="k-total">${STAR}<b></b></span></div><div class="k-map" tabindex="-1"><div class="k-world"></div></div><div class="k-info"><canvas width="230" height="130"></canvas><div class="k-what"><small></small><h3></h3><p></p></div><ul class="k-goals"></ul><div class="k-go"><small></small><button type="button" class="btn go">Race</button></div></div>`;
-$('results').after(sec); const q = s => sec.querySelector(s), world = q('.k-world'), map = q('.k-map');
-world.style.setProperty('--ratio', REGIONS.length * W / H);
-{ // coastlines: a soft blob for each region, joined by a causeway
-  const rnd = seeded(77); let s = `<svg viewBox="0 0 ${REGIONS.length * W} ${H}" preserveAspectRatio="none" aria-hidden="true">`;
-  REGIONS.forEach((R, r) => { const cx = r * W + W / 2 - 6, cy = H / 2 + 34, P = []; for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, k = 0.9 + rnd() * 0.16; P.push([cx + Math.cos(a) * 286 * k, cy + Math.sin(a) * 226 * k]); }
-    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2].map(v => v.toFixed(1)).join(' '), d = 'M' + mid(P[25], P[0]) + P.map((p, i) => `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid(p, P[(i + 1) % 26])}`).join('') + 'Z';
-    s += `<path d="${d}" fill="none" stroke="rgba(140,180,220,.10)" stroke-width="34"/><path class="land" data-r="${r}" d="${d}" fill="${R.land}" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/>`;
-    for (let i = 0; i < 9; i++) { const a = rnd() * TAU, m = rnd() * 0.78, x = cx + Math.cos(a) * 270 * m, y = cy + Math.sin(a) * 205 * m, w = 16 + rnd() * 26; s += `<path d="M${(x - w).toFixed(0)} ${y.toFixed(0)}l${w.toFixed(0)} ${(-w * 0.9).toFixed(0)}l${w.toFixed(0)} ${(w * 0.9).toFixed(0)}z" fill="rgba(255,255,255,.055)"/><path d="M${x.toFixed(0)} ${(y - w * 0.9).toFixed(0)}l${w.toFixed(0)} ${(w * 0.9).toFixed(0)}h${(-w).toFixed(0)}z" fill="rgba(0,0,0,.13)"/>`; } });
-  world.innerHTML = s + '<g class="k-road"></g></svg>';
-}
-const nodes = new Map(), titles = [];
-REGIONS.forEach((R, r) => { const h = el('div', 'k-title'); h.style.left = (r * W + W / 2) / (REGIONS.length * W) * 100 + '%'; world.append(h); titles.push(h); });
-for (const c of RACES) { const [x, y] = spot(c), b = el('button', 'k-node' + (c.type === 'boss' ? ' boss' : '')); b.type = 'button'; b.style.left = x / (REGIONS.length * W) * 100 + '%'; b.style.top = y / H * 100 + '%'; b.style.setProperty('--i', c.k); b.onclick = () => { picked = c.id; draw(); }; b.ondblclick = () => go(); world.append(b); nodes.set(c.id, b); }
-map.addEventListener('wheel', e => { if (!e.deltaX && e.deltaY) { map.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-{ let sx = null, s0 = 0, moved = false; map.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; sx = e.clientX; s0 = map.scrollLeft; moved = false; }); addEventListener('pointermove', e => { if (sx == null) return; if (Math.abs(e.clientX - sx) > 6) moved = true; if (moved) map.scrollLeft = s0 - (e.clientX - sx); }); addEventListener('pointerup', () => { sx = null; }); map.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true); }
+sec.innerHTML = `<div class="k-art" aria-hidden="true"><i></i><i></i></div><div class="d-top"><button type="button" class="btn slim k-back">Back</button><h2>Career</h2><span class="k-coins"></span><span class="k-total">${STAR}<b></b></span></div>
+<nav class="k-chaps" aria-label="Chapters"></nav>
+<div class="k-map" tabindex="-1"><div class="k-head"><small></small><h3></h3><p></p></div><div class="k-world"><svg class="k-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+<div class="k-info"><canvas width="230" height="130"></canvas><div class="k-what"><small></small><h3></h3><p></p></div><ul class="k-goals"></ul><button type="button" class="k-ride" title="Change car"><i></i><span><small>Your ride</small><b></b><em>Change car</em></span></button><div class="k-go"><small></small><button type="button" class="btn go">Race</button></div></div>`;
+$('results').after(sec); const q = s => sec.querySelector(s), world = q('.k-world'), map = q('.k-map'), chaps = q('.k-chaps'), arts = q('.k-art').children;
+const nodes = new Map(); let chap = -1, seen = null; // the chapter on screen, and the races that were open last time you looked
+REGIONS.forEach((R, r) => { const b = el('button', 'k-chap', `<i style="background-image:url(art-career-${r}.jpg)"></i><span><small>Chapter ${r + 1}</small><b>${R.name}</b><em></em></span><u><s></s></u>`); b.type = 'button'; b.style.setProperty('--i', r); b.onclick = () => { const L = inRegion(r); picked = (L.find(c => isOpen(c) && !(S[c.id] & 1)) || L.find(c => starsOf(c) < 3) || L[0]).id; draw(); }; chaps.append(b); });
 const small = q('.k-info canvas');
-function draw() {
-  const now = nextUp(); let road = '';
-  RACES.forEach((c, i) => {
-    const b = nodes.get(c.id), open = isOpen(c), n = S[c.id] | 0; b.classList.toggle('locked', !open); b.classList.toggle('done', !!(n & 1)); b.classList.toggle('next', c === now && !(n & 1)); b.setAttribute('aria-pressed', String(c.id === picked));
-    b.innerHTML = `<span class="dot">${open ? c.type === 'boss' ? 'VS' : c.k + 1 : LOCK}</span><span class="st">${[1, 2, 4].map(k => `<i class="${n & k ? 'on' : ''}">${STAR}</i>`).join('')}</span>`;
-    b.setAttribute('aria-label', `${c.region.name}, race ${c.k + 1}: ${c.T.name}, ${TRACKS[trackIx(c.track)].name}. ${open ? bits(n) + ' of 3 stars' : 'Locked'}`);
-    const nx = RACES[i + 1]; if (nx) { const [x, y] = spot(c), [u, v] = spot(nx), bend = c.r === nx.r ? 18 : 0, mx = (x + u) / 2 + (v - y) / 200 * bend, my = (y + v) / 2 - (u - x) / 200 * bend; road += `<path class="${isOpen(nx) ? 'on' : ''}" d="M${x} ${y}Q${mx.toFixed(0)} ${my.toFixed(0)} ${u} ${v}"/>`; }
-  });
-  q('.k-road').innerHTML = road; q('.k-total b').textContent = `${total()} / ${RACES.length * 3}`;
-  REGIONS.forEach((R, r) => { const open = regionOpen(r), got = inRegion(r).reduce((n, c) => n + starsOf(c), 0); titles[r].classList.toggle('locked', !open); titles[r].innerHTML = `<b>${R.name}</b><small>${open ? `${got} of ${inRegion(r).length * 3} stars` : total() < R.gate ? `Needs ${R.gate} stars and a win over ${REGIONS[r - 1].boss}` : `Beat ${REGIONS[r - 1].boss} to enter`}</small>`; world.querySelector(`.land[data-r="${r}"]`).style.opacity = open ? 1 : 0.38; });
-  const c = byId.get(picked), tr = TRACKS[trackIx(c.track)], n = S[c.id] | 0, open = isOpen(c), src = VX.cup.thumb(c.track), x = small.getContext('2d'), f = Math.min(small.width / src.width, small.height / src.height);
-  x.clearRect(0, 0, small.width, small.height); x.drawImage(src, (small.width - src.width * f) / 2, (small.height - src.height * f) / 2, src.width * f, src.height * f);
-  q('.k-what small').textContent = `${c.region.name}, race ${c.k + 1}`; q('.k-what h3').textContent = c.T.name; q('.k-what p').textContent = `${tr.name}. ${c.T.how}${tr.dirt ? ' Dirt bikes.' : ''}${c.cap ? ` Class ${c.cap} or lower.` : ''}`;
-  q('.k-goals').innerHTML = c.goals.map((g, i) => `<li class="${n & 1 << i ? 'on' : ''}">${STAR}<span>${g[2]}</span></li>`).join('');
-  const left = 3 - bits(n); q('.k-go small').textContent = !open ? 'Win a star in the race before it' : left ? `${pay(c.r).toLocaleString('en')} coins for each new star` : 'All three stars won'; const g = q('.k-go .btn'); g.disabled = !open; g.textContent = !open ? 'Locked' : n ? 'Race again' : 'Race';
+const outline = (cv, id) => { const src = VX.cup.thumb(id), x = cv.getContext('2d'), f = Math.min(cv.width / src.width, cv.height / src.height); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(src, (cv.width - src.width * f) / 2, (cv.height - src.height * f) / 2, src.width * f, src.height * f); };
+/** A smooth road through the stops, one piece for each stretch. */
+const stretch = i => { const p = k => SPOT[Math.max(0, Math.min(7, k))], [x0] = p(i), [x1] = p(i + 1), y0 = p(i)[1], y1 = p(i + 1)[1], m = (x0 + x1) / 2; return `M${x0} ${y0}C${m} ${y0} ${m} ${y1} ${x1} ${y1}`; };
+function chapter(r) {
+  const same = chap === r; chap = r; if (same) return;
+  const on = arts[0].classList.contains('on') ? 1 : 0; arts[on].style.backgroundImage = `url(art-career-${r}.jpg)`; arts[on].classList.add('on'); arts[1 - on].classList.remove('on');
+  for (const b of nodes.values()) b.remove(); nodes.clear();
+  for (const c of inRegion(r)) { const b = el('button', 'k-node' + (c.type === 'boss' ? ' boss' : ''), `<span class="k-plate"><canvas width="150" height="78"></canvas><i class="k-num">${c.k + 1}</i><i class="k-type">${icon(c.type)}</i><i class="k-lock">${LOCK}</i></span><b></b><span class="st"></span>`); b.type = 'button'; b.style.left = SPOT[c.k][0] + '%'; b.style.top = SPOT[c.k][1] + '%'; b.style.setProperty('--i', c.k); b.querySelector('b').textContent = c.type === 'boss' ? c.region.boss : c.T.name; outline(b.querySelector('canvas'), c.track); b.onclick = () => { picked = c.id; draw(); }; b.ondblclick = () => go(); world.append(b); nodes.set(c.id, b); }
+  sec.classList.remove('k-turn'); void sec.offsetWidth; sec.classList.add('k-turn');
 }
-const centre = (smooth = true) => { const b = nodes.get(picked); if (b) map.scrollTo({ left: b.offsetLeft - map.clientWidth / 2, behavior: smooth && !settings.reduced ? 'smooth' : 'auto' }); };
+function draw() {
+  const c = byId.get(picked), R = c.region, now = nextUp(), L = inRegion(c.r); chapter(c.r); const openNow = new Set(RACES.filter(isOpen).map(x => x.id));
+  let road = ''; L.forEach((x, i) => {
+    const b = nodes.get(x.id), open = openNow.has(x.id), n = S[x.id] | 0, fresh = open && seen && !seen.has(x.id); b.classList.toggle('locked', !open); b.classList.toggle('done', !!(n & 1)); b.classList.toggle('next', x === now && !(n & 1)); b.classList.toggle('fresh', !!fresh); b.setAttribute('aria-pressed', String(x.id === picked));
+    b.querySelector('.st').innerHTML = [1, 2, 4].map(k => `<i class="${n & k ? 'on' : ''}">${STAR}</i>`).join('');
+    b.setAttribute('aria-label', `${R.name}, race ${x.k + 1}: ${x.T.name}, ${TRACKS[trackIx(x.track)].name}. ${open ? bits(n) + ' of 3 stars' : 'Locked'}`);
+    if (i < 7) { const d = stretch(i), on = openNow.has(L[i + 1].id); road += `<path class="bed" d="${d}"/><path class="lane${on ? ' on' : ''}${on && seen && !seen.has(L[i + 1].id) ? ' fresh' : ''}" pathLength="1" d="${d}"/>`; }
+  });
+  seen = openNow; q('.k-road').innerHTML = road; q('.k-total b').textContent = `${total()} / ${RACES.length * 3}`; q('.k-coins').textContent = VX.Prog ? VX.Prog.coins.toLocaleString('en') + ' coins' : '';
+  REGIONS.forEach((X, r) => { const b = chaps.children[r], open = regionOpen(r), got = inRegion(r).reduce((n, x) => n + starsOf(x), 0), max = inRegion(r).length * 3; b.classList.toggle('locked', !open); b.setAttribute('aria-pressed', String(r === c.r)); b.querySelector('em').innerHTML = open ? `${got} of ${max} stars` : `${LOCK}${X.gate} stars`; b.querySelector('s').style.transform = `scaleX(${got / max})`; });
+  const open = isOpen(c), rOpen = regionOpen(c.r), won = L.filter(x => S[x.id] & 1).length, n = S[c.id] | 0, tr = TRACKS[trackIx(c.track)];
+  q('.k-head small').textContent = `Chapter ${c.r + 1}`; q('.k-head h3').textContent = R.name; q('.k-head p').textContent = !rOpen ? gateText(c.r) : won === L.length ? `Every race won. ${R.boss} is beaten.` : `${won} of ${L.length} races won. ${R.boss} is waiting at the end.`;
+  outline(small, c.track); q('.k-what small').textContent = `Race ${c.k + 1}, ${tr.name}`; q('.k-what h3').textContent = c.type === 'boss' ? `Boss: ${R.boss}` : c.T.name; q('.k-what p').textContent = `${c.T.how}${tr.dirt ? ' Dirt bikes.' : ''}${c.cap ? ` Class ${c.cap} or lower.` : ''}`;
+  q('.k-goals').innerHTML = c.goals.map((g, i) => `<li class="${n & 1 << i ? 'on' : ''}">${STAR}<span>${g[2]}</span></li>`).join('');
+  const i = rideFor(c), kr = q('.k-ride'); kr.disabled = false; if (i >= 0) VX.pick.art(kr.firstChild, i); kr.querySelector('b').textContent = i >= 0 ? CONFIG.vehicles[i].name : 'No ride fits yet';
+  const left = 3 - bits(n), prize = c.type === 'boss' && !(n & 1) ? bossPay(c.r) : 0; q('.k-go small').textContent = !rOpen ? gateText(c.r) : !open ? `Finish race ${c.k} first` : left ? `${(pay(c.r) * left + prize + 500).toLocaleString('en')} coins to win` : 'All three stars won'; const g = q('.k-go .btn'); g.disabled = !open; g.textContent = !open ? 'Locked' : n ? 'Race again' : 'Race';
+}
+const gateText = r => r === 0 ? '' : total() < REGIONS[r].gate ? `Needs ${REGIONS[r].gate} stars and a win over ${REGIONS[r - 1].boss}` : `Beat ${REGIONS[r - 1].boss} to open this chapter`;
+const centre = (smooth = true) => { const b = nodes.get(picked); if (b) map.scrollTo({ left: b.offsetLeft - map.clientWidth / 2, behavior: smooth && !settings.reduced ? 'smooth' : 'auto' }); const t = chaps.children[chap]; if (t) chaps.scrollTo({ left: t.offsetLeft - chaps.clientWidth / 2 + t.clientWidth / 2 }); };
 function open(id) {
   live = false; if (before != null) { settings.vehicle = before; before = null; saveSettings(); } picked = id || nextUp().id; draw(); UI.mode = 'race'; UI.show('career', false); attract(); centre(false); nodes.get(picked).focus({ preventScroll: true });
 }
-q('.k-back').onclick = () => UI.show('menu', false); q('.k-go .btn').onclick = () => go();
+q('.k-ride').onclick = () => { const c = byId.get(picked); VX.pick.open({ title: 'Choose a ride for this race', ok: i => whyNot(c, i), onPick: i => { settings.vehicle = i; before = null; saveSettings(); draw(); } }); };q('.k-back').onclick = () => UI.show('menu', false); q('.k-go .btn').onclick = () => go();
 
 /* ---------- racing ---------- */
+/** Why a ride can't enter a race, or nothing if it can. */
+const whyNot = (c, i) => { const v = CONFIG.vehicles[i], dirt = !!TRACKS[trackIx(c.track)].dirt; return !fits(v, dirt) ? dirt ? 'Dirt bikes only' : 'Cars only' : !dirt && c.cap && classOf(v) > CLASS.indexOf(c.cap) ? `Class ${c.cap} or lower` : ''; };
+const rideFor = c => { const V = CONFIG.vehicles, good = i => !V[i].hidden && !whyNot(c, i) && (!VX.Prog || VX.Prog.owns(i)); if (good(settings.vehicle)) return settings.vehicle; const L = V.map((v, i) => i).filter(good).sort((a, b) => ladder(b) - ladder(a)); return L.length ? L[0] : -1; };
 /** Puts you in a car this race allows: yours if it fits, else the best one you own that does. */
 function suit(c) {
-  const V = CONFIG.vehicles, dirt = !!TRACKS[trackIx(c.track)].dirt, cap = c.cap ? CLASS.indexOf(c.cap) : 9, good = i => !V[i].hidden && fits(V[i], dirt) && (dirt || classOf(V[i]) <= cap) && (!VX.Prog || VX.Prog.owns(i)), me = settings.vehicle;
-  if (good(me)) return true; const own = V.map((v, i) => i).filter(good).sort((a, b) => ladder(b) - ladder(a)); if (!own.length) return false;
-  if (before == null) before = me; settings.vehicle = own[0]; saveSettings(); UI.toast(`${V[own[0]].name} picked: ${dirt ? 'this race runs on dirt' : `class ${c.cap} or lower only`}.`); return true;
+  const me = settings.vehicle, i = rideFor(c); if (i < 0) return false; if (i === me) return true;
+  if (before == null) before = me; settings.vehicle = i; saveSettings(); UI.toast(`${CONFIG.vehicles[i].name} picked: ${TRACKS[trackIx(c.track)].dirt ? 'this race runs on dirt' : `class ${c.cap} or lower only`}.`); return true;
 }
 function go(id = picked) {
   const c = byId.get(id); if (!c || !isOpen(c)) return; picked = c.id; if (before != null) { settings.vehicle = before; before = null; } settings.track = trackIx(c.track); if (!suit(c)) { UI.toast('You need a ride for this race first.'); return; } saveSettings();

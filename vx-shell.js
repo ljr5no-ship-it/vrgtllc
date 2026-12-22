@@ -11,7 +11,7 @@ const setup = $('select');
 const roadGroup = v => v.both ? (TRACKS[settings.track].dirt ? 'dirt' : 'paved') : v.moto ? 'dirt' : 'paved';
 const kindOf = v => v.moto ? 'Dirt bike' : v.only ? 'Owner only' : v.kind === 'car' ? 'Car' : 'Road bike';
 const specRow = i => { const r = CONFIG.vehicles[i].real, t = VX.Prog && VX.Prog.tuned ? VX.Prog.tuned(i) : CONFIG.vehicles[i].tune; return r ? [['Class', r.pi], ['Power', r.hp.toLocaleString('en') + ' hp'], ['Top speed', Math.round(t.maxSpeed * CONFIG.vehicles[i].tune.kmh) + ' km/h'], ['0-100 km/h', r.t.toFixed(1) + ' s'], ['Weight', r.kg.toLocaleString('en') + ' kg']] : []; };
-VX.specRow = specRow; VX.kindOf = kindOf;
+VX.specRow = specRow; VX.chooseRide = i => choose(i); VX.kindOf = kindOf;
 let step = 'ride', group = 'paved', list, title, description, next, drive, tabs, details, stage;
 const getRide = () => CONFIG.vehicles[settings.vehicle];
 function setStep(name) {

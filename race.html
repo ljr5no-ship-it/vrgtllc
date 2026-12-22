@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>if (new URLSearchParams(location.search).has('gtk')) location.replace('index.html?v=20261222k#play');</script>
+<script>if (new URLSearchParams(location.search).has('gtk')) location.replace('index.html?v=20261225a#play');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <script>document.documentElement.classList.add('vx-wait')</script><style>.vx-wait body { visibility: hidden; }</style>
 <meta name="theme-color" content="#242321">
 <title>VergentX / Apex Riot</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="vx-game.css?v=20261222k">
+<link rel="stylesheet" href="vx-game.css?v=20261225a">
 
 </head>
 <body class="vx-game vx-apex">
@@ -2930,7 +2930,7 @@ function act(a) {
     case 'edenv': { const e = ['day', 'desert', 'snow', 'neon'], t = ED.t; t.env = e[(e.indexOf(t.env) + 1) % 4]; SB.env = null; ED.changed(); ED.sig = ''; break; }
     case 'edundo': ED.undo(); break;
     case 'edtest': ED.t.name = ($('edName').value || 'Untitled').slice(0, 24); SB.save(); ED.test(); break;
-    case 'all': location.href = 'index.html?v=20261222k#play'; break;
+    case 'all': location.href = 'index.html?v=20261225a#play'; break;
     case 'erase': Store.clear(); if (typeof Site !== 'undefined' && Site.forget) Site.forget('g'); SB.load(); Goals.load(); settings = loadSettings(); Gov.apply(); for (const t of builtTracks) if (t) t.rec = []; Sound.volume(); UI.show('menu', false); attract(); UI.toast('All data erased'); break;
   }
 }
@@ -3018,31 +3018,32 @@ function boot() {
 // Boot after the vx-*.js extension scripts below have run.
 document.addEventListener('DOMContentLoaded', () => { for (const f of VX.beforeBoot) try { f(); } catch (e) { console.error(e); } boot(); for (const f of VX.afterBoot) try { f(); } catch (e) { console.error(e); } });
 </script>
-<script src="vx-art.js?v=20261222k"></script>
-<script src="vx-scene.js?v=20261222k"></script>
-<script src="vx-bikes.js?v=20261222k"></script>
-<script src="vx-cars.js?v=20261222k"></script>
+<script src="vx-art.js?v=20261225a"></script>
+<script src="vx-scene.js?v=20261225a"></script>
+<script src="vx-bikes.js?v=20261225a"></script>
+<script src="vx-cars.js?v=20261225a"></script>
 
-<script src="vx-garage.js?v=20261222k"></script>
-<script src="vx-shell.js?v=20261222k"></script>
-<script src="vx-feel.js?v=20261222k"></script>
-<script src="vx-prices.js?v=20261222k"></script>
-<script src="vx-prog.js?v=20261222k"></script>
-<script src="vx-modes.js?v=20261222k"></script>
-<script src="vx-ui2.js?v=20261222k"></script>
-<script src="vx-duel.js?v=20261222k"></script>
-<script src="vx-race.js?v=20261222k"></script>
-<script src="vx-tokens.js?v=20261222k"></script>
-<script src="vx-cup.js?v=20261222k"></script>
-<script src="vx-career.js?v=20261222k"></script>
-<script src="vx-xmas.js?v=20261222k"></script>
-<script src="vx-rivals.js?v=20261222k"></script>
-<script src="vx-board.js?v=20261222k"></script>
-<script src="vx-motion.js?v=20261222k"></script>
-<script src="vx-sound.js?v=20261222k"></script>
+<script src="vx-garage.js?v=20261225a"></script>
+<script src="vx-shell.js?v=20261225a"></script>
+<script src="vx-feel.js?v=20261225a"></script>
+<script src="vx-prices.js?v=20261225a"></script>
+<script src="vx-prog.js?v=20261225a"></script>
+<script src="vx-modes.js?v=20261225a"></script>
+<script src="vx-ui2.js?v=20261225a"></script>
+<script src="vx-duel.js?v=20261225a"></script>
+<script src="vx-race.js?v=20261225a"></script>
+<script src="vx-tokens.js?v=20261225a"></script>
+<script src="vx-cup.js?v=20261225a"></script>
+<script src="vx-pick.js?v=20261225a"></script>
+<script src="vx-career.js?v=20261225a"></script>
+<script src="vx-xmas.js?v=20261225a"></script>
+<script src="vx-rivals.js?v=20261225a"></script>
+<script src="vx-board.js?v=20261225a"></script>
+<script src="vx-motion.js?v=20261225a"></script>
+<script src="vx-sound.js?v=20261225a"></script>
 
 <!--vx-game-->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>
-<script src="session.js?v=20261222k" data-page="race" defer></script>
+<script src="session.js?v=20261225a" data-page="race" defer></script>
 </body>
 </html>

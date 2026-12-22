@@ -139,6 +139,7 @@ function body() {
   const B = q('.gx-body'), L = draft(), op = VX.Car.options(S.veh), id = STEPS[S.step].id; B.innerHTML = ''; B.scrollTop = 0;
   const v = CONFIG.vehicles[S.veh], add = n => { B.append(n); return n; };
   if (id === 'ride') {
+    if (VX.pick) { const b = add(el('button', 'gx-all')); b.append(el('b', '', 'See all cars'), el('small', '', 'Pictures, search and filters')); b.onpick = () => VX.pick.open({ title: 'Choose your ride', onPick: setRide }); }
     add(el('div', 'gx-h', 'Cars'));
     const list = (kind) => { const w = el('div'); w.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 4px 8px';
       order().forEach(i => { const o = CONFIG.vehicles[i]; if ((o.only ? 'owner' : o.kind) !== kind || !usable(i)) return; const b = el('button', 'gx-pill'); b.style.cssText = 'border-radius:6px;padding:8px 10px;text-align:left;font-size:14px'; b.append(el('b', '', o.name), el('small', '', o.real ? o.real.pi + ', ' + o.real.hp.toLocaleString('en') + ' hp' : '')); b.setAttribute('aria-pressed', String(i === S.veh)); b.onpick = () => setRide(i); w.append(b); }); return w; };

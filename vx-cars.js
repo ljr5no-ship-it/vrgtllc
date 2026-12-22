@@ -617,41 +617,41 @@ const DEF = {
   ae86: { paint: '#eef0ee', accent: '#15171c', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 86 },
   svj: { paint: '#4fc21a', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 63 },
   lvn: { paint: '#0b0c0f', accent: '#15171c', rim: '#8d9197', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 1 },
-  supra: { paint: '#e2520f', accent: '#15171c', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 2 },
-  c12: { paint: '#c3c8cf', accent: '#15171c', rim: '#c9ccd1', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 12 },
-  huracan: { paint: '#e9ebea', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 10 },
+  supra: { paint: '#e2520f', accent: '#15171c', rim: '#8b9097', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 2 },
+  c12: { paint: '#5f6871', accent: '#15171c', rim: '#8b9097', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 12 },
+  huracan: { paint: '#3a9a45', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 10 },
   sesto: { paint: '#24272c', accent: '#d81f26', rim: '#8d9197', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 6 },
-  countach: { paint: '#e9ebea', accent: '#d81f26', rim: '#8d9197', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 80 },
+  countach: { paint: '#8f959b', accent: '#d81f26', rim: '#8d9197', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 80 },
   centenario: { paint: '#3a3e45', accent: '#ff6a13', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 40 },
-  veneno: { paint: '#9aa0a8', accent: '#d81f26', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 3 },
+  veneno: { paint: '#6f757d', accent: '#d81f26', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 3 },
   zonda: { paint: '#1668e0', accent: '#eef0ee', rim: '#15171c', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 5 },
   divo: { paint: '#565b62', accent: '#18a4e0', rim: '#15171c', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 40 },
-  veyron: { paint: '#8c1420', accent: '#0f1013', rim: '#c9ccd1', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 16 },
-  gemera: { paint: '#d5d8dc', accent: '#ffdf00', rim: '#c9ccd1', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 4 },
-  regera: { paint: '#7a1020', accent: '#15171c', rim: '#c9ccd1', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 15 },
-  one1: { paint: '#d5d8dc', accent: '#d81f26', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 1 },
+  veyron: { paint: '#8c1420', accent: '#0f1013', rim: '#8b9097', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 16 },
+  gemera: { paint: '#5f7480', accent: '#ffdf00', rim: '#8b9097', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 4 },
+  regera: { paint: '#7a1020', accent: '#15171c', rim: '#8b9097', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 15 },
+  one1: { paint: '#8f969d', accent: '#d81f26', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 1 },
   agera: { paint: '#ff6a13', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 27 },
-  tuatara: { paint: '#e9ebea', accent: '#d81f26', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 30 },
-  venom: { paint: '#14408c', accent: '#eef0ee', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 5 },
-  db5: { paint: '#a9b0b6', accent: '#15171c', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 5 },
-  etype: { paint: '#0f3d2a', accent: '#c9ccd1', rim: '#c9ccd1', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 61 },
-  turbo: { paint: '#8c1420', accent: '#15171c', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 30 },
-  nsx: { paint: '#d81f26', accent: '#15171c', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 90 },
-  r34: { paint: '#1a4fb8', accent: '#15171c', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 34 },
-  cayman: { paint: '#d5d8dc', accent: '#15171c', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 71 },
-  lp500: { paint: '#e9ebea', accent: '#d81f26', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 50 },
-  r8: { paint: '#9aa0a8', accent: '#15171c', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 8 },
-  xj220: { paint: '#8d949c', accent: '#15171c', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 22 },
+  tuatara: { paint: '#39424f', accent: '#d81f26', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 30 },
+  venom: { paint: '#14408c', accent: '#eef0ee', rim: '#8b9097', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 5 },
+  db5: { paint: '#7d858c', accent: '#15171c', rim: '#8b9097', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 5 },
+  etype: { paint: '#0f3d2a', accent: '#c9ccd1', rim: '#8b9097', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 61 },
+  turbo: { paint: '#8c1420', accent: '#15171c', rim: '#8b9097', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 30 },
+  nsx: { paint: '#d81f26', accent: '#15171c', rim: '#8b9097', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 90 },
+  r34: { paint: '#1a4fb8', accent: '#15171c', rim: '#8b9097', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 34 },
+  cayman: { paint: '#1f5fae', accent: '#15171c', rim: '#8b9097', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 71 },
+  lp500: { paint: '#c4151c', accent: '#d81f26', rim: '#8b9097', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 50 },
+  r8: { paint: '#6b7580', accent: '#15171c', rim: '#8b9097', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 8 },
+  xj220: { paint: '#5d6670', accent: '#15171c', rim: '#8b9097', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 22 },
   viperacr: { paint: '#8c1420', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 10 },
-  gt3rs: { paint: '#e9ebea', accent: '#d81f26', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 40 },
+  gt3rs: { paint: '#5aa81f', accent: '#d81f26', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 40 },
   db11: { paint: '#14408c', accent: '#15171c', rim: '#8d9197', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 11 },
   amggt: { paint: '#4fc21a', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 63 },
-  m570: { paint: '#ff6a13', accent: '#15171c', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 57 },
+  m570: { paint: '#ff6a13', accent: '#15171c', rim: '#8b9097', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 57 },
   turbos: { paint: '#565b62', accent: '#15171c', rim: '#15171c', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 92 },
-  taycan: { paint: '#d5d8dc', accent: '#18a4e0', rim: '#15171c', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 75 },
+  taycan: { paint: '#2f6f8f', accent: '#18a4e0', rim: '#15171c', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 75 },
   p720: { paint: '#1668e0', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 72 },
   vetted: { paint: GOLD, accent: '#15171c', rim: '#15171c', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 3 },
-  stroker: { paint: '#ffc814', accent: '#15171c', rim: '#c9ccd1', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 78 }
+  stroker: { paint: '#ffc814', accent: '#15171c', rim: '#8b9097', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 78 }
 };
 const HEX = /^#[0-9a-f]{6}$/i;
 function cleanLook(veh, o) {
@@ -675,8 +675,8 @@ function parseGLB(buf) {
   while (o + 8 <= buf.byteLength) { const len = dv.getUint32(o, true), type = dv.getUint32(o + 4, true);
     if (type === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, o + 8, len))); else if (type === 0x004E4942) bin = buf.slice(o + 8, o + 8 + len);
     o += 8 + len; }
-  const acc = i => { const a = json.accessors[i], v = json.bufferViews[a.bufferView], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type], T = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array }[a.componentType];
-    return new T(bin, (v.byteOffset || 0) + (a.byteOffset || 0), a.count * n); };
+  const acc = i => { const a = json.accessors[i], v = json.bufferViews[a.bufferView], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type], T = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array, 5120: Int8Array }[a.componentType];
+    const d = new T(bin, (v.byteOffset || 0) + (a.byteOffset || 0), a.count * n); return a.componentType === 5120 ? Float32Array.from(d, x => x / 127) : d; };
   // Walk only the default scene (some files hold one scene per ride), applying each node's full transform.
   const groups = {}, scene = json.scenes ? json.scenes[json.scene || 0] : null;
   const local = node => {
@@ -877,7 +877,7 @@ const modelJobs = new Map();
 /* Every body carries a full mesh (base) and a light one (lod) used for rivals, traffic, ghosts and shadows. */
 const modelFiles = {gt:'gt-chiron-lite', c8:'c8-revuelto-cc-lite', pulse:'pulse-jesko-cc-lite', vetted:'corvette'};
 
-const MODEL_VERSION = '20261224b', MODEL_STALL = 20000, MODEL_TRIES = 3, modelListeners = new Set();
+const MODEL_VERSION = '20261225a', MODEL_STALL = 20000, MODEL_TRIES = 3, modelListeners = new Set();
 const modelQueue = [], told = new Map(); // the last state each ride's screen was told about
 let modelsActive = 0;
 const tellModel = index => { for (const f of modelListeners) try { f(index, modelJobs.get(index)); } catch (e) { console.error(e); } const st = modelJobs.get(index)?.state; if (R3.gl && told.get(index) !== st && (UI.open === 'select' || UI.open === 'vxgarage')) UI.sync(); told.set(index, st); };

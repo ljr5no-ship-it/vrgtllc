@@ -514,7 +514,7 @@ const UI = { open: 'menu', mode: 'waves', msgT: 0, toastT: 0, from: 'menu',
   },
   select() {
     const mode = this.mode; put($('selTitle'), MODES[mode][0]); $('tracks').parentElement.hidden = mode === 'boss'; $('diffBox').hidden = mode !== 'dm' && mode !== 'gun'; $('gunBox').hidden = mode === 'gun';
-    const box = $('tracks'); if (!box.children.length) MAPS.forEach((m, i) => { const b = document.createElement('button'); b.className = 'card'; b.style.setProperty('--i', i); b.innerHTML = `<img src="art-hs-${m.id}.jpg?v=20261222k" alt="" width="640" height="360"><div><b>${m.name}</b><span></span></div>`; b.onclick = () => { if (settings.map === i) return; settings.map = i; saveSettings(); World.load(i); this.sync(); Sound.click(); }; box.append(b); });
+    const box = $('tracks'); if (!box.children.length) MAPS.forEach((m, i) => { const b = document.createElement('button'); b.className = 'card'; b.style.setProperty('--i', i); b.innerHTML = `<img src="art-hs-${m.id}.jpg?v=20261225a" alt="" width="640" height="360"><div><b>${m.name}</b><span></span></div>`; b.onclick = () => { if (settings.map === i) return; settings.map = i; saveSettings(); World.load(i); this.sync(); Sound.click(); }; box.append(b); });
     const bestOf = m => { const vs = mode === 'dm' || mode === 'gun', b = mode === 'run' ? best('run.' + m.id, 't') : best(bestKey(mode, m.id), ...(vs ? ['w', 'k'] : ['s', 'w'])); return !b ? 'Not played yet' : mode === 'run' ? 'Best ' + clock(b.t) : vs ? `${b.w} ${b.w === 1 ? 'win' : 'wins'}` : `${(+b.s || 0).toLocaleString('en')}, wave ${b.w}`; };
     [...box.children].forEach((b, i) => { b.setAttribute('aria-pressed', i === settings.map); b.querySelector('span').textContent = bestOf(MAPS[i]); }); put($('trackinfo'), (mode === 'boss' ? Forge.map : MAPS[settings.map]).note);
     const g = $('startGun'); if (!g.children.length) GUNS.forEach((q, i) => { const b = document.createElement('button'); b.style.setProperty('--i', i); b.className = 'setup-ride'; b.innerHTML = `<i style="background-position:0 ${i * 20}%"></i><strong>${q.name}</strong>`; b.onclick = () => { settings.gun = i; saveSettings(); this.sync(); Sound.clack(); }; g.append(b); }); [...g.children].forEach((b, i) => b.setAttribute('aria-pressed', i === settings.gun));
@@ -541,7 +541,7 @@ function act(a) {
     case 'pause': if (G.phase === 'play' && !UI.open) { G.paused = true; Input.free(); UI.show('pause'); } break;
     case 'resume': if (UI.picking) { UI.show('upgrade'); break; } G.paused = false; UI.show(null); Input.lock(); last = 0; break;
     case 'again': saveWaves(); startGame(G.mode); break;
-    case 'all': saveWaves(); location.href = 'index.html?v=20261222k#play'; break;
+    case 'all': saveWaves(); location.href = 'index.html?v=20261225a#play'; break;
     case 'erase': if (performance.now() - eraseArm > 4000) { eraseArm = performance.now(); UI.toast('Press again to erase scores, ghosts and goals'); break; } Store.clear(); if (typeof Site !== 'undefined' && Site.forget) Site.forget('h'); Goals.load(); settings = loadSettings(); UI.sync(); UI.toast('Hypershot data erased'); break;
   }
 }

@@ -395,13 +395,13 @@ const put = (el, t) => { if (el._t !== t) el.textContent = el._t = t; };
 const DT = 1 / 120, rand = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
 const Store = makeStore('scrapstorm.v1.'), Shared = makeStore('afterimage.v2.');
 const SHARED = { gfx: 'auto', volume: 0.7, muted: true, reduced: false, quiet: 1 };
-const OWN = { sens: 1, turn: 1, assist: true, auto: false, hold: true, fov: 95, diff: 1, skin: 0, gun: 1, map: 0, level: -1 };
+const OWN = { sens: 1, turn: 1, assist: true, auto: false, aimKey: 'auto', scope: 1, fov: 95, diff: 1, skin: 0, gun: 1, map: 0, level: -1 };
 function loadSettings() {
   const s = { ...SHARED, ...OWN }, a = Shared.get('settings') || {}, b = Store.get('settings') || {};
   try { s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* older browser */ }
   for (const k in SHARED) if (typeof a[k] === typeof SHARED[k]) s[k] = a[k]; if (!a.quiet) { s.muted = true; s.quiet = 1; }
   for (const k in OWN) if (typeof b[k] === typeof OWN[k]) s[k] = b[k];
-  const r = (k, lo, hi) => { s[k] = Number.isFinite(s[k]) ? clamp(s[k], lo, hi) : { ...SHARED, ...OWN }[k]; }; r('sens', 0.2, 3); r('turn', 0.4, 2.5); r('fov', 75, 110); r('volume', 0, 1);
+  const r = (k, lo, hi) => { s[k] = Number.isFinite(s[k]) ? clamp(s[k], lo, hi) : { ...SHARED, ...OWN }[k]; }; r('sens', 0.2, 3); r('scope', 0.3, 2); if (!['auto', 'hold', 'tap'].includes(s.aimKey)) s.aimKey = 'auto'; r('turn', 0.4, 2.5); r('fov', 75, 110); r('volume', 0, 1);
   for (const [k, n] of [['diff', 3], ['skin', 10], ['gun', 6], ['map', 4]]) s[k] = Math.floor(clamp(+s[k] || 0, 0, n - 1)); if (!['auto', 'low', 'med', 'high'].includes(s.gfx)) s.gfx = 'auto'; return s;
 }
 let settings = loadSettings();

@@ -6,8 +6,8 @@
 <script>document.documentElement.classList.add('vx-wait')</script><style>.vx-wait body { visibility: hidden; }</style>
 <title>VergentX / Hypershot</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="vx-game.css?v=20261226b">
-<link rel="stylesheet" href="hypershot.css?v=20261226b">
+<link rel="stylesheet" href="vx-game.css?v=20261222k">
+<link rel="stylesheet" href="hypershot.css?v=20261222k">
 </head>
 <body class="vx-game vx-apex ui2 hs">
 <canvas id="view" aria-label="Hypershot game view"></canvas>
@@ -66,10 +66,11 @@
   <div class="s-body">
     <div><h3>Aim</h3>
       <label class="line">Sensitivity <input type="range" min="0.2" max="3" step="0.05" data-range="sens"></label>
+      <label class="line">Scoped-in speed <input type="range" min="0.3" max="2" step="0.05" data-range="scope"></label>
       <label class="line">Arrow key turn speed <input type="range" min="0.4" max="2.5" step="0.1" data-range="turn"></label>
       <div class="line">Aim assist <span class="pick" data-set="assist" data-opts="true:On,false:Off"></span></div>
       <div class="line">Shoot by itself when on target <span class="pick" data-set="auto" data-opts="true:On,false:Off"></span></div>
-      <div class="line">Aim button <span class="pick" data-set="hold" data-opts="true:Hold,false:Toggle"></span></div>
+      <div class="line">Aim button <span class="pick" data-set="aimKey" data-opts="auto:Tap or hold,hold:Hold,tap:Tap"></span></div>
       <label class="line">Field of view <input type="range" min="75" max="110" step="1" data-range="fov"></label></div>
     <div hidden><h3>Sound and graphics</h3>
       <div class="line">Sound <span class="pick" data-set="muted" data-opts="false:On,true:Muted"></span></div>
@@ -77,18 +78,19 @@
       <div class="line">Graphics <span class="pick" data-set="gfx" data-opts="auto:Auto,low:Low,med:Medium,high:High"></span></div>
       <div class="line">Reduced effects <span class="pick" data-set="reduced" data-opts="true:On,false:Off"></span></div></div>
     <div hidden><h3>Controls</h3><table class="keys">
-      <tr><td>Move</td><td>WASD</td></tr><tr><td>Look</td><td>Mouse or arrow keys</td></tr><tr><td>Shoot</td><td>Left click or F</td></tr><tr><td>Aim</td><td>Right click or E</td></tr><tr><td>Jump, again in the air, or off a wall</td><td>Space</td></tr><tr><td>Dash</td><td>Shift</td></tr><tr><td>Slide or crouch</td><td>C or Ctrl</td></tr><tr><td>Grenade</td><td>G</td></tr><tr><td>Hyper, when the bar is full</td><td>V or X</td></tr><tr><td>Reload</td><td>R</td></tr><tr><td>Swap weapon</td><td>1 to 6, Q or scroll</td></tr><tr><td>Pause</td><td>Esc or P</td></tr><tr><td>Mute</td><td>M</td></tr></table></div>
+      <tr><td>Move</td><td>WASD</td></tr><tr><td>Look</td><td>Mouse or arrow keys</td></tr><tr><td>Shoot</td><td>Left click or F</td></tr><tr><td>Aim</td><td>Tap or hold E, Z, right click or a two-finger tap</td></tr><tr><td>Jump, again in the air, or off a wall</td><td>Space</td></tr><tr><td>Dash</td><td>Shift</td></tr><tr><td>Slide or crouch</td><td>C or Ctrl</td></tr><tr><td>Grenade</td><td>G</td></tr><tr><td>Hyper, when the bar is full</td><td>V or X</td></tr><tr><td>Reload</td><td>R</td></tr><tr><td>Swap weapon</td><td>1 to 6, Q or scroll</td></tr><tr><td>Pause</td><td>Esc or P</td></tr><tr><td>Mute</td><td>M</td></tr></table></div>
     <div hidden><h3>Gloves and sleeves</h3><div id="gear"><button id="jacket"></button><button id="trim"></button></div><p class="s-note" style="margin-top:14px">Click one to change its colour. The same colours are worn in Apex Riot.</p></div>
     <div hidden><h3>Saved data</h3><p class="s-note" style="margin-bottom:14px">Scores and goals are saved to your account. Ghosts stay in this browser.</p><button class="btn slim warn" data-act="erase">Erase Hypershot data</button></div>
   </div>
 </div></section>
 <div id="toast" hidden></div><div id="debug" hidden></div>
-<script src="hs-engine.js?v=20261223f"></script>
-<script src="hs-world.js?v=20261226b"></script>
-<script src="hs-art.js?v=20261226b"></script>
-<script src="hs-boss.js?v=20261226b"></script>
-<script src="hs-game.js?v=20261226b"></script>
+<script src="hs-engine.js?v=20261222k"></script>
+<script src="hs-world.js?v=20261222k"></script>
+<script src="hs-art.js?v=20261222k"></script>
+<script src="hs-boss.js?v=20261222k"></script>
+<script src="hs-game.js?v=20261222k"></script>
+<script src="vx-xmas.js?v=20261222k"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>
-<script src="session.js?v=20261226b" data-page="shooter" defer></script>
+<script src="session.js?v=20261222k" data-page="shooter" defer></script>
 </body>
 </html>

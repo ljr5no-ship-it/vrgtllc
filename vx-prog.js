@@ -34,7 +34,7 @@ const UPG = [
   { id: 'weight', name: 'Weight', group: 'Chassis', note: 'Quicker off the line, shorter braking' },
   { id: 'cage', name: 'Roll cage', group: 'Chassis', note: 'Walls and bumps cost you less speed' }
 ];
-const UPG_MAX = 5, UPG_COST = [500, 1000, 1800, 3000, 4500];
+const UPG_MAX = 5, UPG_COST = [100, 200, 300, 450, 650]; // the same for every ride, from the AE86 to the Venom
 /** Fits upgrades u to the numbers s. A missing key counts as stage 0, so old saves still work. */
 function boost(s, u) {
   const n = k => u[k] || 0, e = n('eng'), t = n('turbo'), g = n('tires'), w = n('weight'), x = n('nitro'), p = n('susp'), d = n('drift'), o = n('dirt'), c = n('cage');
@@ -61,7 +61,7 @@ const idOf = i => CONFIG.vehicles[i] && CONFIG.vehicles[i].id;
 const starter = () => Math.max(0, CONFIG.vehicles.findIndex(v => v.id === STARTER));
 /* the owner's accounts have every ride and part */
 const VIP = new Set(window.VX_VIP);
-const vip = () => { try { const n = typeof Site !== 'undefined' && Site.me && Site.me.username; return !!n && VIP.has(String(n).toLowerCase()); } catch (e) { return false; } };
+const vip = () => { try { const n = typeof Site !== 'undefined' && Site.me && Site.me.username; return !!n && (Site.full === true || VIP.has(String(n).toLowerCase())); } catch (e) { return false; } };
 // paints unlock by goals: the owner accounts have them all
 if (typeof Goals !== 'undefined' && Goals.count) { const gc = Goals.count; Goals.count = function () { return vip() ? 999 : gc.apply(this, arguments); }; }
 function owns(i) {
@@ -100,17 +100,22 @@ const Prog = VX.Prog = {
   price(i) { if (owns(i)) return null; const p = PRICE[idOf(i)] || {}; return { lvl: p.lvl || 0, coins: p.coins || 0 }; },
   buy(i) { const p = this.price(i); if (!p || !p.coins || P.coins < p.coins) return false; P.coins -= p.coins; P.owned.push(idOf(i)); save(); badge(); return true; },
   /** Coins given by the admin. */
-  gift(n) { P.coins += n; save(); badge(); const t = document.createElement('div'); t.className = 'vx-gift'; t.setAttribute('role', 'status'); t.innerHTML = '<b></b><span>A gift from the admin</span>'; t.firstChild.textContent = '+' + n.toLocaleString('en') + ' coins'; document.body.append(t); setTimeout(() => t.remove(), 5200); },
+  gift(n, why) { P.coins += n; save(); badge(); const t = document.createElement('div'); t.className = 'vx-gift'; t.setAttribute('role', 'status'); t.innerHTML = '<b></b><span></span>'; t.firstChild.textContent = '+' + n.toLocaleString('en') + ' coins'; t.lastChild.textContent = why || 'A gift from the admin'; document.body.append(t); setTimeout(() => t.remove(), 5200); },
   /** Prize money and XP from outside a normal session, like winning a cup. */
   award(n, xp = 0) { P.coins += n; P.xp += xp; save(); badge(); },
   /** The next car to work towards: { name, lvl, coins }, or null when every one is yours. */
   next() { const all = CONFIG.vehicles.map((v, i) => [v, i]).filter(([v, i]) => !v.hidden && this.price(i)).sort((a, b) => { const x = this.price(a[1]), y = this.price(b[1]); return (x.lvl || 99) - (y.lvl || 99) || x.coins - y.coins; })[0]; return all ? { name: all[0].name, ...this.price(all[1]) } : null; },
   onChange: new Set(),
+  /** What this account may use changed while the page was open. */
+  refresh() { if (typeof G !== 'undefined' && !G.paused && G.phase === 'run') return; keepLegal(); badge(); if (UI.open) UI.sync(); },
   /* ---------- performance upgrades, bought with coins, kept per ride ---------- */
   UPG, UPG_MAX,
   upgrades(i) { const o = P.upg[idOf(i)] || {}, out = {}; for (const u of UPG) out[u.id] = vip() ? UPG_MAX : Math.max(0, Math.min(UPG_MAX, o[u.id] | 0)); return out; },
   upgCost(i, key) { const l = this.upgrades(i)[key]; return l >= UPG_MAX ? null : UPG_COST[l]; },
   buyUpg(i, key) { const c = this.upgCost(i, key); if (c == null || P.coins < c) return false; P.coins -= c; const o = P.upg[idOf(i)] || (P.upg[idOf(i)] = {}); o[key] = (o[key] | 0) + 1; save(); badge(); return true; },
+  /** What it costs to max out ride i, and how far the coins in hand would go, cheapest steps first. */
+  upgAll(i) { const now = this.upgrades(i), steps = []; for (const u of UPG) for (let l = now[u.id]; l < UPG_MAX; l++) steps.push([UPG_COST[l], u.id]); steps.sort((a, b) => a[0] - b[0]); let left = P.coins, can = 0; for (const s of steps) { if (s[0] > left) break; left -= s[0]; can++; } return { steps, cost: steps.reduce((n, s) => n + s[0], 0), can, spend: P.coins - left }; },
+  buyAll(i) { const a = this.upgAll(i); if (!a.can) return 0; const o = P.upg[idOf(i)] || (P.upg[idOf(i)] = {}); for (const [c, k] of a.steps.slice(0, a.can)) { P.coins -= c; o[k] = (o[k] | 0) + 1; } save(); badge(); return a.can; },
   /** ride i's numbers with its upgrades fitted: tune is the raw table, spec the engine's copy */
   tuned(i) { return boost({ ...CONFIG.car, ...CONFIG.vehicles[i].tune }, this.upgrades(i)); },
   spec(i) { return boost({ ...SPECS[i] }, this.upgrades(i)); }
@@ -130,19 +135,19 @@ function bump(id, v, max) { for (const d of P.daily) if (d.id === id && !d.done)
 /** Work out the rewards for the session that just ended and show them. */
 function settle() {
   if (!S || S.settled) return; S.settled = true;
-  const rows = [], race = G.mode === 'race', lv0 = levelOf(P.xp).lvl;
-  if (race) { const pl = G.place || 6, base = [600, 420, 300, 200, 140, 100][Math.min(5, pl - 1)]; rows.push([pl === 1 ? 'Victory' : 'Finished ' + ordinal(pl), base]); P.races++; if (pl === 1) P.wins++; bump('races', 1); if (pl === 1) bump('win', 1); if (pl <= 3) bump('podium', 1); if (Combo.clean) rows.push(['Clean race', 150]); }
+  const rows = [], bonus = [], race = G.mode === 'race', lv0 = levelOf(P.xp).lvl;
+  if (race) { const pl = G.place || 6, base = [600, 420, 300, 200, 140, 100][Math.min(5, pl - 1)]; rows.push([pl === 1 ? 'Victory' : 'Finished ' + ordinal(pl), base]); P.races++; if (pl === 1) P.wins++; bump('races', 1); if (pl === 1) bump('win', 1); if (pl <= 3 && G.cars.length > 3) bump('podium', 1); if (Combo.clean) rows.push(['Clean race', 150]); }
   else { S.laps = (G.laps || []).length; if (S.laps) rows.push([S.laps + (S.laps === 1 ? ' lap' : ' laps'), Math.min(8, S.laps) * 90]); bump('laps', S.laps);
     try { const rec = recordFor(G.trk, G.player.veh), med = G.trk.med[G.player.veh], m = medalOf(med, rec.time); if (m > S.startMedal) { rows.push(['New ' + MEDALS[m] + ' medal', [300, 500, 800, 1200][m]]); if (m >= 2) bump('medal', 1); } } catch (e) { /* none */ } }
   if (S.style > 0) rows.push(['Style ' + S.style.toLocaleString('en'), Math.min(800, Math.round(S.style / 8))]);
   bump('style', S.style, true); bump('near', S.near); bump('drift', S.drift); bump('combo', S.comboTop, true);
-  const d = today(); if (P.lastDay !== d && rows.length) { const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); P.streak = P.lastDay === y ? P.streak + 1 : 1; P.lastDay = d; rows.push([`Day ${P.streak} streak`, Math.min(700, 100 * P.streak)]); }
-  for (const x of P.daily) if (x.fresh) { x.fresh = false; rows.push(['Daily: ' + DAILY.find(q => q.id === x.id).text, 500]); }
+  const d = today(); if (P.lastDay !== d && rows.length) { const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); P.streak = P.lastDay === y ? P.streak + 1 : 1; P.lastDay = d; rows.push([`Day ${P.streak} streak`, Math.min(700, 100 * P.streak)]); bonus.push([`Day ${P.streak} streak`, Math.min(1500, 200 * P.streak)]); }
+  for (const x of P.daily) if (x.fresh) { x.fresh = false; rows.push(['Daily: ' + DAILY.find(q => q.id === x.id).text, 500]); bonus.push(['Daily challenge', 400]); }
   /* coins: for winning and for beating your own record */
-  const cash = [];
-  if (race && G.place === 1) cash.push(['Race win', 500]); else if (race && G.place <= 3) cash.push(['Podium', G.place === 2 ? 350 : 250]); else if (race) cash.push(['Race finished', 150]); else if (S.laps && VX.modeId !== 'drift') cash.push([S.laps + (S.laps === 1 ? ' lap' : ' laps') + ' driven', Math.min(8, S.laps) * 40]);
-  try { const best = recordFor(G.trk, G.player.veh).time; if (best != null && (S.startBest == null || best < S.startBest - 1e-6)) cash.push([S.startBest == null ? 'First record on this track' : 'New record', 250]); } catch (e) { /* no record */ }
-  if (VX.modeId === 'drift' && S.style > 0) cash.push(['Drift score', Math.min(900, Math.round(S.style / 8))]);
+  const cash = bonus;
+  if (race && G.place === 1) cash.push(['Race win', 900]); else if (race && G.place <= 3 && G.cars.length > 3) cash.push(['Podium', G.place === 2 ? 600 : 450]); else if (race) cash.push(['Race finished', G.raceT < 25 ? 100 : 300]); else if (S.laps && VX.modeId !== 'drift') cash.push([S.laps + (S.laps === 1 ? ' lap' : ' laps') + ' driven', Math.min(8, S.laps) * 80]);
+  try { const best = recordFor(G.trk, G.player.veh).time; if (best != null && (S.startBest == null || best < S.startBest - 1e-6)) cash.push([S.startBest == null ? 'First record on this track' : 'New record', 500]); } catch (e) { /* no record */ }
+  if (VX.modeId === 'drift' && S.style > 0) cash.push(['Drift score', Math.min(1500, Math.round(S.style / 6))]);
   const coins = cash.reduce((a, r) => a + r[1], 0); P.coins += coins;
   if (!rows.length && !coins) return;
   const total = rows.reduce((a, r) => a + r[1], 0), from = P.xp; P.xp += total; save();
@@ -165,8 +170,8 @@ function tally(rows, from, to, lv0, cash = []) {
       bar.style.setProperty('--w', '100%');
       setTimeout(() => { n.textContent = L1.lvl; box.querySelector('.xpbar small span').textContent = 'Level ' + L1.lvl; bar.style.transition = 'none'; bar.style.setProperty('--w', '0%'); void bar.offsetWidth; bar.style.transition = ''; bar.style.setProperty('--w', L1.into / L1.span * 100 + '%'); x.textContent = `${L1.into} / ${L1.span} XP`;
         const got = []; for (const [k, arr] of Object.entries(UNLOCK)) arr.forEach((l, i) => { if (i && l > lv0 && l <= L1.lvl) got.push(PARTS[k]); });
-        for (const [id, p] of Object.entries(PRICE)) if (p.lvl && p.lvl > lv0 && p.lvl <= L1.lvl) { const v = CONFIG.vehicles.find(x => x.id === id); if (v) got.unshift('ride: ' + v.name); }
-        const up = document.createElement('div'); up.className = 'vx-up'; up.innerHTML = `Level ${L1.lvl}<small></small>`; up.querySelector('small').textContent = got.length ? 'Unlocked in the garage: new ' + [...new Set(got)].join(', ') : 'Keep going: more garage parts unlock as you level.'; box.append(up);
+        for (const [id, p] of Object.entries(PRICE)) if (p.lvl && p.lvl > lv0 && p.lvl <= L1.lvl) { const v = CONFIG.vehicles.find(x => x.id === id); if (v) got.unshift(v.name); }
+        const up = document.createElement('div'); up.className = 'vx-up'; up.innerHTML = `Level ${L1.lvl}<small></small>`; up.querySelector('small').textContent = got.length ? 'Unlocked in the garage: new ' + (a => a.slice(0, 4).join(', ') + (a.length > 4 ? ' and ' + (a.length - 4) + ' more' : ''))([...new Set(got)]) : 'Keep going: more garage parts unlock as you level.'; box.append(up);
         try { Sound.jingle(true); } catch (e) { /* muted */ } VX.rumble && VX.rumble(0.6, 0.6, 300); }, calm ? 0 : 900);
     } else { bar.style.setProperty('--w', L1.into / L1.span * 100 + '%'); x.textContent = `${L1.into} / ${L1.span} XP`; }
     badge();
@@ -179,10 +184,10 @@ let lvlEl = null, dayEl = null;
 function badge() {
   const menu = document.getElementById('menu'); if (!menu) return;
   if (!lvlEl) { lvlEl = document.createElement('div'); lvlEl.className = 'vx-lvl'; menu.append(lvlEl); dayEl = document.createElement('div'); dayEl.className = 'vx-daily'; menu.append(dayEl); }
-  const L = levelOf(P.xp); lvlEl.innerHTML = `<span class="n">${L.lvl}</span><div><small>Level ${L.lvl} · ${L.into.toLocaleString('en')} / ${L.span.toLocaleString('en')} XP</small><i style="--w:${L.into / L.span * 100}%"></i></div><span class="vx-coins" title="Coins: win races and set records to earn them">${P.coins.toLocaleString('en')}</span>${P.streak ? `<span class="st">${P.streak}-day streak</span>` : ''}`;
+  const L = levelOf(P.xp); lvlEl.innerHTML = `<span class="n">${L.lvl}</span><div><small>Level ${L.lvl} · ${L.into.toLocaleString('en')} / ${L.span.toLocaleString('en')} XP</small><i style="--w:${L.into / L.span * 100}%"></i></div><span class="vx-coins" title="Coins: win races and set records to earn them">${P.coins.toLocaleString('en')}</span><span class="vx-time" title="Time you have spent playing. Every 10 minutes pays coins">${typeof Site !== 'undefined' && Site.play ? Site.play.text() : ''}</span>${P.streak ? `<span class="st">${P.streak}-day streak</span>` : ''}`;
   for (const fn of Prog.onChange) try { fn(); } catch (e) { /* ignore */ }
   const left = Math.max(0, Math.ceil((new Date(today() + 'T00:00:00Z').getTime() + 864e5 - Date.now()) / 36e5));
-  dayEl.innerHTML = `<h4><span>DAILY CHALLENGES</span><span>${left} H LEFT</span></h4>` + Prog.daily().map(d => `<div class="${d.done ? 'done' : ''}"><span></span> <small style="float:right">${d.done ? '+500 XP' : Math.min(d.p, d.n).toLocaleString('en') + ' / ' + d.n.toLocaleString('en')}</small><i style="--w:${Math.min(1, d.p / d.n) * 100}%"></i></div>`).join('');
+  dayEl.innerHTML = `<h4><span>DAILY CHALLENGES</span><span>${left} H LEFT</span></h4>` + Prog.daily().map(d => `<div class="${d.done ? 'done' : ''}"><span></span> <small style="float:right">${d.done ? '+400 coins' : Math.min(d.p, d.n).toLocaleString('en') + ' / ' + d.n.toLocaleString('en')}</small><i style="--w:${Math.min(1, d.p / d.n) * 100}%"></i></div>`).join('');
   [...dayEl.querySelectorAll('div > span')].forEach((s, i) => { s.textContent = (Prog.daily()[i].done ? '✓ ' : '') + Prog.daily()[i].text; });
 }
 // coins paid in while another VergentX page was in front

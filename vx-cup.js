@@ -104,7 +104,7 @@ act = function (a) { // eslint-disable-line no-global-assign
 window.act = act;
 const _back = UI.back; UI.back = function () { if (this.open === 'cup') return UI.show('menu', false); return _back.apply(this, arguments); };
 /* the menu tile says where you are in a cup */
-const tileText = () => { const e = document.querySelector('.m-tile.big small'), c = cupOf(); if (e) e.textContent = c ? `${c.name}, round ${S.on.round + 1} of ${c.tracks.length}.` : mode.sub; };
+const tileText = () => { const e = document.querySelector('.m-tile[data-mode="cup"] small'), c = cupOf(); if (e) e.textContent = c ? `${c.name}, round ${S.on.round + 1} of ${c.tracks.length}.` : mode.sub; };
 if (VX.Prog) VX.Prog.onChange.add(tileText); VX.afterBoot.push(tileText);
 VX.cup = { CUPS, PTS, CUP, PLACE, nth, thumb, trackIx, suit, /** Progress from the account. Never swapped in the middle of a round. */ load(o) { if (live) return; take(o); if (UI.open === 'cup') draw(); tileText(); }, open, get state() { return S; }, get live() { return live; } };
 })();

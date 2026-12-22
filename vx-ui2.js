@@ -47,8 +47,8 @@ top.append(link('garage', 'Garage', () => (VX.garage ? VX.garage.open() : find('
 const tiles = el('div', 'm-tiles');
 const modes = VX.modes || [{ id: 'race', name: 'Race', sub: '3 laps against 5 rivals.', base: 'race', icon: 'flag', main: true }, { id: 'trial', name: 'Time trial', sub: 'Chase your ghost.', base: 'trial', icon: 'timer' }];
 const start = m => VX.playMode ? VX.playMode(m.id) : find(m.base)?.click();
-modes.forEach((m, i) => { const b = tile(m.main ? 'main' : m.big ? 'big' : '', m.icon in ICON ? m.icon : 'flag', m.name, m.sub, () => start(m), m.id === 'elim' || m.id === 'pro' ? 'Hard' : '', m.id); b.style.setProperty('--i', i); tiles.append(b);
-  if (i === 0) { const d = tile('friend', 'duel', 'Race a friend', 'Share a code, race live.', () => VX.duel ? VX.duel.open() : UI.toast('Friend races are loading. Try again in a moment.'), 'Online', 'friend'); d.style.setProperty('--i', 1); tiles.append(d); } });
+modes.forEach((m, i) => { const b = tile(m.main ? 'main' : m.big ? 'big' : '', m.icon in ICON ? m.icon : 'flag', m.name, m.sub, () => start(m), m.id === 'elim' || m.id === 'pro' ? 'Hard' : '', m.id); b.dataset.mode = m.id; tiles.append(b);
+  if (i === 1) { const d = tile('friend', 'duel', 'Race a friend', 'Share a code, race live.', () => VX.duel ? VX.duel.open() : UI.toast('Friend races are loading. Try again in a moment.'), 'Online', 'friend'); d.style.setProperty('--i', 1); tiles.append(d); } });
 [...tiles.children].forEach((b, i) => b.style.setProperty('--i', i));
 const side = el('div', 'm-side');
 const ride = el('div', 'm-ride', '<small>Your ride</small><b></b><p></p>');

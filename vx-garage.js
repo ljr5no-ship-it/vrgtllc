@@ -152,6 +152,9 @@ function body() {
     if (!VX.Prog || !VX.Prog.UPG) return;
     const ups = VX.Prog.upgrades(S.veh), coins = VX.Prog.coins;
     add(el('div', 'gx-h', VX.Prog.vip ? 'Upgrades · maxed on your account' : `Upgrades · <b class="gx-coin">${coins.toLocaleString()}</b> coins`));
+    const all = VX.Prog.upgAll(S.veh); if (all.steps.length) { const full = all.can === all.steps.length, b = add(el('button', 'gx-all', '<b></b><small></small>')); b.type = 'button'; b.disabled = !all.can;
+      b.firstChild.textContent = full || !all.can ? 'Upgrade everything' : 'Upgrade all I can afford'; b.lastChild.textContent = full ? 'Max out this car for ' + all.cost.toLocaleString('en') + ' coins' : all.can ? all.can + ' of ' + all.steps.length + ' steps for ' + all.spend.toLocaleString('en') + ' coins' : 'Costs ' + all.cost.toLocaleString('en') + ' coins. You have ' + coins.toLocaleString('en');
+      b.onpick = () => { const n = VX.Prog.buyAll(S.veh); if (!n) return; if (G.player && G.player.veh === S.veh) G.player.spec = VX.Prog.spec(S.veh); toast(VX.Prog.upgAll(S.veh).steps.length ? n + ' upgrades fitted' : v.name + ' is maxed out'); try { Sound.jingle(true); } catch (e) { /* muted */ } change(); }; }
     let shown = ''; VX.Prog.UPG.forEach((g, i) => { if (g.group !== shown) add(el('div', 'gx-h', shown = g.group)); const lv = ups[g.id], cost = VX.Prog.upgCost(S.veh, g.id);
       const r = add(el('div', 'gx-upg', `<div><b></b><small></small></div><span class="gx-pips">${Array.from({ length: VX.Prog.UPG_MAX }, (_, k) => `<i class="${k < lv ? 'on' : ''}"></i>`).join('')}</span><button class="gx-pill"></button>`));
       r.style.animationDelay = i * 0.05 + 's'; r.querySelector('b').textContent = g.name; r.querySelector('small').textContent = g.note;
@@ -228,6 +231,7 @@ function setRide(i) {
   if (i === S.veh) return; S.veh = i; settings.vehicle = i; saveSettings(); VX.Car.wantModel(i); if (VX.GAME === 'gtk' && VX.gtkSetRide) VX.gtkSetRide(i); else showroom(); VX.Car.dress(G.player, draft());
   S.hist = [JSON.stringify(draft())]; S.histAt = 0; syncTools(); fitCam(); render(true);
 }
+
 const usable = i => !CONFIG.vehicles[i].hidden && (!VX.Prog || VX.Prog.owns(i));
 const order = () => CONFIG.vehicles.map((v, i) => i).sort((a, b) => ladder(a) - ladder(b)); // slowest first
 const pickRide = d => { const o = order().filter(usable), n = o.length; if (n) setRide(o[(o.indexOf(S.veh) + d + n) % n]); };

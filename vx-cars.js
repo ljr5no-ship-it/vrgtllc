@@ -309,6 +309,8 @@ const CARS = {
 };
 // Downloaded bodies (see models/CREDITS.txt): the stations only guide liveries and race numbers.
 CONFIG.vehicles.forEach((v, i) => { const s = { rx7: [6, 3.4], challenger: [7, 3.34], gtr: [7, 3.26], corvette: [6, 3.2], camaro: [7, 3.12], charger: [7, 2.95], f40: [6, 3.2], ae86: [6, 3.1], svj: [6, 3.25], lvn: [6, 0], m3: [6, 3.0], m4: [7, 3.16], urus: [7, 3.4] }[v.id]; if (v.id === 'lvn') CARS[i] = { ...CARS[6] }; else if (s) CARS[i] = { ...CARS[s[0]], r: s[1], tw: { ae86: 8, rx7: 7.65, camaro: 7.6, challenger: 7.75, gtr: 7.6, charger: 7.4, f40: 8.15, svj: 7.6, m3: 7.2, m4: 7.3, urus: 7.35 }[v.id] || 7.85, ty: { ae86: 1.15, rx7: 1.25, camaro: 1.4, gtr: 1.35, charger: 1.2, svj: 1.5, m3: 1.2, m4: 1.28, urus: 1.3 }[v.id] || 1.4, ax: [12.1, -12.1] }; });
+/* r: wheel size, tw: how far out the wheels sit, both measured from each body's own arches */
+for (const [id, r, tw] of [['supra', 3.05, 7.5], ['c12', 3.15, 6.65], ['huracan', 3.25, 7.75], ['sesto', 3.2, 7.7], ['countach', 2.95, 7.25], ['centenario', 3.25, 7.5], ['veneno', 3.1, 7.75], ['zonda', 3.1, 6.55], ['divo', 3.1, 6.95], ['veyron', 3.15, 7.55], ['gemera', 2.85, 7.25], ['regera', 3.1, 7.75], ['one1', 3.05, 7.5], ['agera', 3.06, 7.45], ['tuatara', 3.15, 7.45], ['venom', 2.95, 7.3], ['db5', 3.05, 6.4], ['etype', 3.1, 6.9], ['turbo', 3.2, 7.7], ['nsx', 2.95, 7.2], ['r34', 3.05, 6.5], ['cayman', 3.2, 7.1], ['lp500', 3.05, 7.95], ['r8', 3.05, 7.15], ['xj220', 3.05, 7.9], ['viperacr', 3.15, 7.6], ['gt3rs', 3.2, 7.6], ['db11', 3.1, 6.95], ['amggt', 3.15, 7.3], ['m570', 3.1, 7.2], ['turbos', 3.25, 7.9], ['taycan', 3.15, 6.8], ['p720', 3.1, 7.35]]) { const i = CONFIG.vehicles.findIndex(v => v.id === id); CARS[i] = { ...CARS[6], r, tw, ty: 1.4, ax: [12.1, -12.1] }; }
 /* Dirt builds share the road car's downloaded body: a modest lift, all-terrain tyres, slim arches that follow the panels, and dust. */
 /* The owner's car: the C7 body in solid gold. Gold belongs to this car alone. */
 const PLATE_Y = 4.2, M_GOLD = 19, GOLD_CAR = 'vetted', GOLD = '#e09c36', isGolden = veh => CONFIG.vehicles[veh].id === GOLD_CAR;
@@ -578,7 +580,7 @@ if (referenceBike) {
 }
 CONFIG.vehicles.forEach(v => { const n = NAMES[v.id]; if (n) { v.name = n[0]; v.note = n[1]; } });
 // Imported bodies with their aero built in: no separate spoilers or body kits to fit.
-const FIXED_BODY = new Set(['gt', 'c8', 'pulse', 'rx7', 'challenger', 'gtr', 'corvette', 'vetted', 'camaro', 'f40', 'charger', 'ae86', 'm3', 'm4', 'urus', 'svj', 'lvn']);
+const FIXED_BODY = new Set(['gt', 'c8', 'pulse', 'rx7', 'challenger', 'gtr', 'corvette', 'vetted', 'camaro', 'f40', 'charger', 'ae86', 'm3', 'm4', 'urus', 'svj', 'lvn', 'supra', 'c12', 'huracan', 'sesto', 'countach', 'centenario', 'veneno', 'zonda', 'divo', 'veyron', 'gemera', 'regera', 'one1', 'agera', 'tuatara', 'venom', 'db5', 'etype', 'turbo', 'nsx', 'r34', 'cayman', 'lp500', 'r8', 'xj220', 'viperacr', 'gt3rs', 'db11', 'amggt', 'm570', 'turbos', 'taycan', 'p720']);
 // Imported supercars take bolt-on wings and kits, drawn to fit each body.
 const OPTS = i => { const op = OPTIONS[KIND(i)]; const id = CONFIG.vehicles[i].id; return FIXED_BODY.has(id) ? { ...op, spoiler: id === 'pulse' ? ['Factory wing'] : ['Factory', 'Lip', 'Ducktail', 'GT wing', 'Swan neck'], kit: ['Factory', 'Splitter', 'Track aero', 'KRYZIXS'] } : op; };
 const KIND = i => { const v = CONFIG.vehicles[i]; return v.kind === 'bike' ? (v.moto ? 'moto' : 'gp') : v.id === 'f10' ? 'formula' : 'car'; };
@@ -615,6 +617,39 @@ const DEF = {
   ae86: { paint: '#eef0ee', accent: '#15171c', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 86 },
   svj: { paint: '#4fc21a', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 63 },
   lvn: { paint: '#0b0c0f', accent: '#15171c', rim: '#8d9197', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 1 },
+  supra: { paint: '#e2520f', accent: '#15171c', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 2 },
+  c12: { paint: '#c3c8cf', accent: '#15171c', rim: '#c9ccd1', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 12 },
+  huracan: { paint: '#e9ebea', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 10 },
+  sesto: { paint: '#24272c', accent: '#d81f26', rim: '#8d9197', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 6 },
+  countach: { paint: '#e9ebea', accent: '#d81f26', rim: '#8d9197', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 80 },
+  centenario: { paint: '#3a3e45', accent: '#ff6a13', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 40 },
+  veneno: { paint: '#9aa0a8', accent: '#d81f26', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 3 },
+  zonda: { paint: '#1668e0', accent: '#eef0ee', rim: '#15171c', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 5 },
+  divo: { paint: '#565b62', accent: '#18a4e0', rim: '#15171c', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 40 },
+  veyron: { paint: '#8c1420', accent: '#0f1013', rim: '#c9ccd1', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 16 },
+  gemera: { paint: '#d5d8dc', accent: '#ffdf00', rim: '#c9ccd1', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 4 },
+  regera: { paint: '#7a1020', accent: '#15171c', rim: '#c9ccd1', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 15 },
+  one1: { paint: '#d5d8dc', accent: '#d81f26', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 1 },
+  agera: { paint: '#ff6a13', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 27 },
+  tuatara: { paint: '#e9ebea', accent: '#d81f26', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 30 },
+  venom: { paint: '#14408c', accent: '#eef0ee', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 5 },
+  db5: { paint: '#a9b0b6', accent: '#15171c', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 5 },
+  etype: { paint: '#0f3d2a', accent: '#c9ccd1', rim: '#c9ccd1', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 61 },
+  turbo: { paint: '#8c1420', accent: '#15171c', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 30 },
+  nsx: { paint: '#d81f26', accent: '#15171c', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 90 },
+  r34: { paint: '#1a4fb8', accent: '#15171c', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 34 },
+  cayman: { paint: '#d5d8dc', accent: '#15171c', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 71 },
+  lp500: { paint: '#e9ebea', accent: '#d81f26', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 50 },
+  r8: { paint: '#9aa0a8', accent: '#15171c', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 8 },
+  xj220: { paint: '#8d949c', accent: '#15171c', rim: '#c9ccd1', rims: 0, livery: 0, spoiler: 0, kit: 0, num: 22 },
+  viperacr: { paint: '#8c1420', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 10 },
+  gt3rs: { paint: '#e9ebea', accent: '#d81f26', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 40 },
+  db11: { paint: '#14408c', accent: '#15171c', rim: '#8d9197', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 11 },
+  amggt: { paint: '#4fc21a', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 63 },
+  m570: { paint: '#ff6a13', accent: '#15171c', rim: '#c9ccd1', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 57 },
+  turbos: { paint: '#565b62', accent: '#15171c', rim: '#15171c', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 92 },
+  taycan: { paint: '#d5d8dc', accent: '#18a4e0', rim: '#15171c', rims: 3, livery: 0, spoiler: 0, kit: 0, num: 75 },
+  p720: { paint: '#1668e0', accent: '#15171c', rim: '#15171c', rims: 1, livery: 0, spoiler: 0, kit: 0, num: 72 },
   vetted: { paint: GOLD, accent: '#15171c', rim: '#15171c', rims: 4, livery: 0, spoiler: 0, kit: 0, num: 3 },
   stroker: { paint: '#ffc814', accent: '#15171c', rim: '#c9ccd1', rims: 2, livery: 0, spoiler: 0, kit: 0, num: 78 }
 };
@@ -862,7 +897,7 @@ function requestRideModel(index, retry = false, urgent = false) {
   return job.promise;
 }
 function pumpModels() {
-  while (modelsActive < 20 && modelQueue.length) {
+  while (modelsActive < 8 && modelQueue.length) {
     const job = modelQueue.shift(); job.queued = false; modelsActive++; fetchModel(job).finally(() => { modelsActive--; pumpModels(); }); }
 }
 const racing = () => G.phase === 'run' || G.phase === 'count' || G.phase === 'sand';

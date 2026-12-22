@@ -6,8 +6,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const MODES = [
-  { id: 'race', name: 'Race', sub: '3 laps against 5 rivals. Win for coins.', base: 'race', icon: 'flag', main: true },
-  { id: 'cup', name: 'Riot Cup', sub: '4 races, 5 rivals, 1 trophy.', base: 'race', laps: 2, icon: 'crown', big: true },
+  { id: 'career', name: 'Career', sub: '48 races across six regions. Win stars, beat the bosses.', base: 'race', icon: 'flag', main: true }, // vx-career.js
+  { id: 'race', name: 'Race', sub: '3 laps against 5 rivals. Win for coins.', base: 'race', icon: 'flag', big: true },
+  { id: 'cup', name: 'Riot Cup', sub: '4 races, 5 rivals, 1 trophy.', base: 'race', laps: 2, icon: 'crown' },
   { id: 'sprint', name: 'Sprint', sub: 'One flat-out lap against 5 rivals.', base: 'race', laps: 1, icon: 'bolt' },
   { id: 'elim', name: 'Elimination', sub: 'Last place is knocked out every lap.', base: 'race', rivals: 3, laps: 3, elim: true, icon: 'x' },
   { id: 'duel1', name: '1 v 1', sub: 'One fast rival. Nowhere to hide.', base: 'race', rivals: 1, pace: 2, icon: 'vs' },
@@ -17,11 +18,11 @@ const MODES = [
   { id: 'trial', name: 'Time trial', sub: 'Chase your ghost. Records pay coins.', base: 'trial', icon: 'timer' }
 ];
 const DEF = { laps: CONFIG.race.laps, rivals: CONFIG.race.rivals };
-let cur = MODES[0];
-const pick = id => MODES.find(m => m.id === id) || MODES[0];
+let cur = MODES[1];
+const pick = id => MODES.find(m => m.id === id) || MODES[1];
 VX.modes = MODES; VX.modeId = 'race';
 VX.setMode = id => { cur = pick(id); VX.modeId = cur.id; };
-VX.playMode = id => { if (id === 'cup' && VX.cup) { VX.cup.open(); return; } VX.setMode(id); act(cur.base); const h = $('selTitle'); if (h) h.textContent = cur.name; };
+VX.playMode = id => { if (id === 'career' && VX.career) { VX.career.open(); return; } if (id === 'cup' && VX.cup) { VX.cup.open(); return; } VX.setMode(id); act(cur.base); const h = $('selTitle'); if (h) h.textContent = cur.name; };
 
 /* apply the preset when a session starts */
 const _start = startSession;

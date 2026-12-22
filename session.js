@@ -1,4 +1,19 @@
 'use strict';
+/* VergentX moved here from GitHub Pages. The old page sends a player's saved progress (coins, cars, best scores, settings; never a sign-in)
+   once, in the part of the address after #, which is not sent to any server. It never replaces progress made here. */
+(() => {
+  const m = /^#vxmove=([\w-]*)$/.exec(location.hash); if (!m) return; let view = '';
+  try {
+    const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+    if (/^#[\w/.-]*$/.test(d.h || '')) view = d.h;
+    if (new URL(document.referrer).origin === 'https://ljr5no-ship-it.github.io' && !localStorage.getItem('vx.moved')) {
+      for (const [k, v] of Object.entries(d.s || {})) if (/^(vx|hs|afterimage|scrapstorm|vrgtllc)\./.test(k) && typeof v === 'string' && localStorage.getItem(k) === null) localStorage.setItem(k, v);
+      localStorage.setItem('vx.moved', '1');
+    }
+  } catch (e) { /* nothing usable was sent, or storage is off */ }
+  history.replaceState(null, '', location.pathname + location.search + view);
+})();
+
 /* VergentX accounts, shared by every page: sign-in, who is online, friends, chat, announcements and your look.
    Uses the same backend as the VergentGames community site, so one account works on both.
    The key below is the public browser key; what each person may read or change is enforced by the database's own rules. */
@@ -8,7 +23,7 @@ const Site = (() => {
   const DOING = { home: 'In the lobby', race: 'Racing in Apex Riot', gtk: 'Cruising in GTK', shooter: 'Playing Hypershot', watch: 'Watching YouTube' };
   const script = document.currentScript, page = script.dataset.page === 'race' && new URLSearchParams(location.search).has('gtk') ? 'gtk' : script.dataset.page, gated = page !== 'home';
   let db = null;
-  try { db = window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }); } catch (e) { /* the library was blocked */ }
+  try { db = window.supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'vx-auth' } }); } catch (e) { /* the library was blocked */ }
 
   const people = new Map(), watchers = new Set(), userFns = new Set();
   let user = null, me = null, channel = null, channelFor, online = [], live = false, extra = {};

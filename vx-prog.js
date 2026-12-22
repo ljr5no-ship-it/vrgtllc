@@ -51,7 +51,7 @@ function boost(s, u) {
 const RETIRED = new Set(['ray', 'iron', 'rally', 'f10', 'bee', 'mx']); // our own cars and road bikes: kept in the data so old saves load, never offered
 const STARTER = 'ae86', FREE = new Set([STARTER, 'rx7']);
 /* lvl: free once you reach it. coins: buy it earlier. */
-const PRICE = { charger: { lvl: 2, coins: 300 }, m3: { lvl: 2, coins: 500 }, challenger: { lvl: 2, coins: 700 }, corvette: { lvl: 3, coins: 1000 }, camaro: { lvl: 3, coins: 1300 }, m4: { lvl: 4, coins: 1600 }, urus: { lvl: 4, coins: 2000 }, gtr: { lvl: 5, coins: 2400 }, f40: { lvl: 5, coins: 2800 }, c8: { lvl: 6, coins: 3500 }, gt: { lvl: 7, coins: 4500 }, pulse: { lvl: 8, coins: 5500 }, svj: { lvl: 9, coins: 7000 }, lvn: { lvl: 10, coins: 8500 } };
+const PRICE = { charger: { lvl: 2, coins: 300 }, m3: { lvl: 2, coins: 500 }, challenger: { lvl: 2, coins: 700 }, corvette: { lvl: 3, coins: 1000 }, camaro: { lvl: 3, coins: 1300 }, m4: { lvl: 4, coins: 1600 }, urus: { lvl: 4, coins: 2000 }, gtr: { lvl: 5, coins: 2400 }, f40: { lvl: 5, coins: 2800 }, c8: { lvl: 6, coins: 3500 }, gt: { lvl: 7, coins: 4500 }, pulse: { lvl: 8, coins: 5500 } };
 /* secret rides: only the named account sees them; for everyone else they don't exist */
 const userName = () => { try { return String(typeof Site !== 'undefined' && Site.me && Site.me.username || '').toLowerCase(); } catch (e) { return ''; } };
 CONFIG.vehicles.forEach(v => { if (RETIRED.has(v.id)) v.hidden = true; else if (v.only) Object.defineProperty(v, 'hidden', { get: () => userName() !== v.only }); });
@@ -72,7 +72,8 @@ function owns(i) {
 /** Never leave the player sitting in a ride they can't drive. */
 function keepLegal() { if (!owns(settings.vehicle)) { settings.vehicle = starter(); try { saveSettings(); } catch (e) { /* not ready */ } } }
 const wanted = settings.vehicle; keepLegal();
-if (settings.vehicle !== wanted && typeof Site !== 'undefined' && Site.onUser) Site.onUser(u => { let n = 0; const back = () => { if (Site.me) { if (owns(wanted) && !G.paused && (UI.open === 'menu' || UI.open === 'select')) { settings.vehicle = wanted; saveSettings(); VX.Car.wantModel(wanted); showroom(); } badge(); } else if (u && ++n < 20) setTimeout(back, 300); }; back(); });
+const signedIn = fn => { const go = () => { if (typeof Site !== 'undefined' && Site.onUser) Site.onUser(fn); }; if (document.readyState === 'loading') addEventListener('DOMContentLoaded', go); else go(); }; // session.js loads after this file
+if (settings.vehicle !== wanted) signedIn(u => { let n = 0; const back = () => { if (Site.me) { if (owns(wanted) && !G.paused && (UI.open === 'menu' || UI.open === 'select')) { settings.vehicle = wanted; saveSettings(); VX.Car.wantModel(wanted); showroom(); } badge(); } else if (u && ++n < 20) setTimeout(back, 300); }; back(); });
 function rollDaily() {
   const d = today(); if (P.day === d && P.daily.length === 3) return;
   let h = 0; for (const ch of d) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const pool = DAILY.slice(), pick = [];

@@ -9,7 +9,7 @@ const $ = id => document.getElementById(id), el = (t, c, h) => { const e = docum
 /* Race setup keeps the live vehicle visible for both choices. */
 const setup = $('select');
 const roadGroup = v => v.both ? (TRACKS[settings.track].dirt ? 'dirt' : 'paved') : v.moto ? 'dirt' : 'paved';
-const kindOf = v => v.moto ? 'Dirt bike' : v.both ? 'Dirt car' : v.kind === 'car' ? 'Car' : 'Road bike';
+const kindOf = v => v.moto ? 'Dirt bike' : v.only ? 'Owner only' : v.kind === 'car' ? 'Car' : 'Road bike';
 const specRow = i => { const r = CONFIG.vehicles[i].real, t = VX.Prog && VX.Prog.tuned ? VX.Prog.tuned(i) : CONFIG.vehicles[i].tune; return r ? [['Class', r.pi], ['Power', r.hp.toLocaleString('en') + ' hp'], ['Top speed', Math.round(t.maxSpeed * CONFIG.vehicles[i].tune.kmh) + ' km/h'], ['0-100 km/h', r.t.toFixed(1) + ' s'], ['Weight', r.kg.toLocaleString('en') + ' kg']] : []; };
 VX.specRow = specRow; VX.kindOf = kindOf;
 let step = 'ride', group = 'paved', list, title, description, next, drive, tabs, details, stage;
@@ -67,7 +67,7 @@ function buildSelect() {
     tabs.append(button);
   }
   list = el('div','setup-rides');
-  const rank = v => v.both ? 1 : v.kind === 'car' ? 0 : v.moto ? 3 : 2, heads = ['Cars', 'Dirt cars', 'Road bikes', 'Dirt bikes']; let lastRank = -1; // slowest first in each group
+  const rank = v => v.only ? 1 : v.kind === 'car' ? 0 : v.moto ? 3 : 2, heads = ['Cars', 'Owner only', 'Road bikes', 'Dirt bikes']; let lastRank = -1; // slowest first in each group
   for (const [index, vehicle] of [...CONFIG.vehicles.entries()].sort((a, b) => rank(a[1]) - rank(b[1]) || ladder(a[0]) - ladder(b[0]))) {
     if (vehicle.hidden && !vehicle.only) continue;
     if (rank(vehicle) !== lastRank) { lastRank = rank(vehicle); const h = el('div','setup-group',heads[lastRank]); if (vehicle.only) h.dataset.only = index; list.append(h); }

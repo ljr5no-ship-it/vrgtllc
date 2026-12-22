@@ -172,9 +172,11 @@ const Site = (() => {
     }
   };
 
-  /* ---------- announcements: stored in the admin account's own profile, which only its owner can change ---------- */
+  /* ---------- announcements: kept in the admin account's own profile, which only its owner can change ----------
+     A quick one is wiped from there a few seconds after it is posted; its number starts with 0.
+     A saved one stays, and shows on every page load, until it is cleared. */
   const Notice = {
-    text: '', revision: '', admin: null, timer: 0, ch: null, fns: new Set(),
+    text: '', revision: '', admin: null, timer: 0, ch: null, fns: new Set(), seen: new Set(), wipeT: 0, MARK: '\u{1F4E2} ',
     async check() {
       if (!user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.check(), 45000);
       try { const p = this.admin ? await ok(db.from('profiles').select('id,username,about').eq('id', this.admin.id).maybeSingle()) : await byName(ADMIN).then(r => r && ok(db.from('profiles').select('id,username,about').eq('id', r.id).maybeSingle()));
@@ -185,21 +187,33 @@ const Site = (() => {
         const text = fresh ? fresh[2] : encoded;
         const revision = fresh ? fresh[1] : text;
         if (revision !== this.revision) {
-          this.text = text; this.revision = revision;
-          for (const fn of this.fns) fn(text);
-          show(text, revision);
+          const quick = text && revision[0] === '0', old = quick && Date.now() - parseInt(revision, 36) > 60000; // never wiped, because the admin closed the page
+          this.revision = revision; this.text = quick ? '' : text;
+          for (const fn of this.fns) fn(this.text);
+          if (old) { if (Site.isAdmin) this.wipe(p.about); }
+          else if (!text || !this.seen.has(revision)) show(text, revision); // a saved one that comes back after a quick one is not shown twice
+          this.seen.add(revision);
         }
       } catch (e) { /* try again later */ }
       if (!this.ch) { this.ch = db.channel('vx-announce'); this.ch.on('broadcast', { event: 'ping' }, () => setTimeout(() => this.check(), 300)).on('broadcast', { event: 'coins' }, e => { if (user && e.payload && e.payload.to === user.id) Status.check(); }).subscribe(); }
     },
-    async post(text) {
+    async post(text, keep = true) {
       if (!Site.isAdmin) throw new Error('Only the admin can post announcements.');
-      text = String(text).trim().slice(0, 290); await ok(db.from('profiles').update({ about: text ? '📢 [' + Date.now().toString(36) + '] ' + text : '' }).eq('id', user.id).select('id').single());
+      text = String(text).trim().slice(0, 290); clearTimeout(this.wipeT);
+      const about = text ? this.MARK + '[' + (keep ? '' : '0') + Date.now().toString(36) + '] ' + text : '';
+      if (text && !keep) { const r = await ok(db.from('profiles').select('about').eq('id', user.id).single()), was = r.about || ''; if (!/^\S+ \[0/.test(was)) localStorage.setItem('vx.notice.keep', was); } else localStorage.removeItem('vx.notice.keep'); // a saved one goes back up afterwards
+      await ok(db.from('profiles').update({ about }).eq('id', user.id).select('id').single());
+      if (text && !keep) this.wipeT = setTimeout(() => this.wipe(about), 6000);
       if (this.ch) this.ch.send({ type: 'broadcast', event: 'ping', payload: {} }); await this.check();
+    },
+    /** Delete a quick announcement, unless something newer has replaced it. */
+    async wipe(about, tries = 5) {
+      try { await ok(db.from('profiles').update({ about: localStorage.getItem('vx.notice.keep') || '' }).eq('id', user.id).eq('about', about).select('id')); localStorage.removeItem('vx.notice.keep'); }
+      catch (e) { if (tries > 1) this.wipeT = setTimeout(() => this.wipe(about, tries - 1), 3000); }
     }
   };
   function show(text, revision) {
-    // the current announcement shows on every page load; dismissing it only hides it on this page
+    // a saved announcement shows on every page load; dismissing it only hides it on this page
     let bar = document.getElementById('vx-notice');
     if (!text) { if (bar) bar.hidden = true; return; }
     if (!bar) {
@@ -211,7 +225,7 @@ const Site = (() => {
     }
     bar.dataset.t = revision; bar.querySelector('p').textContent = text; bar.hidden = false; bar.classList.remove('vx-out');
     // slide in, stay a few seconds, slide away; a new announcement brings it back
-    clearTimeout(bar._t); clearTimeout(bar._h); bar._t = setTimeout(() => { bar.classList.add('vx-out'); bar._h = setTimeout(() => { bar.hidden = true; bar.classList.remove('vx-out'); }, 420); }, 5000);
+    clearTimeout(bar._t); clearTimeout(bar._h); bar._t = setTimeout(() => { bar.classList.add('vx-out'); bar._h = setTimeout(() => { bar.hidden = true; bar.classList.remove('vx-out'); bar.querySelector('p').textContent = ''; }, 420); }, 5000);
   }
 
   /* ---------- your look: an avatar picture, and rider and car colours the games read ---------- */
@@ -328,7 +342,7 @@ const Site = (() => {
     },
     acceptFriend: async id => { await ok(db.from('friendships').update({ status: 'accepted' }).eq('id', id)); await Social.load(); },
     removeFriend: async id => { await ok(db.from('friendships').delete().eq('id', id)); await Social.load(); },
-    postNotice: t => Notice.post(t),
+    postNotice: (t, keep) => Notice.post(t, keep),
     /** Car builds from the garage, kept on the account so they follow you to other devices. */
     saveMeta(key, value) { if (!user || !/^vx_[a-z0-9]+$/.test(key)) return; clearTimeout(metaT[key]); const data = JSON.parse(JSON.stringify(value)); metaT[key] = setTimeout(() => db.auth.updateUser({ data: { [key]: data } }).catch(() => {}), 1500); },
     saveCar(store) { if (!user) return; clearTimeout(carT); const data = JSON.parse(JSON.stringify(store)); carT = setTimeout(() => db.auth.updateUser({ data: { vx_car: data } }).catch(() => {}), 1500); },

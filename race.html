@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#242321">
 <title>VergentX / Apex Riot</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="vx-game.css?v=20261224a">
+<link rel="stylesheet" href="vx-game.css?v=20261224b">
 
 </head>
 <body class="vx-game vx-apex">
@@ -215,7 +215,7 @@ const CONFIG = {
       tune: { length: 25, width: 9, maxSpeed: 512, accel: 590, brake: 740, steerLow: 4, steerHigh: 1.55, gripRate: 11.5, driftYaw: 4.2, driftKeep: 0.8, chargeTime: 0.68, boostMaxSpeed: 745, dirtGrip: 0.98, dirtPower: 1, grassGrip: 0.95, grassDrag: 0.12, grassAccel: 0.95, airSteer: 0.6, gripMax: 1230 } },
     { id: 'corvette', name: 'Chevrolet Corvette C7', kind: 'car', note: 'Front-engine V8. Big power, sharp nose.',
       tune: { maxSpeed: 612, accel: 455, steerHigh: 0.98, gripRate: 13, gripMax: 1380, driftGripMax: 940, driftKeep: 0.76, chargeTime: 0.8, boostMaxSpeed: 762 } },
-    // The owner's car: solid gold, races on every circuit. Only the named account sees it.
+    // The owner's cars (this one, the SVJ and La Voiture Noire): only the named account sees them. The gold one races on every circuit.
     { id: 'vetted', name: 'Modded Corvette', kind: 'car', both: true, only: 'kryzixs', note: 'Solid gold. The best machine here, on dirt and on tarmac.',
       tune: { steerLow: 3.9, steerHigh: 1.34, steerIn: 11, steerOut: 15, yawResponse: 21, brake: 1080, gripKeep: 0.7, driftYawResponse: 11, driftGripMax: 1150, driftKeep: 0.9, chargeTime: 0.5, wallScrub: 0.35, wallSlide: 0.3, dirtGrip: 1.15, dirtPower: 1, grassGrip: 1, grassDrag: 0, grassAccel: 1, airSteer: 0.6 } },
     { id: 'ae86', name: 'Toyota AE86', kind: 'car', note: 'Tiny power, perfect balance. The drift school.',
@@ -232,9 +232,9 @@ const CONFIG = {
       tune: { steerHigh: 1.03, driftGripMax: 985, driftKeep: 0.79, chargeTime: 0.74 } },
     { id: 'urus', name: 'Lamborghini Urus', kind: 'car', note: 'Super SUV. Heavy, brutally quick, happy off the track.',
       tune: { steerHigh: 0.94, driftGripMax: 970, driftKeep: 0.78, chargeTime: 0.8, dirtGrip: 0.86, grassGrip: 0.86, grassAccel: 0.86, grassDrag: 0.2 } },
-    { id: 'svj', name: 'Modded Lambo SVJ', kind: 'car', note: 'Wide-body, twin-turbo V12. Passes everything.',
+    { id: 'svj', name: 'Modded Lambo SVJ', kind: 'car', only: 'kryzixs', note: 'Twin-turbo V12. Passes everything.',
       tune: { steerLow: 3.6, steerHigh: 1.24, brake: 1040, driftGripMax: 1080, driftKeep: 0.79, chargeTime: 0.7 } },
-    { id: 'lvn', name: 'Bugatti La Voiture Noire', kind: 'car', note: 'One of one, tuned to 2,000 hp. The car to chase.',
+    { id: 'lvn', name: 'Bugatti La Voiture Noire', kind: 'car', only: 'kryzixs', note: 'One of one, tuned to 2,000 hp.',
       tune: { steerLow: 3.6, steerHigh: 1.22, brake: 1050, driftGripMax: 1080, driftKeep: 0.82, chargeTime: 0.64 } }
   ],
   race: { laps: 3, rivals: 5 },
@@ -250,7 +250,7 @@ const REAL = {
   rx7: { hp: 181, top: 230, t: 7.0, kg: 1250, pi: 'C 480', g: 1210, gr: 11.5 }, challenger: { hp: 485, top: 283, t: 4.5, kg: 1923, pi: 'B 590', g: 1190, gr: 11 },
   corvette: { hp: 460, top: 291, t: 4.1, kg: 1562, pi: 'A 675', g: 1370, gr: 13 }, gtr: { hp: 565, top: 315, t: 3.0, kg: 1782, pi: 'S 760', g: 1470, gr: 15 },
   c8: { hp: 1001, top: 350, t: 2.5, kg: 1990, pi: 'S 865', g: 1500, gr: 15 }, gt: { hp: 1479, top: 420, t: 2.4, kg: 1996, pi: 'X 945', g: 1510, gr: 14.5 }, pulse: { hp: 1280, top: 480, t: 2.5, kg: 1420, pi: 'X 980', g: 1680, gr: 17 },
-  // the two cars to chase: tuned far past stock (a real SVJ makes 759 hp, a real La Voiture Noire 1,479 hp and 420 km/h)
+  // two of the owner's cars: tuned far past stock (a real SVJ makes 759 hp, a real La Voiture Noire 1,479 hp and 420 km/h)
   svj: { hp: 1800, top: 488, t: 2.1, kg: 1480, pi: 'X 992', g: 1880, gr: 19.5, u: 682, a: 670 }, lvn: { hp: 2000, top: 495, t: 1.9, kg: 1750, pi: 'X 996', g: 1920, gr: 20, u: 690, a: 715 },
   // our own race build, not a car you can buy
   vetted: { hp: 1600, top: 500, t: 1.8, kg: 1290, pi: 'X 999', g: 2100, gr: 22, u: 700, a: 780 },
@@ -724,18 +724,19 @@ function collideCars(cars, n) {
   const R = cars[0].spec.width * 0.55, H = cars[0].spec.length * 0.25, e = CONFIG.car.carBounce;
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
     const A = cars[i], B = cars[j], ddx = B.x - A.x, ddy = B.y - A.y;
-    if (Math.abs(A.z - B.z) > 9) continue;
+    if (Math.abs(A.z - B.z) > 9 || (A.net && (B.net || A.soft)) || (B.net && B.soft)) continue; // a friend's car (.net) is moved by their own computer
+    const wa = A.net ? 0 : B.net ? 2 : 1, wb = B.net ? 0 : A.net ? 2 : 1, ia = A.net ? 0 : 1, ib = B.net ? 0 : 1;
     if (ddx * ddx + ddy * ddy > 2100) continue;
     const ax = Math.cos(A.a) * H, ay = Math.sin(A.a) * H, bx = Math.cos(B.a) * H, by = Math.sin(B.a) * H;
     for (let p = -1; p <= 1; p += 2) for (let q = -1; q <= 1; q += 2) {
       const dx = B.x + bx * q - A.x - ax * p, dy = B.y + by * q - A.y - ay * p, d = Math.hypot(dx, dy);
       if (d >= 2 * R || d < 1e-4) continue;
       const nx = dx / d, ny = dy / d, push = (2 * R - d) * 0.25;
-      A.x -= nx * push; A.y -= ny * push; B.x += nx * push; B.y += ny * push;
+      A.x -= nx * push * wa; A.y -= ny * push * wa; B.x += nx * push * wb; B.y += ny * push * wb;
       const rel = (A.vx - B.vx) * nx + (A.vy - B.vy) * ny;
       if (rel > 0) {
         const imp = rel * (1 + e) * 0.5;
-        A.vx -= nx * imp; A.vy -= ny * imp; B.vx += nx * imp; B.vy += ny * imp;
+        A.vx -= nx * imp * ia; A.vy -= ny * imp * ia; B.vx += nx * imp * ib; B.vy += ny * imp * ib;
         const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
         if (rel > 25) {
           if (rel > A.hit) { A.hit = rel; A.hitX = mx; A.hitY = my; }
@@ -1483,6 +1484,7 @@ void main(){
   if(sp.x>0.&&sp.x<1.&&sp.y>0.&&sp.y<1.&&sp.z<1.){ float b=.0012; sh=0.; for(int i=0;i<4;i++) sh+=texture(uMap,vec3(sp.xy+vec2(float(i&1)-.5,float(i>>1)-.5)*1.6*uTexel,sp.z-b)); sh*=.25;
     vec2 e=abs(sp.xy-.5)*2.; sh=mix(sh,1.,smoothstep(.85,1.,max(e.x,e.y))); }
 #endif
+  if(uStu>.5&&coat) sh=mix(1.,sh,smoothstep(.25,.7,abs(N.y))); // showroom: big soft lights, so a mirror throws no hard mark on the doors
   float nl=max(dot(N,uSun),0.); vec3 skyT=mix(vec3(1.),normalize(uSky*uSky+.02)*1.6,.32), gnd=uHor*uHor*.6+.06; float hy=N.y*.5+.5; vec3 light=uAmb*mix(gnd*1.1,skyT,hy)*(.8+.06*hy)+uSunC*1.16*nl*sh; /* sky-tinted shadows, warm bounce from the ground, a harder sun */
   if(uHead>0.){ vec3 d=vW-uHeadP; float l=length(d); float cone=smoothstep(.80,.97,dot(d/l,uHeadD)); light+=vec3(1.,.93,.78)*uHead*cone*1.15*exp(-l*.0042)*(.35+.65*max(dot(N,-d/l),0.)); }
   vec3 col=c*light; if(vM==15) col=mix(col,c*1.15,vC.b); else if(vM==16) col*=vC.b; else if(vM==18) col=c*1.35;
@@ -2568,10 +2570,10 @@ const UI = {
     put($('tNow'), fmt(G.phase === 'count' ? 0 : p.finished ? p.finishT : p.lapT)); put($('tBest'), fmt(race ? G.sessionBest : rec.time)); put($('tLast'), fmt(G.lastTime));
     put($('sVal'), '' + Math.round(Math.abs(p.fwd) * p.spec.kmh)); const on = p.boost > 0; $('bBar').style.transform = `scaleX(${(on ? p.boost / p.boostMax : p.charge).toFixed(3)})`; $('boost').className = on ? 'on' : p.charge >= 1 ? 'full' : '';
     const g = G.ref, dl = $('delta'); if (!race && g && G.phase === 'run') { const d = ghostDelta(g.g, G.trk, p.lapT, p.lapDist); if ((G.frame & 3) === 0) { dl.hidden = false; put($('dVal'), signed(d, 2)); $('dVal').className = d <= 0 ? 'ahead' : 'behind'; const b = $('dBar'); b.className = d <= 0 ? 'ahead' : 'behind'; b.style.transform = `scaleX(${clamp(-d, -1, 1).toFixed(3)})`; b.style.background = 'currentColor'; } } else dl.hidden = true;
-    if (race) { put($('pVal'), ordinal(G.place)); put($('pLap'), `of ${G.cars.length}\nLap ${Math.min(p.laps + 1, CONFIG.race.laps)}/${CONFIG.race.laps}`); }
+    if (race) { put($('pVal'), ordinal(G.place)); put($('pLap'), `of ${G.duel ? VX.duel.size : G.cars.length}\nLap ${Math.min(p.laps + 1, CONFIG.race.laps)}/${CONFIG.race.laps}`); }
     $('wrong').hidden = !(G.wrongT > 0.6);
     if (G.frame & 3) return; const c = this.mapCtx; c.clearRect(0, 0, c.canvas.width, c.canvas.height); c.drawImage(this.mapBase, 0, 0); // the map needs no more than 15 updates a second
-    if (race) for (const o of G.cars) { if (o !== p) this.dot(o.x, o.y, 3, PAINTS[o.color].hex); } else for (const s of G.ghosts) if (s.on) this.dot(s.rx, s.ry, 3.4, s.css);
+    if (race) for (const o of G.cars) { if (o !== p) this.dot(o.x, o.y, o.net ? 4 : 3, o.net ? o.net.col : PAINTS[o.color].hex); if (G.duel) VX.duel.legend(); } else for (const s of G.ghosts) if (s.on) this.dot(s.rx, s.ry, 3.4, s.css);
     this.dot(p.x, p.y, 4.6, '#ffffff');
   },
   sector(i, t, ref) { const el = $('sectors').children[i], from = i ? (this.secT || 0) : 0, own = t - from; this.secT = t; put(el.children[0], own.toFixed(2)); let cls = '', d = ''; if (ref) { const q = ref.sect[i] - (i ? ref.sect[i - 1] : 0); d = signed(own - q, 2); cls = own <= q ? 'up' : 'down'; } put(el.children[1], d); el.className = cls; },
@@ -2654,7 +2656,7 @@ function simStep() {
   }
   if (G.phase === 'run' && !p.finished) G.raceT += DT; else if (G.phase === 'run') G.raceT += DT;
   for (let i = 0; i < n; i++) {
-    const c = cars[i], s = c.s; if (c.brain) driveAI(c, trk, cars, n, DT); else Input.apply(c.inp);
+    const c = cars[i], s = c.s; if (c.net) { VX.duel.drive(c, DT); continue; } if (c.brain) driveAI(c, trk, cars, n, DT); else Input.apply(c.inp);
     stepCar(c, trk, DT); stepLap(c, trk, s, DT);
   }
   if (n > 1) collideCars(cars, n);
@@ -2927,20 +2929,20 @@ document.addEventListener('DOMContentLoaded', () => { for (const f of VX.beforeB
 <script src="vx-art.js?v=20261223f"></script>
 <script src="vx-scene.js?v=20261223f"></script>
 <script src="vx-bikes.js?v=20261223f"></script>
-<script src="vx-cars.js?v=20261224a"></script>
+<script src="vx-cars.js?v=20261224b"></script>
 
-<script src="vx-garage.js?v=20261224a"></script>
-<script src="vx-shell.js?v=20261224a"></script>
+<script src="vx-garage.js?v=20261224b"></script>
+<script src="vx-shell.js?v=20261224b"></script>
 <script src="vx-feel.js?v=20261223f"></script>
-<script src="vx-prog.js?v=20261224a"></script>
+<script src="vx-prog.js?v=20261224b"></script>
 <script src="vx-modes.js?v=20261223f"></script>
 <script src="vx-ui2.js?v=20261223f"></script>
-<script src="vx-duel.js?v=20261223f"></script>
+<script src="vx-duel.js?v=20261224b"></script>
 <script src="vx-motion.js?v=20261223f"></script>
 <script src="vx-sound.js?v=20261224a"></script>
 
 <!--vx-game-->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>
-<script src="session.js?v=20261223j" data-page="race" defer></script>
+<script src="session.js?v=20261224b" data-page="race" defer></script>
 </body>
 </html>

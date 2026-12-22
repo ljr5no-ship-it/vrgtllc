@@ -141,8 +141,8 @@ function body() {
   if (id === 'ride') {
     add(el('div', 'gx-h', 'Cars'));
     const list = (kind) => { const w = el('div'); w.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 4px 8px';
-      order().forEach(i => { const o = CONFIG.vehicles[i]; if ((o.both ? 'dirt' : o.kind) !== kind || !usable(i)) return; const b = el('button', 'gx-pill'); b.style.cssText = 'border-radius:6px;padding:8px 10px;text-align:left;font-size:14px'; b.append(el('b', '', o.name), el('small', '', o.real ? o.real.pi + ', ' + o.real.hp.toLocaleString('en') + ' hp' : '')); b.setAttribute('aria-pressed', String(i === S.veh)); b.onpick = () => setRide(i); w.append(b); }); return w; };
-    add(list('car')); const dl = list('dirt'); if (dl.children.length) { add(el('div', 'gx-h', 'Dirt cars')); add(dl); } add(el('div', 'gx-h', 'Bikes')); add(list('bike'));
+      order().forEach(i => { const o = CONFIG.vehicles[i]; if ((o.only ? 'owner' : o.kind) !== kind || !usable(i)) return; const b = el('button', 'gx-pill'); b.style.cssText = 'border-radius:6px;padding:8px 10px;text-align:left;font-size:14px'; b.append(el('b', '', o.name), el('small', '', o.real ? o.real.pi + ', ' + o.real.hp.toLocaleString('en') + ' hp' : '')); b.setAttribute('aria-pressed', String(i === S.veh)); b.onpick = () => setRide(i); w.append(b); }); return w; };
+    add(list('car')); const dl = list('owner'); if (dl.children.length) { add(el('div', 'gx-h', 'Owner only')); add(dl); } add(el('div', 'gx-h', 'Bikes')); add(list('bike'));
   } else if (id === 'tune') {
     const b = baseOf(S.veh), u = tuneOf(S.veh), up = n => Math.round(n * v.tune.kmh);
     const hero = add(el('div', 'gx-speed', `<div><small>Top speed</small><b>${up(u.maxSpeed)}</b><em>km/h</em></div><div><small>With boost</small><b>${up(u.boostMaxSpeed)}</b><em>km/h</em></div>`));

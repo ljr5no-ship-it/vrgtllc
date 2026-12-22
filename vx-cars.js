@@ -308,7 +308,7 @@ const CARS = {
       const y = body.yAt(20.6, 0); let prev = null; for (let i = 0; i <= 10; i++) { const z = lerp(-6.2, 6.2, i / 10), p = [body.endX(y + 0.25, z, true) - 0.05, y + 0.25, z]; if (prev) b.beam(prev, p, 0.07, 0.12, c, M_GLOW); prev = p; } } }
 };
 // Downloaded bodies (see models/CREDITS.txt): the stations only guide liveries and race numbers.
-CONFIG.vehicles.forEach((v, i) => { const s = { rx7: [6, 3.4], challenger: [7, 3.34], gtr: [7, 3.26], corvette: [6, 3.2], camaro: [7, 3.12], charger: [7, 2.95], f40: [6, 3.2], ae86: [6, 3.1], svj: [6, 3.45], lvn: [6, 0], m3: [6, 3.0], m4: [7, 3.16], urus: [7, 3.4] }[v.id]; if (v.id === 'lvn') CARS[i] = { ...CARS[6] }; else if (s) CARS[i] = { ...CARS[s[0]], r: s[1], tw: { ae86: 8, rx7: 7.65, camaro: 7.6, challenger: 7.75, gtr: 7.6, charger: 7.4, f40: 8.15, svj: 7.6, m3: 7.2, m4: 7.3, urus: 7.35 }[v.id] || 7.85, ty: { ae86: 1.15, rx7: 1.25, camaro: 1.4, gtr: 1.35, charger: 1.2, svj: 1.5, m3: 1.2, m4: 1.28, urus: 1.3 }[v.id] || 1.4, ax: [12.1, -12.1] }; });
+CONFIG.vehicles.forEach((v, i) => { const s = { rx7: [6, 3.4], challenger: [7, 3.34], gtr: [7, 3.26], corvette: [6, 3.2], camaro: [7, 3.12], charger: [7, 2.95], f40: [6, 3.2], ae86: [6, 3.1], svj: [6, 3.25], lvn: [6, 0], m3: [6, 3.0], m4: [7, 3.16], urus: [7, 3.4] }[v.id]; if (v.id === 'lvn') CARS[i] = { ...CARS[6] }; else if (s) CARS[i] = { ...CARS[s[0]], r: s[1], tw: { ae86: 8, rx7: 7.65, camaro: 7.6, challenger: 7.75, gtr: 7.6, charger: 7.4, f40: 8.15, svj: 7.6, m3: 7.2, m4: 7.3, urus: 7.35 }[v.id] || 7.85, ty: { ae86: 1.15, rx7: 1.25, camaro: 1.4, gtr: 1.35, charger: 1.2, svj: 1.5, m3: 1.2, m4: 1.28, urus: 1.3 }[v.id] || 1.4, ax: [12.1, -12.1] }; });
 /* Dirt builds share the road car's downloaded body: a modest lift, all-terrain tyres, slim arches that follow the panels, and dust. */
 /* The owner's car: the C7 body in solid gold. Gold belongs to this car alone. */
 const PLATE_Y = 4.2, M_GOLD = 19, GOLD_CAR = 'vetted', GOLD = '#e09c36', isGolden = veh => CONFIG.vehicles[veh].id === GOLD_CAR;
@@ -842,7 +842,7 @@ const modelJobs = new Map();
 /* Every body carries a full mesh (base) and a light one (lod) used for rivals, traffic, ghosts and shadows. */
 const modelFiles = {gt:'gt-chiron-lite', c8:'c8-revuelto-cc-lite', pulse:'pulse-jesko-cc-lite', vetted:'corvette'};
 
-const MODEL_VERSION = '20261224', MODEL_STALL = 20000, MODEL_TRIES = 3, modelListeners = new Set();
+const MODEL_VERSION = '20261224b', MODEL_STALL = 20000, MODEL_TRIES = 3, modelListeners = new Set();
 const modelQueue = [], told = new Map(); // the last state each ride's screen was told about
 let modelsActive = 0;
 const tellModel = index => { for (const f of modelListeners) try { f(index, modelJobs.get(index)); } catch (e) { console.error(e); } const st = modelJobs.get(index)?.state; if (R3.gl && told.get(index) !== st && (UI.open === 'select' || UI.open === 'vxgarage')) UI.sync(); told.set(index, st); };
@@ -938,6 +938,9 @@ function loadModels() {
   const retired = new Set(['ray', 'iron', 'rally', 'f10', 'bee', 'mx']); // no longer offered: never downloaded
   const rest = () => { for (const index of order) if (index >= 0 && !modelJobs.has(index) && !retired.has(CONFIG.vehicles[index].id) && !CONFIG.vehicles[index].only) requestRideModel(index); };
   // everything downloads at once; the saved ride just gets a short head start
+  // the owner's cars join in once that account is known
+  const signedIn = fn => { const go = () => { if (typeof Site !== 'undefined' && Site.onUser) Site.onUser(fn); }; if (document.readyState === 'loading') addEventListener('DOMContentLoaded', go); else go(); }; // session.js loads after this file
+  signedIn(() => { let n = 0; const mine = () => { if (Site.me) CONFIG.vehicles.forEach((v, i) => { if (v.only && !v.hidden && !modelJobs.has(i)) requestRideModel(i); }); else if (++n < 20) setTimeout(mine, 400); }; mine(); });
   let started = false; const go = () => { if (!started) { started = true; rest(); } };
   requestRideModel(first, false, true).then(go); setTimeout(go, 600);
 }

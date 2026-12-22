@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>if (new URLSearchParams(location.search).has('gtk')) location.replace('index.html?v=20261223f#play');</script>
+<script>if (new URLSearchParams(location.search).has('gtk')) location.replace('index.html?v=20261226b#play');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <script>document.documentElement.classList.add('vx-wait')</script><style>.vx-wait body { visibility: hidden; }</style>
 <meta name="theme-color" content="#242321">
 <title>VergentX / Apex Riot</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="vx-game.css?v=20261224b">
+<link rel="stylesheet" href="vx-game.css?v=20261226b">
 
 </head>
 <body class="vx-game vx-apex">
@@ -64,9 +64,10 @@
       <label class="line">Reduced motion <span class="pick" style="margin:0" data-set="reduced" data-opts="false:Off,true:On"></span></label>
       <label class="line">Camera <span class="pick" style="margin:0" data-set="view" data-opts="0:Chase,1:Close,2:Top-down"></span></label>
       <label class="line">Touch throttle <span class="pick" style="margin:0" data-set="autoGas" data-opts="true:Auto,false:Button"></span></label>
-      <label class="line">Rival pace <span class="pick" style="margin:0" data-set="rivals" data-opts="0:Easy,1:Normal,2:Hard"></span></label></div>
+      <label class="line">Rival pace <span class="pick" style="margin:0" data-set="rivals" data-opts="0:Easy,1:Normal,2:Hard"></span></label>
+      <label class="line">Braking line <span class="pick" style="margin:0" data-set="line" data-opts="off:Off,corners:Corners,full:Full"></span></label></div>
     <div data-ghosts></div>
-    <div><h3>Controls</h3><table class="keys"><tr><td>Drive</td><td>W A S D or arrows</td></tr><tr><td>Drift, release for boost</td><td>Space, or hold W and tap S mid-turn</td></tr><tr><td>Dirt bike tricks, in the air</td><td>S backflip, Space front flip, Space + A/D whip</td></tr><tr><td>Instant restart</td><td>R</td></tr><tr><td>Back on track (dirt)</td><td>T</td></tr><tr><td>Pause</td><td>Esc or P</td></tr><tr><td>Camera</td><td>C</td></tr><tr><td>Mute</td><td>M</td></tr><tr><td>Gamepad</td><td>RT gas, LT brake, A drift, Y restart</td></tr></table></div>
+    <div><h3>Controls</h3><table class="keys"><tr><td>Drive</td><td>W A S D or arrows</td></tr><tr><td>Drift, release for boost</td><td>Space, or hold W and tap S mid-turn</td></tr><tr><td>Dirt bike tricks, in the air</td><td>S backflip, Space front flip, Space + A/D whip</td></tr><tr><td>Rewind a mistake (races, 3 times)</td><td>Hold Q</td></tr><tr><td>Instant restart</td><td>R</td></tr><tr><td>Back on track (dirt)</td><td>T</td></tr><tr><td>Pause</td><td>Esc or P</td></tr><tr><td>Camera</td><td>C</td></tr><tr><td>Mute</td><td>M</td></tr><tr><td>Gamepad</td><td>RT gas, LT brake, A drift, X rewind, Y restart</td></tr></table></div>
     <div><h3>Saved data</h3><p style="font-size:17px;color:var(--dim);margin-bottom:10px">Progress and outfits are saved in this browser.</p><button class="btn warn slim" data-a="reset">Erase all data</button></div>
   </div>
 </section>
@@ -1052,7 +1053,7 @@ const PAINTS = [
   { name: 'Ghost mint', hex: '#45e6c8' }, { name: 'Hot pink', hex: '#ff3d9a' }, { name: 'Ultraviolet', hex: '#7a3cff' }, { name: 'Midnight', hex: '#1a1d2b' }, { name: 'Acid lime', hex: '#b6f000' }, { name: 'Champion copper', hex: '#b4532a' }
 ];
 const DEFAULTS = {
-  gfx: 'auto', volume: 0.7, muted: true, quiet: 0, level: -1, reduced: false, color: 0, vehicle: 0, track: 0, autoGas: true, rivals: 1, view: 0,
+  gfx: 'auto', volume: 0.7, muted: true, quiet: 0, level: -1, reduced: false, color: 0, vehicle: 0, track: 0, autoGas: true, rivals: 1, view: 0, line: 'corners',
   ghostBest: true, ghostLast: false, ghostMedal: 'next'
 };
 function loadSettings() {
@@ -1064,7 +1065,7 @@ function loadSettings() {
   s.level = Number.isInteger(s.level) && s.level >= 0 && s.level <= 5 ? s.level : -1; s.volume = Number.isFinite(s.volume) ? clamp(s.volume, 0, 1) : 0.7;
   s.color = int(s.color, PAINTS.length); s.vehicle = int(s.vehicle, SPECS.length); s.track = int(s.track, TRACKS.length);
   s.rivals = int(s.rivals, 3); s.view = int(s.view, 3);
-  if (!['off', 'next', ...MEDALS].includes(s.ghostMedal)) s.ghostMedal = 'next'; if (!['auto', 'low', 'med', 'high'].includes(s.gfx)) s.gfx = 'auto';
+  if (!['off', 'next', ...MEDALS].includes(s.ghostMedal)) s.ghostMedal = 'next'; if (!['off', 'corners', 'full'].includes(s.line)) s.line = 'corners'; if (!['auto', 'low', 'med', 'high'].includes(s.gfx)) s.gfx = 'auto';
   return s;
 }
 let settings = loadSettings(); if (!TRACKS[settings.track]) settings.track = 0; // a saved circuit that was removed
@@ -1786,6 +1787,7 @@ const R3 = {
     // tire marks
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     if (this.skUsed && !T.studio) { gl.useProgram(this.PK.p); gl.uniformMatrix4fv(this.PK.u.uVP, false, this.vp); gl.uniform3fv(this.PK.u.uC, this.skC); gl.bindVertexArray(this.km.vao); gl.drawArrays(gl.TRIANGLES, 0, this.skUsed * 6); }
+    if (VX.line && !T.studio) VX.line(this);
     // ghosts: depth first, then one clean translucent layer
     gl.useProgram(this.P.p);
     for (let i = 0; i < g; i++) { const c = ghosts[i]; if (c.alpha < 0.01) continue;
@@ -2725,7 +2727,7 @@ const Goals = { done: {},
   list(t) { return t.dirt ? [['win', 'Win a race'], ['flips', 'Land 3 flips in one run'], ['air', `Get ${t.air || 1.5} seconds of air`], ['combo', 'Reach a x8 combo']] : [['win', 'Win a race'], ['clean', 'Finish a race without hitting a wall'], ['gold', 'Earn a gold medal'], ['combo', 'Reach a x5 combo']]; },
   load() { const o = Store.get('goals3'); this.done = {}; if (o && typeof o === 'object') for (const t of TRACKS) if (Array.isArray(o[t.id])) this.done[t.id] = o[t.id].filter(k => this.list(t).some(g => g[0] === k)); },
   has(t, k) { return (this.done[t.id] || []).includes(k); }, count() { let n = 0; for (const k in this.done) n += this.done[k].length; return n; },
-  hit(k) { const t = G.trk.def; if (!t || this.has(t, k)) return; const g = this.list(t).find(q => q[0] === k); if (!g) return; const before = this.count(); (this.done[t.id] = this.done[t.id] || []).push(k); Store.set('goals3', this.done); const p = PAINT_AT.findIndex(n => n > before && n <= before + 1); UI.toast('Goal done: ' + g[1] + (p > 0 ? '. New paint: ' + PAINTS[p].name : '')); Sound.jingle(false); }
+  hit(k) { const t = G.trk.def; if (!t || this.has(t, k)) return; const g = this.list(t).find(q => q[0] === k); if (!g) return; const before = this.count(); (this.done[t.id] = this.done[t.id] || []).push(k); Store.set('goals3', this.done); if (VX.changed) VX.changed(); const p = PAINT_AT.findIndex(n => n > before && n <= before + 1); UI.toast('Goal done: ' + g[1] + (p > 0 ? '. New paint: ' + PAINTS[p].name : '')); Sound.jingle(false); }
 };
 
 /* ---------- effects ---------- */
@@ -2839,8 +2841,8 @@ function act(a) {
     case 'edenv': { const e = ['day', 'desert', 'snow', 'neon'], t = ED.t; t.env = e[(e.indexOf(t.env) + 1) % 4]; SB.env = null; ED.changed(); ED.sig = ''; break; }
     case 'edundo': ED.undo(); break;
     case 'edtest': ED.t.name = ($('edName').value || 'Untitled').slice(0, 24); SB.save(); ED.test(); break;
-    case 'all': location.href = 'index.html?v=20261223f#play'; break;
-    case 'erase': Store.clear(); SB.load(); Goals.load(); settings = loadSettings(); Gov.apply(); for (const t of builtTracks) if (t) t.rec = []; Sound.volume(); UI.show('menu', false); attract(); UI.toast('All data erased'); break;
+    case 'all': location.href = 'index.html?v=20261226b#play'; break;
+    case 'erase': Store.clear(); if (typeof Site !== 'undefined' && Site.forget) Site.forget('g'); SB.load(); Goals.load(); settings = loadSettings(); Gov.apply(); for (const t of builtTracks) if (t) t.rec = []; Sound.volume(); UI.show('menu', false); attract(); UI.toast('All data erased'); break;
   }
 }
 
@@ -2865,8 +2867,9 @@ function frame(now) {
   Input.pad();
   R3.studio = G.phase === 'show';
   const live = !G.paused; let al = 1;
-  if (live) { G.acc += dt; while (G.acc >= DT) { simStep(); G.acc -= DT; } }
-  al = G.acc / DT; const vdt = live ? dt : 0, n = G.cars.length;
+  const pace = live && VX.pace ? VX.pace(dt) : 1; // slow motion: rewind and photo finishes
+  if (live) { G.acc += dt * pace; while (G.acc >= DT) { simStep(); G.acc -= DT; } }
+  al = G.acc / DT; const vdt = live ? dt * pace : 0, n = G.cars.length;
   const sand = G.phase === 'sand', edit = G.phase === 'edit';
   if (sand) { SB.draw(al, vdt); SB.camera(vdt); } else if (edit) { ED.frame(dt); } else { for (let i = 0; i < n; i++) { poseCar(G.cars[i], al, vdt); if (R3.studio) { const c = G.cars[i]; c.rx = c.ry = c.rz = c.ra = c.pitch = c.roll = c.sus = 0; c.bf = null; c.steer = c.spec.bike ? 0 : .32 * (UI.rollT ?? 1); if (UI.rollT != null) rollIn(c, dt); } if (live && G.phase !== 'show') emit(G.cars[i], vdt); } poseGhosts(al); camera(vdt); }
   if (R3.T && R3.T.flakes && !R3.studio && live && !settings.reduced) { flakes += dt * 90; while (flakes >= 1) { flakes--; const C = R3.cam, p = G.player; Particles.spawn(lerp(C.x, C.tx, 1.3) + (Math.random() - 0.5) * 330 + p.vx * 0.5, C.y + 30 + Math.random() * 70, lerp(C.z, C.tz, 1.3) + (Math.random() - 0.5) * 330 + p.vy * 0.5, 14, -46, 10, 2, 0.7, 0.7, R3.dust, 0.8, 0, 0.001); } }
@@ -2929,20 +2932,26 @@ document.addEventListener('DOMContentLoaded', () => { for (const f of VX.beforeB
 <script src="vx-art.js?v=20261223f"></script>
 <script src="vx-scene.js?v=20261223f"></script>
 <script src="vx-bikes.js?v=20261223f"></script>
-<script src="vx-cars.js?v=20261224b"></script>
+<script src="vx-cars.js?v=20261226b"></script>
 
 <script src="vx-garage.js?v=20261224b"></script>
 <script src="vx-shell.js?v=20261224b"></script>
 <script src="vx-feel.js?v=20261223f"></script>
-<script src="vx-prog.js?v=20261224b"></script>
-<script src="vx-modes.js?v=20261223f"></script>
-<script src="vx-ui2.js?v=20261223f"></script>
-<script src="vx-duel.js?v=20261224b"></script>
+<script src="vx-prices.js?v=20261226b"></script>
+<script src="vx-prog.js?v=20261226b"></script>
+<script src="vx-modes.js?v=20261226b"></script>
+<script src="vx-ui2.js?v=20261226b"></script>
+<script src="vx-duel.js?v=20261226b"></script>
+<script src="vx-race.js?v=20261226b"></script>
+<script src="vx-tokens.js?v=20261226b"></script>
+<script src="vx-cup.js?v=20261226b"></script>
+<script src="vx-rivals.js?v=20261226b"></script>
+<script src="vx-board.js?v=20261226b"></script>
 <script src="vx-motion.js?v=20261223f"></script>
 <script src="vx-sound.js?v=20261224a"></script>
 
 <!--vx-game-->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>
-<script src="session.js?v=20261224b" data-page="race" defer></script>
+<script src="session.js?v=20261226b" data-page="race" defer></script>
 </body>
 </html>

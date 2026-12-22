@@ -6,8 +6,8 @@
 <script>document.documentElement.classList.add('vx-wait')</script><style>.vx-wait body { visibility: hidden; }</style>
 <title>VergentX / Hypershot</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="vx-game.css?v=20261224a">
-<link rel="stylesheet" href="hypershot.css?v=20261223f">
+<link rel="stylesheet" href="vx-game.css?v=20261226b">
+<link rel="stylesheet" href="hypershot.css?v=20261226b">
 </head>
 <body class="vx-game vx-apex ui2 hs">
 <canvas id="view" aria-label="Hypershot game view"></canvas>
@@ -17,8 +17,9 @@
   <div id="cross"><i></i><i></i><i></i><i></i><i></i></div><div id="hitm"><i></i><i></i><i></i><i></i></div>
   <div id="info"><b id="iTop"></b><span id="iSub"></span></div>
   <div id="feed"></div>
-  <div id="bossbar" hidden>The Warden<div class="meter"><i id="bossHp"></i></div></div>
+  <div id="bossbar" hidden><span id="bossName">The Warden</span><em id="bossState"></em><div class="meter"><i id="bossHp"></i></div></div>
   <div id="combo" hidden><b id="cMul"></b><span id="cName"></span><i id="cPts"></i></div>
+  <div id="fade"></div>
   <div id="msg"><b id="mBig"></b><p id="mSub"></p></div>
   <div id="life"><b id="hp">100</b><span>health</span><div class="meter"><i id="hpBar"></i></div></div>
   <div id="kit">
@@ -32,10 +33,11 @@
   <div class="m-top"><div class="m-brand"><b>Vergent<i>X</i></b><small>Hypershot</small></div><button type="button" class="m-link" data-act="settings">Settings</button><button type="button" class="m-link" data-act="all">All games</button><div class="vx-lvl hs-count"><span class="n" id="gDone"></span><div><small id="gText"></small><i id="gBar"></i></div></div></div>
   <div class="m-side"><div class="m-ride"><small>Your weapon</small><b id="mLoad"></b><p><span id="mKind"></span> in <em id="mMap"></em></p></div><div class="vx-daily hs-next" id="mGoals"></div></div>
   <div class="m-tiles">
-    <button type="button" class="m-tile main" data-act="waves"><i class="art" style="background-image:url(art-hs-waves.jpg)"></i><b>Survival</b><small>Endless waves. Pick an upgrade after each one.</small></button>
+    <button type="button" class="m-tile main" data-act="waves"><i class="art" style="background-image:url(art-hs-waves.jpg)"></i><b>Survival</b><small>Endless waves. Every third one bends the rules.</small></button>
     <button type="button" class="m-tile" style="--i:1" data-act="dm"><i class="art" style="background-image:url(art-hs-dm.jpg)"></i><b>Arena</b><small>You against five rivals. First to 20 wins.</small></button>
     <button type="button" class="m-tile" style="--i:2" data-act="gun"><i class="art" style="background-image:url(art-hs-gun.jpg)"></i><b>Gun game</b><small>Every two kills hand you the next weapon.</small></button>
     <button type="button" class="m-tile" style="--i:3" data-act="run"><i class="art" style="background-image:url(art-hs-run.jpg)"></i><b>Time trial</b><small>Hit every target and beat your best time.</small></button>
+    <button type="button" class="m-tile" style="--i:4" data-act="boss"><i class="art" style="background-image:url(art-hs-boss.jpg)"></i><b>Boss fight</b><small>The Smelter, one on one, in its own foundry.</small></button>
   </div>
 </section>
 <section id="select" class="screen" hidden>
@@ -49,7 +51,7 @@
   </div>
   <footer><div class="paints pick" id="paints" role="group" aria-label="Armour colour"></div><div id="diffBox"><span>Rivals</span><span class="pick" data-set="diff" data-opts="0:Easy,1:Normal,2:Hard"></span></div><button class="btn go" data-act="play">Play</button></footer>
 </section>
-<section id="upgrade" class="screen dark" hidden><h2 id="upTitle"></h2><p class="lede">Pick one upgrade</p><div id="cards"></div></section>
+<section id="upgrade" class="screen dark" hidden><h2 id="upTitle"></h2><p class="lede" id="upSub">Pick one upgrade</p><div id="cards"></div></section>
 <section id="pause" class="screen dark" hidden><div class="pause-panel"><div class="pause-actions">
   <div class="p-head"><small>Paused</small><h2>Paused</h2><div class="p-meta" id="pauseInfo"></div></div>
   <button class="btn go" data-act="resume"><span class="ui2-ico"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></span><span>Resume</span><kbd>Esc</kbd></button>
@@ -77,15 +79,16 @@
     <div hidden><h3>Controls</h3><table class="keys">
       <tr><td>Move</td><td>WASD</td></tr><tr><td>Look</td><td>Mouse or arrow keys</td></tr><tr><td>Shoot</td><td>Left click or F</td></tr><tr><td>Aim</td><td>Right click or E</td></tr><tr><td>Jump, again in the air, or off a wall</td><td>Space</td></tr><tr><td>Dash</td><td>Shift</td></tr><tr><td>Slide or crouch</td><td>C or Ctrl</td></tr><tr><td>Grenade</td><td>G</td></tr><tr><td>Hyper, when the bar is full</td><td>V or X</td></tr><tr><td>Reload</td><td>R</td></tr><tr><td>Swap weapon</td><td>1 to 6, Q or scroll</td></tr><tr><td>Pause</td><td>Esc or P</td></tr><tr><td>Mute</td><td>M</td></tr></table></div>
     <div hidden><h3>Gloves and sleeves</h3><div id="gear"><button id="jacket"></button><button id="trim"></button></div><p class="s-note" style="margin-top:14px">Click one to change its colour. The same colours are worn in Apex Riot.</p></div>
-    <div hidden><h3>Saved data</h3><p class="s-note" style="margin-bottom:14px">Scores, ghosts and goals are kept in this browser.</p><button class="btn slim warn" data-act="erase">Erase Hypershot data</button></div>
+    <div hidden><h3>Saved data</h3><p class="s-note" style="margin-bottom:14px">Scores and goals are saved to your account. Ghosts stay in this browser.</p><button class="btn slim warn" data-act="erase">Erase Hypershot data</button></div>
   </div>
 </div></section>
 <div id="toast" hidden></div><div id="debug" hidden></div>
 <script src="hs-engine.js?v=20261223f"></script>
-<script src="hs-world.js?v=20261223f"></script>
-<script src="hs-art.js?v=20261223f"></script>
-<script src="hs-game.js?v=20261223f"></script>
+<script src="hs-world.js?v=20261226b"></script>
+<script src="hs-art.js?v=20261226b"></script>
+<script src="hs-boss.js?v=20261226b"></script>
+<script src="hs-game.js?v=20261226b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous" defer></script>
-<script src="session.js?v=20261224b" data-page="shooter" defer></script>
+<script src="session.js?v=20261226b" data-page="shooter" defer></script>
 </body>
 </html>

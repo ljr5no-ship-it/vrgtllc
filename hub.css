@@ -28,8 +28,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .card { background: var(--card); } .title { font-size: clamp(36px, 4.6vw, 56px); font-weight: 300; line-height: 1.05; letter-spacing: -.02em; }
 
 /* ---------- sign in ---------- */
-#login { min-height: 100vh; min-height: 100dvh; display: grid; align-items: center; grid-template-columns: minmax(0, 1.25fr) minmax(340px, 420px); gap: 40px; padding: 28px clamp(16px, 5vw, 80px) 28px var(--gut); background: linear-gradient(90deg, rgba(7, 9, 13, .8), rgba(7, 9, 13, .1) 60%), linear-gradient(0deg, rgba(7, 9, 13, .7), rgba(7, 9, 13, 0) 50%), var(--bg) url(art-login2.jpg) center / cover; }
-#login .pitch { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 30px; } #login h1 { max-width: 11ch; font-size: clamp(46px, 6.4vw, 96px); font-weight: 300; line-height: 1; letter-spacing: -.03em; } #login .tag { max-width: 440px; margin-top: 18px; font-size: 18px; }
+#login { min-height: 100vh; min-height: 100dvh; display: grid; align-items: center; grid-template-columns: minmax(0, 1.25fr) minmax(340px, 420px); gap: 40px; padding: 28px clamp(16px, 5vw, 80px) 28px var(--gut); background: linear-gradient(0deg, rgba(7, 9, 13, .86) 4%, rgba(7, 9, 13, 0) 44%), radial-gradient(ellipse 460px 190px at 40px 20px, rgba(7, 9, 13, .94) 30%, rgba(7, 9, 13, 0)), var(--bg) url(art-login3.jpg) 80% 62% / cover; }
+#login .pitch { align-self: stretch; display: flex; flex-direction: column; gap: 18px; } #login .logo { margin-bottom: auto; } #login h1 { font-size: clamp(40px, 5.4vw, 84px); font-weight: 300; line-height: 1; letter-spacing: -.03em; } #login .tag { max-width: 480px; margin-top: 12px; font-size: 18px; }
 #form { display: grid; gap: 16px; padding: 0 28px 28px; background: rgba(11, 13, 17, .95); } .tabs { display: flex; gap: 26px; margin: 0 -28px 6px; padding: 0 28px; border-bottom: 1px solid var(--line); }
 .tabs button { min-height: 60px; padding: 0; border: 0; background: none; color: var(--dim); font-size: 17px; font-weight: 600; } .tabs button:hover, .tabs button[aria-selected=true] { color: var(--ink); }
 .field { display: grid; gap: 6px; font-weight: 600; } .field input, .field small { font-weight: 400; } .secret { position: relative; display: block; } .secret input { padding-right: 70px; }
@@ -87,7 +87,7 @@ input[role=switch] { appearance: none; width: 48px; height: 26px; background: va
 @media (max-width: 1000px) { .watch, .admin-grid { grid-template-columns: minmax(0, 1fr); } .top { gap: 12px; } .top nav a { padding: 0 12px; } }
 @media (max-width: 800px) {
   .home { background: linear-gradient(0deg, rgba(7, 9, 13, .97) 30%, rgba(7, 9, 13, .62)), var(--bg) url(art-home.jpg) 62% 0 / auto 60% no-repeat; }
-  #login { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 22px; padding: 22px 16px; } #login .foot { display: none; } #login h1 { max-width: none; font-size: 40px; } #login .tag { font-size: 16px; margin-top: 10px; }
+  #login { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 22px; padding: 22px 16px; background: linear-gradient(180deg, rgba(7, 9, 13, .86) 12%, rgba(7, 9, 13, .1) 34%), var(--bg) url(art-login3.jpg) 46% 100% / auto 74% no-repeat; } #login .foot { display: none; } #login h1 { max-width: none; font-size: 40px; } #login .tag { font-size: 16px; margin-top: 10px; }
   #lobby { padding-bottom: 60px; } .top { animation: none; } .top nav { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: 56px; justify-content: space-around; background: #0b0d11; border-top: 1px solid var(--line); }
   .home { height: auto; overflow: visible; background-size: cover, cover, auto 560px; background-position: 0 0, 0 0, 62% 0; background-repeat: no-repeat; } #play { gap: 26px; } .tiles { height: auto; grid-template-columns: 1fr 1fr; grid-auto-rows: 132px; } .tile.main { grid-column: 1 / -1; } .tile { padding: 12px 14px; }
 }

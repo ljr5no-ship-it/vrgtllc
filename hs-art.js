@@ -100,7 +100,7 @@ const TYPES = {
   shield: { name: 'Bulwark', hp: 95, speed: 54, r: 4.8, tall: 20, hr: 2.3, hy: 18.4, hx: .5, leg: 'robot', legs: two(10, 1.75, 5.2), col: '#3c5a80', pts: 250, range: 260, reach: 26 },
   lancer: { name: 'Lancer', hp: 60, speed: 70, r: 4, tall: 20, hr: 2.2, hy: 18.4, hx: .4, leg: 'robot', legs: two(10, 1.35, 5.3), col: '#4d6a4a', pts: 220, range: 900 },
   heavy: { name: 'Ogre', hp: 280, speed: 38, r: 8, tall: 28, hr: 3.2, hy: 25.8, hx: 1.2, leg: 'ogre', legs: two(12, 4, 6.8, -1), col: '#7a6a3a', pts: 400, range: 560 },
-  boss: { name: 'The Warden', hp: 1050, speed: 46, r: 16, tall: 62, hr: 7.6, hy: 56, hx: 0, leg: 'walker', legs: [[9, 32, 11, 19, 0, 1], [9, 32, -11, 19, Math.PI, 1], [-9, 32, 11, 19, Math.PI, -1], [-9, 32, -11, 19, 0, -1]], splay: 1, col: '#7c2228', pts: 2500, range: 900 },
+  boss: { name: 'The Warden', boss: true, hp: 1050, speed: 46, r: 16, tall: 62, hr: 7.6, hy: 56, hx: 0, leg: 'walker', legs: [[9, 32, 11, 19, 0, 1], [9, 32, -11, 19, Math.PI, 1], [-9, 32, 11, 19, Math.PI, -1], [-9, 32, -11, 19, 0, -1]], splay: 1, col: '#7c2228', pts: 2500, range: 900 },
   bot: { name: '', hp: 100, speed: 104, r: 4.2, tall: 20, hr: 2.3, hy: 18.3, hx: .3, leg: 'human', legs: two(10.2, 1.45, 5.3), hand: [3.9, 14.1, 1.9], col: '#ffffff', pts: 200, range: 900 }
 };
 
@@ -152,6 +152,7 @@ const mkMesh = (f, ...a) => { const b = new Bevel(3000); f(b, ...a); return R3.m
 function gunMeshes(i) { const p = [new Bevel(4000), new Bevel(2000), new Bevel(1000)]; GUN_ART[i](...p); const whole = new Bevel(6000); GUN_ART[i](whole, whole, whole); hands(p[0], i); return { body: R3.mesh(p[0].data()), slide: R3.mesh(p[1].data()), mag: R3.mesh(p[2].data()), held: R3.mesh(whole.data()) }; }
 function refreshOutfit() { if (!Art.guns) return; Art.guns.forEach((g, i) => { const n = gunMeshes(i); for (const k in g) R3.free(g[k]); Art.guns[i] = n; }); }
 function makeArt() {
+  Forge.art();
   for (const k in BODY) { const T = TYPES[k], A = Art[k] = { body: mkMesh(BODY[k]) }; A.full = A.body;
     if (T.legs) { const [th, sh] = LEGS[T.leg](T.legs[0][3]); A.thigh = mkMesh(th); A.shin = mkMesh(sh); const b = new Bevel(8000); BODY[k](b); for (const [x, y, z, L] of T.legs) { b.at(x, y, z); th(b); b.at(x, y - L * .96, z); sh(b); } b.at(0, 0, 0); A.full = R3.mesh(b.data()); } }
   Art.guns = GUNS.map((g, i) => gunMeshes(i)); Art.fan = mkMesh(b => { for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; b.beam([0, 0, 0], [Math.cos(a) * 3, .1, Math.sin(a) * 3], .06, .5, DK, M_METAL, .7); } });

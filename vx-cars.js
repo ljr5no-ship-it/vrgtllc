@@ -1145,7 +1145,7 @@ const Car = VX.Car = {
   set(veh, look) {
     const L = cleanLook(veh, look); store[CONFIG.vehicles[veh].id] = L; store._t = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* full */ }
-    if (window.Site && Site.saveCar) try { Site.saveCar(store); } catch (e) { /* offline */ }
+    if (VX.changed) VX.changed();
     Car.dressPlayer(); listeners.forEach(f => { try { f(veh, L); } catch (e) { console.error(e); } }); return L;
   },
   /** replace the whole store (from the account) */

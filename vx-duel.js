@@ -25,7 +25,7 @@ let race = null; // { rid, grid: [ids], peers: Map(id -> driver), t0, born, sent
 /* ---------- lobby screen ---------- */
 const sec = document.createElement('section');
 sec.className = 'screen dark'; sec.id = 'duel'; sec.hidden = true;
-sec.innerHTML = `<div class="d-top"><button type="button" class="btn slim d-back">Back</button><h2>Race a friend</h2></div>
+sec.innerHTML = `<div class="d-top"><button type="button" class="btn slim d-back">Back</button><h2>Race a friend</h2><p class="d-cupline" hidden></p></div>
 <div class="d-side">
   <div class="d-start">
     <h3>Race a friend</h3>
@@ -42,8 +42,8 @@ sec.innerHTML = `<div class="d-top"><button type="button" class="btn slim d-back
   <p class="d-err" role="alert"></p>
 </div>
 <div class="d-rides" hidden>
-  <div class="d-tabs" role="tablist"><button type="button" role="tab" data-t="car">Choose your car</button><button type="button" role="tab" data-t="track">Track</button></div>
-  <div class="d-row d-cars"></div><div class="d-row d-tracks" hidden></div>
+  <div class="d-tabs" role="tablist"><button type="button" role="tab" data-t="car">Choose your car</button><button type="button" role="tab" data-t="track">Track</button><button type="button" role="tab" data-t="cup">Single races</button></div>
+  <div class="d-row d-cars"></div><div class="d-row d-tracks" hidden></div><div class="d-row d-cups" hidden></div>
   <div class="d-acts"><p class="d-wait s-note"></p><button type="button" class="btn d-leave">Leave</button><button type="button" class="btn d-ready">Ready</button><button type="button" class="btn go d-startbtn">Start race</button></div>
 </div>`;
 document.body.append(sec);
@@ -62,18 +62,21 @@ function pick(i, quiet) {
   syncLobby(); send(); VX.enter?.(q('.d-specs'));
 }
 const send = () => { if (ch) ch.track(me()); };
+let shown = -1;
 function rows() {
   const cars = q('.d-cars'), tr = q('.d-tracks'), key = [track, myRides().join()].join('|');
   if (drawn !== key) { drawn = key; cars.innerHTML = ''; myRides().forEach((i, n) => { const v = CONFIG.vehicles[i], b = document.createElement('button'); b.type = 'button'; b.className = 'setup-ride'; b.dataset.i = i; b.style.setProperty('--i', n); b.disabled = !suits(i);
       b.innerHTML = `<strong>${esc(v.name)}</strong><small>${suits(i) ? v.real.hp.toLocaleString('en') + ' hp, ' + v.real.top + ' km/h' : TRACKS[track].dirt ? 'Tarmac only' : 'Dirt only'}</small><i class="pi pi-${v.real.pi[0].toLowerCase()}">${v.real.pi}</i>`; b.onclick = () => pick(i); cars.append(b); }); }
-  if (!tr.children.length) TRACKS.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.style.setProperty('--i', Math.min(i, 9)); b.innerHTML = `<canvas></canvas><div><b>${esc(t.name)}</b><span>${t.dirt ? 'Dirt' : 'Paved'}</span></div>`; b.onclick = () => { if (!isHost()) return; track = i; suit(); syncLobby(); send(); }; tr.append(b);
+  if (!tr.children.length) TRACKS.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.style.setProperty('--i', Math.min(i, 9)); b.innerHTML = `<canvas></canvas><div><b>${esc(t.name)}</b><span>${t.dirt ? 'Dirt' : 'Paved'}</span></div>`; b.onclick = () => { if (!isHost() || cup) return; track = i; suit(); syncLobby(); send(); }; tr.append(b);
     const src = $('tracks').children[i]?.querySelector('canvas'), c = b.firstChild; if (src && src.width) { c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); } });
   for (const b of cars.children) b.setAttribute('aria-pressed', String(+b.dataset.i === settings.vehicle));
-  [...tr.children].forEach((b, i) => { b.setAttribute('aria-pressed', String(i === track)); b.disabled = !isHost(); });
-  cars.hidden = tab !== 'car'; tr.hidden = tab !== 'track';
-  for (const b of q('.d-tabs').children) { b.setAttribute('aria-selected', String(b.dataset.t === tab)); if (b.dataset.t === 'track') b.textContent = 'Track: ' + TRACKS[track].name; }
+  [...tr.children].forEach((b, i) => { b.setAttribute('aria-pressed', String(i === track)); b.disabled = !isHost() || !!cup; });
+  const cu = q('.d-cups'), locked = !isHost() || !!(cup && cup.round && !cup.over); if (!cu.children.length && VX.cup) [{ id: '', name: 'Single races', note: 'The host picks a track each time.' }, ...CUPS()].forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'c-cup'; b.dataset.id = c.id; b.style.setProperty('--i', i); b.innerHTML = `${VX.cup.CUP}<strong>${c.name}</strong><small>${c.tracks ? c.tracks.map(t => TRACKS[VX.cup.trackIx(t)].name).join(', ') : c.note}</small>`; b.onclick = () => setCup(c.id); cu.append(b); });
+  for (const b of cu.children) { b.hidden = false; b.setAttribute('aria-pressed', String(b.dataset.id === (cup ? cup.id : ''))); b.disabled = locked && !(isHost() && !b.dataset.id); }
+  cars.hidden = tab !== 'car'; tr.hidden = tab !== 'track'; cu.hidden = tab !== 'cup';
+  for (const b of q('.d-tabs').children) { b.setAttribute('aria-selected', String(b.dataset.t === tab)); if (b.dataset.t === 'track') b.textContent = 'Track: ' + TRACKS[track].name; if (b.dataset.t === 'cup') b.textContent = cup ? cupById(cup.id).name : 'Single races'; }
 }
-for (const b of q('.d-tabs').children) b.onclick = () => { tab = b.dataset.t; rows(); q(tab === 'car' ? '.d-cars' : '.d-tracks').querySelector('[aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); };
+for (const b of q('.d-tabs').children) b.onclick = () => { tab = b.dataset.t; rows(); q({ car: '.d-cars', track: '.d-tracks', cup: '.d-cups' }[tab]).querySelector('[aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); };
 for (const r of sec.querySelectorAll('.d-row')) r.addEventListener('wheel', e => { if (!e.deltaX) r.scrollLeft += e.deltaY; }, { passive: true });
 q('.d-ready').onclick = () => { ready = !ready; syncLobby(); send(); };
 
@@ -82,7 +85,7 @@ function open() {
   err(''); show(); UI.show('duel');
   setTimeout(() => (ch ? q('.d-startbtn') : q('.d-make')).focus(), 30);
 }
-function show() { q('.d-start').hidden = !!ch; q('.d-lobby').hidden = q('.d-rides').hidden = !ch; if (ch) syncLobby(); }
+function show() { shown = -1; q('.d-start').hidden = !!ch; q('.d-lobby').hidden = q('.d-rides').hidden = !ch; if (ch) syncLobby(); }
 q('.d-back').onclick = () => { UI.show('menu'); };
 const backTo = UI.back.bind(UI); UI.back = function () { return this.open === 'duel' ? UI.show('menu') : backTo(); };
 q('.d-make').onclick = () => join(makeCode(), true);
@@ -92,20 +95,24 @@ q('.d-copy').onclick = async () => { try { await navigator.clipboard.writeText(c
 q('.d-leave').onclick = () => { leave(); show(); };
 q('.d-startbtn').onclick = () => {
   if (!isHost() || !canStart()) return;
+  if (cup && cup.over) cup = { id: cup.id, round: 0, pts: {}, gain: {}, names: {}, rid: '', over: false }; if (cup) track = cupTrack();
   VX.Prog?.keepLegal(); suit();
   const grid = [{ ...me(), id: Site.user.id }, ...friends()].map(r => ({ id: r.id, name: String(r.name || 'Driver').slice(0, 24), veh: r.veh, look: r.look }));
   for (let i = grid.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [grid[i], grid[k]] = [grid[k], grid[i]]; } // a fair draw for the grid
-  go({ rid: makeCode(), track, by: Site.user.id, grid });
+  go({ rid: makeCode(), track, by: Site.user.id, grid, cup });
 };
 
-const me = () => ({ name: myName(), veh: settings.vehicle, look: VX.Car.get(settings.vehicle), at: made ? 1 : joinedAt, track, ready, busy: !!race });
+const me = () => ({ name: myName(), veh: settings.vehicle, look: VX.Car.get(settings.vehicle), at: made ? 1 : joinedAt, track, ready, busy: !!race, cup });
 const friends = () => roster.filter(r => r.id !== Site.user.id && !r.busy); // someone still in the last race is left out, not waited for
 const canStart = () => { const f = friends(); return f.length > 0 && f.every(r => r.ready); };
 const isHost = () => !!roster.length && roster[0].id === Site.user.id;
 const say = (event, payload) => { if (ch) try { Promise.resolve(ch.send({ type: 'broadcast', event, payload })).catch(() => {}); } catch (e) { /* offline for a moment */ } };
 
+/** For the messages that matter: a second copy in case the first is lost. */
+const twice = (event, payload) => { const c = ch; say(event, payload); setTimeout(() => { if (ch === c) say(event, payload); }, 450); };
+
 function join(c, create) {
-  leave(); err(''); code = c; made = !!create; joinedAt = Date.now(); track = settings.track; ready = false; tab = 'car'; VX.Prog?.keepLegal();
+  leave(); err(''); code = c; made = !!create; joinedAt = Date.now(); track = settings.track; cup = null; ready = false; tab = 'car'; VX.Prog?.keepLegal();
   const mine = ch = Site.db.channel('vx-race2-' + code, { config: { presence: { key: Site.user.id }, broadcast: { self: false } } }); let up = false;
   mine.on('presence', { event: 'sync' }, () => {
     if (ch !== mine) return; const st = mine.presenceState();
@@ -115,6 +122,7 @@ function join(c, create) {
   });
   mine.on('broadcast', { event: 'start' }, ({ payload: p }) => { if (ch === mine && p && !race && roster[0] && p.by === roster[0].id && TRACKS[p.track] && Array.isArray(p.grid) && p.grid.some(g => g && g.id === Site.user.id)) go(p); });
   mine.on('broadcast', { event: 'car' }, ({ payload: p }) => { if (ch === mine) hear(p); });
+  mine.on('broadcast', { event: 'score' }, ({ payload: p }) => { const c = ch === mine && cleanCup(p); if (!c || !c.rid || (race ? c.rid !== race.rid || race.scored : !cup || c.id !== cup.id || c.round !== cup.round + 1)) return; scored(c); });
   mine.on('broadcast', { event: 'quit' }, ({ payload: p }) => { const e = race && p && p.rid === race.rid && race.peers.get(p.id); if (e && !e.left) { e.left = true; if (!e.finished) UI.toast(e.name + ' left the race'); table(); } });
   mine.subscribe(s => {
     if (ch !== mine) return;
@@ -128,23 +136,60 @@ function syncLobby() {
   if (!ch) return;
   q('.d-code').textContent = code;
   const host = isHost();
+  if (!host && roster[0] && !race) { const c = cleanCup(roster[0].cup); if (!c) { if (!roster[0].cup) cup = null; } else if (!cup || c.id !== cup.id || c.round >= cup.round || !c.round) cup = c; } // the host's table
   if (!host && roster[0] && TRACKS[roster[0].track] && roster[0].track !== track) { track = roster[0].track; suit(); }
+  if (UI.open === 'duel' && !race && shown !== settings.vehicle) { shown = settings.vehicle; VX.Car.wantModel(shown); showroom(); } // the ride can change without a click: not owned, or wrong for the track
   const name = CONFIG.vehicles[settings.vehicle].name;
   if (q('.d-name').textContent !== name) { q('.d-name').textContent = name; q('.d-specs').innerHTML = VX.specRow(settings.vehicle).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); }
-  const html = roster.map((r, i) => `<li><b>${esc(r.name || 'Driver')}${r.id === Site.user.id ? ' (you)' : ''}${i === 0 ? '<em>Host</em>' : ''}</b><small>${esc((CONFIG.vehicles[r.veh] || {}).name || '')}</small><span class="st${!r.busy && r.ready ? ' rdy' : ''}">${r.busy ? 'Racing' : i === 0 ? '' : r.ready ? 'Ready' : 'Choosing'}</span></li>`).join('') || '<li><b>Connecting…</b></li>';
+  const html = roster.map((r, i) => `<li><b>${esc(r.name || 'Driver')}${r.id === Site.user.id ? ' (you)' : ''}${i === 0 ? '<em>Host</em>' : ''}${cup && cup.pts[r.id] != null ? `<span class="pt">${cup.pts[r.id]} pts</span>` : ''}</b><small>${esc((CONFIG.vehicles[r.veh] || {}).name || '')}</small><span class="st${!r.busy && r.ready ? ' rdy' : ''}">${r.busy ? 'Racing' : i === 0 ? '' : r.ready ? 'Ready' : 'Choosing'}</span></li>`).join('') || '<li><b>Connecting…</b></li>';
   if (q('.d-list').dataset.html !== html) { q('.d-list').innerHTML = html; q('.d-list').dataset.html = html; }
+  const cl = q('.d-cupline'), cd = cup && cupById(cup.id); cl.hidden = !cd; if (cd) { const L = standing(cup), text = cup.over ? `<b>${esc(L[0] ? L[0].n : 'Nobody')} won the ${cd.name}</b>${host ? 'Start again for a new cup, or pick another one.' : 'The host can start another one.'}` : `<b>${cd.name}, round ${cup.round + 1} of ${cd.tracks.length}</b>${TRACKS[cupTrack()].name}. ${LAPS} laps. Points: ${VX.cup.PTS.join(', ')}.`; if (cl.dataset.html !== text) { cl.innerHTML = text; cl.dataset.html = text; } }
   rows();
-  const go = q('.d-startbtn'), rd = q('.d-ready'); go.hidden = !host; rd.hidden = host; go.disabled = !canStart(); rd.textContent = ready ? 'Ready' : 'Ready up'; rd.classList.toggle('is-ready', ready);
+  const go = q('.d-startbtn'), rd = q('.d-ready'); go.hidden = !host; rd.hidden = host; go.disabled = !canStart(); go.textContent = !cup ? 'Start race' : cup.over ? 'Start a new cup' : cup.round ? 'Start round ' + (cup.round + 1) : 'Start the cup'; rd.textContent = ready ? 'Ready' : 'Ready up'; rd.classList.toggle('is-ready', ready);
   q('.d-wait').textContent = host ? (roster.length < 2 ? 'Send the code to a friend. The race can start once someone joins.' : !friends().length ? 'Your friends are still finishing the last race.' : canStart() ? 'Everyone is ready.' : 'Waiting for everyone to pick a car and ready up.') : ready ? 'Waiting for the host to start the race.' : 'Pick your car, then ready up.';
 }
 
+/* ---------- a cup with friends: four tracks, points after each, one winner ----------
+   The host picks the cup. After every race the first driver still here adds up the points and sends the table to everyone;
+   the host also keeps it in the lobby, so someone who joins late or drops out for a moment sees the same thing. */
+const LAPS = 2, PRIZE = [1500, 700, 400], CUPS = () => VX.cup ? VX.cup.CUPS : [], cupById = id => CUPS().find(c => c.id === id) || null;
+let cup = null; // { id, round, pts: {player: points}, names, gain, rid: the race these points came from, over }
+/** Someone else's copy, checked before use. */
+function cleanCup(o) {
+  const c = o && cupById(o.id); if (!c || !Number.isInteger(o.round) || o.round < 0 || o.round > c.tracks.length) return null; const nums = q => { const r = {}; for (const [k, v] of Object.entries(q && typeof q === 'object' ? q : {}).slice(0, 12)) if (Number.isInteger(v) && v >= 0 && v <= 999) r[k] = v; return r; }, names = {}; for (const [k, v] of Object.entries(o.names && typeof o.names === 'object' ? o.names : {}).slice(0, 12)) names[k] = String(v).slice(0, 24);
+  return { id: c.id, round: o.round, pts: nums(o.pts), gain: nums(o.gain), names, rid: typeof o.rid === 'string' ? o.rid.slice(0, 12) : '', over: o.round >= c.tracks.length };
+}
+const cupTrack = () => { const c = cup && cupById(cup.id); return c ? VX.cup.trackIx(c.tracks[cup.over ? 0 : cup.round]) : -1; };
+const standing = c => Object.keys(c.pts).map(id => ({ id, n: c.names[id] || 'Driver', p: c.pts[id], g: c.gain[id] || 0 })).sort((a, b) => b.p - a.p || b.g - a.g || (a.id < b.id ? -1 : 1));
+/** Host only: which cup, or null for single races. */
+function setCup(id) { if (!isHost()) return; cup = id ? { id, round: 0, pts: {}, gain: {}, names: {}, rid: '', over: false } : null; if (cup) { track = cupTrack(); suit(); } syncLobby(); send(); }
+/** The table after a race. rows: finishers in order, then the rest. */
+function score(rows) {
+  if (!race || !race.cup || race.scored) return; const c = { ...race.cup, pts: { ...race.cup.pts }, names: { ...race.cup.names }, gain: {} }; rows.forEach((r, i) => { const g = r.finished ? VX.cup.PTS[i] || 0 : 0; c.gain[r.id] = g; c.pts[r.id] = (c.pts[r.id] || 0) + g; c.names[r.id] = r.plain; });
+  c.round++; c.rid = race.rid; c.over = c.round >= cupById(c.id).tracks.length; twice('score', c); scored(c);
+}
+const paid = new Set(); // races whose prize was given
+function scored(c) {
+  if (race && race.rid === c.rid) race.scored = true; cup = c; const L = standing(c), i = L.findIndex(r => r.id === Site.user.id);
+  if (c.over && i >= 0 && !paid.has(c.rid)) { paid.add(c.rid); const coins = L.length > 1 ? PRIZE[i] || 150 : 0; c.prize = coins; if (coins && VX.Prog) VX.Prog.award(coins, coins); if (i === 0) setTimeout(() => { Sound.jingle(true); if (!settings.reduced && race) confetti(G.player); }, 600); }
+  board(); send(); syncLobby();
+}
+const card = document.createElement('aside'); card.className = 'c-side'; card.hidden = true; document.body.append(card);
+/** The points beside the race result. */
+function board() {
+  const on = !!(race && race.cup && UI.open === 'results'); card.hidden = !on; if (!on) return; const def = cupById(race.cup.id), done = race.scored && cup && cup.rid === race.rid, c = done ? cup : race.cup, L = standing(c), me_ = L.findIndex(r => r.id === Site.user.id), won = done && cup.over;
+  const html = (won && me_ >= 0 && me_ < 3 ? VX.cup.CUP : '') + `<h3>${won ? (me_ === 0 ? `You won the ${def.name}` : `${esc(L[0].n)} won the ${def.name}`) : done ? `${def.name}, after round ${c.round} of ${def.tracks.length}` : `${def.name}, round ${c.round + 1} of ${def.tracks.length}`}</h3>${won && cup.prize ? `<p class="c-prize">+${cup.prize.toLocaleString('en')} coins</p>` : ''}${done ? '' : '<p class="s-note">Points are added when everyone has finished.</p>'}<table class="c-table">${L.map((r, i) => `<tr class="${r.id === Site.user.id ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.n)}</td><td>${done && r.g ? '+' + r.g : ''}</td><td>${r.p}</td></tr>`).join('')}</table>`;
+  if (card.dataset.html !== html) { card.dataset.html = html; card.innerHTML = html; } card.classList.toggle('over', !!won); VX.cup.PLACE.forEach((p, i) => card.classList.toggle(p, !!won && me_ === i));
+}
+
 /* ---------- starting a race ---------- */
-function go(p) {
-  const grid = p.grid.filter(g => g && typeof g.id === 'string' && CONFIG.vehicles[g.veh]).slice(0, MAX); if (!grid.some(g => g.id === Site.user.id)) return;
+function go(p) {  const grid = p.grid.filter(g => g && typeof g.id === 'string' && CONFIG.vehicles[g.veh]).slice(0, MAX); if (!grid.some(g => g.id === Site.user.id)) return;
   track = p.track; ready = false; VX.setMode?.('race'); settings.track = track; UI.mode = 'race'; CONFIG.race.laps = 3;
-  race = { rid: p.rid, by: p.by, start: p, grid: grid.map(g => g.id), peers: new Map(), t0: null, born: performance.now(), sent: 0, echoed: 0, told: 0, shown: 0 };
+  const c0 = cleanCup(p.cup), inCup = c0 && !c0.over && VX.cup.trackIx(cupById(c0.id).tracks[c0.round]) === p.track ? c0 : null; if (inCup) cup = inCup;
+  race = { cup: inCup, scored: false, rid: p.rid, by: p.by, start: p, grid: grid.map(g => g.id), peers: new Map(), t0: null, born: performance.now(), sent: 0, echoed: 0, told: 0, shown: 0 };
   const n = CONFIG.race.rivals; CONFIG.race.rivals = 0; G.duel = true;
   try { startSession('race'); } finally { CONFIG.race.rivals = n; }
+  CONFIG.race.laps = inCup ? LAPS : 3; if (inCup) for (const g of grid) { inCup.names[g.id] = String(g.name || 'Driver').slice(0, 24); inCup.pts[g.id] = inCup.pts[g.id] || 0; }
   let k = 0; G.cars = grid.map(g => {
     if (g.id === Site.user.id) return G.player;
     VX.Car.wantModel(g.veh); const c = newCar(g.veh, 0), e = { id: g.id, name: String(g.name || 'Driver').slice(0, 24), car: c, col: DOTS[k++ % DOTS.length], snap: null, off: Infinity, ping: null, best: Infinity, seen: 0, ready: false, left: false, away: false, finished: false, finishT: 0, total: 0 };
@@ -154,7 +199,8 @@ function go(p) {
 }
 /** Stop being in the race, and tell the others if it was not over. */
 function endRace() {
-  if (!race) return; say('quit', { rid: race.rid, id: Site.user.id });
+  if (!race) return; if (race.cup && !race.scored && G.player) { const now = performance.now(); if (![...race.peers.values()].some(e => here(e, now))) score(results(now)); } // the last one out turns off the lights
+  card.hidden = true; twice('quit', { rid: race.rid, id: Site.user.id });
   race = null; G.duel = false; for (const t of tags.values()) t.remove(); tags.clear(); $('legend').innerHTML = ''; $('msg').classList.remove('show'); G.cars = G.cars.filter(c => !c.net); if (ch) send();
 }
 function toLobby() { endRace(); G.paused = false; UI.show(ch ? 'duel' : 'menu', false); }
@@ -244,15 +290,20 @@ function legend() {
 
 /* ---------- results ---------- */
 const origRaceTable = raceTable;
+/** Everyone in finishing order: finishers by time, then whoever is furthest. */
+function results(now) {
+  const p = G.player, rows = [{ id: Site.user.id, plain: myName(), name: myName() + ' (you)', me: true, finished: !!p.finished, t: p.finishT, total: p.total }];
+  for (const e of race.peers.values()) rows.push({ id: e.id, plain: e.name, name: e.name, finished: e.finished, t: e.finishT, total: e.car.total, out: !here(e, now) });
+  return rows.sort((a, b) => (b.finished ? 1 : 0) - (a.finished ? 1 : 0) || (a.finished ? a.t - b.t : (a.out ? 1 : 0) - (b.out ? 1 : 0) || b.total - a.total));
+}
 function table() {
   if (!race || !G.duel) return race ? undefined : origRaceTable(); if (UI.open !== 'results' || !G.player.finished) return;
-  const p = G.player, now = performance.now(), rows = [{ name: myName() + ' (you)', me: true, finished: true, t: p.finishT }]; race.shown = now;
-  for (const e of race.peers.values()) rows.push({ name: e.name, finished: e.finished, t: e.finishT, total: e.car.total, out: !here(e, now) });
-  rows.sort((a, b) => (b.finished ? 1 : 0) - (a.finished ? 1 : 0) || (a.finished ? a.t - b.t : (a.out ? 1 : 0) - (b.out ? 1 : 0) || b.total - a.total));
+  const now = performance.now(), rows = results(now); race.shown = now;
   G.place = rows.findIndex(r => r.me) + 1; const busy = rows.some(r => !r.finished && !r.out);
   $('rTitle').textContent = G.place === 1 ? 'You won' : 'You finished ' + ordinal(G.place); $('rSub').textContent = `${G.trk.def.name}. Best lap ${fmt(G.sessionBest)}.${busy ? ' Others are still racing.' : ''}`;
   const html = rows.map((r, i) => `<tr class="${r.me ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.finished ? (i ? '+' + (r.t - rows[0].t).toFixed(3) : fmt(r.t)) : r.out ? 'Did not finish' : `Lap ${Math.min(CONFIG.race.laps, Math.floor(Math.max(0, r.total) / G.trk.L) + 1)} of ${CONFIG.race.laps}`}</td></tr>`).join('');
   if (race.table !== html) $('list').innerHTML = race.table = html; // only when something changed, so the rows do not fade in again
+  if (race.cup) { if (!busy && !race.scored && leader() === Site.user.id) score(rows); board(); }
 }
 raceTable = table; // eslint-disable-line no-global-assign
 
@@ -280,11 +331,12 @@ UI.show = function (id) {
   if (race && ['menu', 'select', 'duel', 'sandbox'].includes(id)) endRace();
   if (id && id !== 'duel' && !race && ch && ready) { ready = false; send(); } // you are not ready if you have walked off
   const r = prevShow.apply(this, arguments);
+  if (id !== 'results') card.hidden = true;
   if (id === 'results' || id === 'pause') buttons(id);
   if (id === 'duel') { showroom(); show(); } else if (id === 'menu' && ch) syncLobby();
   return r;
 };
-VX.duel = { open, drive, legend, get code() { return code; }, get size() { return race ? race.grid.length : 1; }, get race() { return race; } };
+VX.duel = { open, drive, legend, get code() { return code; }, get size() { return race ? race.grid.length : 1; }, get race() { return race; }, get cup() { return cup; }, setCup };
 // the home page's "Race a friend" card opens race.html?duel=1
 if (new URLSearchParams(location.search).has('duel')) VX.afterBoot.push(() => setTimeout(() => { if (online()) open(); else if (typeof Site !== 'undefined') Site.onUser(u => { if (u && !ch) open(); }); }, 400));
 })();

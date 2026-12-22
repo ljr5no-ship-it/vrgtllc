@@ -1,6 +1,8 @@
 /* vx-prog.js - progression: XP and levels, garage parts that unlock as you level,
    three daily challenges, a daily streak, and a reward tally after every session.
    Saved in this browser and, when signed in, on the account. */
+/** Progress changed: session.js puts it on the account a moment later. */
+VX.changed = () => { try { if (typeof Site !== 'undefined' && Site.changed) Site.changed(); } catch (e) { /* offline: this browser has it */ } };
 (() => {
 'use strict';
 const KEY = 'vx.prog2', today = () => new Date().toISOString().slice(0, 10);
@@ -51,14 +53,14 @@ function boost(s, u) {
 const RETIRED = new Set(['ray', 'iron', 'rally', 'f10', 'bee', 'mx']); // our own cars and road bikes: kept in the data so old saves load, never offered
 const STARTER = 'ae86', FREE = new Set([STARTER, 'rx7']);
 /* lvl: free once you reach it. coins: buy it earlier. */
-const PRICE = { charger: { lvl: 2, coins: 300 }, m3: { lvl: 2, coins: 500 }, challenger: { lvl: 2, coins: 700 }, corvette: { lvl: 3, coins: 1000 }, camaro: { lvl: 3, coins: 1300 }, m4: { lvl: 4, coins: 1600 }, urus: { lvl: 4, coins: 2000 }, gtr: { lvl: 5, coins: 2400 }, f40: { lvl: 5, coins: 2800 }, c8: { lvl: 6, coins: 3500 }, gt: { lvl: 7, coins: 4500 }, pulse: { lvl: 8, coins: 5500 } };
+const PRICE = window.VX_PRICE; // vx-prices.js, shared with the home page
 /* secret rides: only the named account sees them; for everyone else they don't exist */
 const userName = () => { try { return String(typeof Site !== 'undefined' && Site.me && Site.me.username || '').toLowerCase(); } catch (e) { return ''; } };
 CONFIG.vehicles.forEach(v => { if (RETIRED.has(v.id)) v.hidden = true; else if (v.only) Object.defineProperty(v, 'hidden', { get: () => userName() !== v.only }); });
 const idOf = i => CONFIG.vehicles[i] && CONFIG.vehicles[i].id;
 const starter = () => Math.max(0, CONFIG.vehicles.findIndex(v => v.id === STARTER));
 /* the owner's accounts have every ride and part */
-const VIP = new Set(['kryzixs12', 'kryzixs', 'kvrgt']);
+const VIP = new Set(window.VX_VIP);
 const vip = () => { try { const n = typeof Site !== 'undefined' && Site.me && Site.me.username; return !!n && VIP.has(String(n).toLowerCase()); } catch (e) { return false; } };
 // paints unlock by goals: the owner accounts have them all
 if (typeof Goals !== 'undefined' && Goals.count) { const gc = Goals.count; Goals.count = function () { return vip() ? 999 : gc.apply(this, arguments); }; }
@@ -80,7 +82,7 @@ function rollDaily() {
   while (pick.length < 3) { h = (h * 1103515245 + 12345) >>> 0; pick.push(pool.splice(h % pool.length, 1)[0].id); }
   P.day = d; P.daily = pick.map(id => ({ id, p: 0, done: false }));
 }
-function save() { P._t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* full */ } if (window.Site && Site.saveMeta) try { Site.saveMeta('vx_prog2', P); } catch (e) { /* offline */ } }
+function save() { P._t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* full */ } VX.changed(); }
 rollDaily();
 
 const Prog = VX.Prog = {
@@ -99,6 +101,10 @@ const Prog = VX.Prog = {
   buy(i) { const p = this.price(i); if (!p || !p.coins || P.coins < p.coins) return false; P.coins -= p.coins; P.owned.push(idOf(i)); save(); badge(); return true; },
   /** Coins given by the admin. */
   gift(n) { P.coins += n; save(); badge(); const t = document.createElement('div'); t.className = 'vx-gift'; t.setAttribute('role', 'status'); t.innerHTML = '<b></b><span>A gift from the admin</span>'; t.firstChild.textContent = '+' + n.toLocaleString('en') + ' coins'; document.body.append(t); setTimeout(() => t.remove(), 5200); },
+  /** Prize money and XP from outside a normal session, like winning a cup. */
+  award(n, xp = 0) { P.coins += n; P.xp += xp; save(); badge(); },
+  /** The next car to work towards: { name, lvl, coins }, or null when every one is yours. */
+  next() { const all = CONFIG.vehicles.map((v, i) => [v, i]).filter(([v, i]) => !v.hidden && this.price(i)).sort((a, b) => { const x = this.price(a[1]), y = this.price(b[1]); return (x.lvl || 99) - (y.lvl || 99) || x.coins - y.coins; })[0]; return all ? { name: all[0].name, ...this.price(all[1]) } : null; },
   onChange: new Set(),
   /* ---------- performance upgrades, bought with coins, kept per ride ---------- */
   UPG, UPG_MAX,

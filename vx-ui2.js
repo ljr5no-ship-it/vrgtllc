@@ -47,8 +47,8 @@ top.append(link('garage', 'Garage', () => (VX.garage ? VX.garage.open() : find('
 const tiles = el('div', 'm-tiles');
 const modes = VX.modes || [{ id: 'race', name: 'Race', sub: '3 laps against 5 rivals.', base: 'race', icon: 'flag', main: true }, { id: 'trial', name: 'Time trial', sub: 'Chase your ghost.', base: 'trial', icon: 'timer' }];
 const start = m => VX.playMode ? VX.playMode(m.id) : find(m.base)?.click();
-modes.forEach((m, i) => { const b = tile(m.main ? 'main' : '', m.icon in ICON ? m.icon : 'flag', m.name, m.sub, () => start(m), m.id === 'elim' || m.id === 'pro' ? 'Hard' : '', m.id); b.style.setProperty('--i', i); tiles.append(b);
-  if (i === 0) { const d = tile('friend', 'duel', 'Race a friend', 'Share a code and race head to head.', () => VX.duel ? VX.duel.open() : UI.toast('Friend races are loading. Try again in a moment.'), 'Online', 'friend'); d.style.setProperty('--i', 1); tiles.append(d); } });
+modes.forEach((m, i) => { const b = tile(m.main ? 'main' : m.big ? 'big' : '', m.icon in ICON ? m.icon : 'flag', m.name, m.sub, () => start(m), m.id === 'elim' || m.id === 'pro' ? 'Hard' : '', m.id); b.style.setProperty('--i', i); tiles.append(b);
+  if (i === 0) { const d = tile('friend', 'duel', 'Race a friend', 'Share a code, race live.', () => VX.duel ? VX.duel.open() : UI.toast('Friend races are loading. Try again in a moment.'), 'Online', 'friend'); d.style.setProperty('--i', 1); tiles.append(d); } });
 [...tiles.children].forEach((b, i) => b.style.setProperty('--i', i));
 const side = el('div', 'm-side');
 const ride = el('div', 'm-ride', '<small>Your ride</small><b></b><p></p>');
@@ -61,9 +61,9 @@ function syncMenu() {
   for (const b of menu.querySelectorAll(':scope > .btn')) b.tabIndex = -1;
   const v = CONFIG.vehicles[settings.vehicle]; if (!v) return;
   ride.querySelector('b').textContent = v.name;
-  const P = VX.Prog, next = P && CONFIG.vehicles.map((o, i) => [o, i]).filter(([o, i]) => !o.hidden && P.price(i)).sort((a, b) => { const x = P.price(a[1]), y = P.price(b[1]); return (x.lvl || 99) - (y.lvl || 99) || x.coins - y.coins; })[0];
+  const P = VX.Prog, next = P && P.next();
   const p = ride.querySelector('p');
-  if (next) { const pr = P.price(next[1]); p.innerHTML = 'Next unlock: <em></em>'; p.querySelector('em').textContent = next[0].name + (pr.lvl ? ' at level ' + pr.lvl : '') + (pr.coins ? (pr.lvl ? ' or ' : ' for ') + pr.coins.toLocaleString('en') + ' coins' : ''); }
+  if (next) { p.innerHTML = 'Next unlock: <em></em>'; p.querySelector('em').textContent = next.name + (next.lvl ? ' at level ' + next.lvl : '') + (next.coins ? (next.lvl ? ' or ' : ' for ') + next.coins.toLocaleString('en') + ' coins' : ''); }
   else p.textContent = v.note;
 }
 if (VX.Prog) VX.Prog.onChange.add(syncMenu);

@@ -102,7 +102,7 @@ const World = {
     for (let i = 0; i < 9; i++) { const r = a + i / 9 * TAU, c = Math.cos(r), s = Math.sin(r), dip = i & 1 ? .5 : 1; let o = p; for (let k = 1; k <= 4; k++) { const u = k / 4, q = [p[0] + c * u * 30, p[1] + 7 * Math.sin(u * 2.2) - u * u * 19 * dip, p[2] + s * u * 30], w0 = 4.6 * Math.sin(Math.min(1, (k - 1) / 4 + .28) * Math.PI), w1 = k === 4 ? .3 : 4.6 * Math.sin((u + .1) * Math.PI * .86), g = shade(L, .8 + .1 * k); for (const e of [-1, 1]) b.quad(o, q, [q[0] - s * w1 * e, q[1] - w1 * .5, q[2] + c * w1 * e], [o[0] - s * w0 * e, o[1] - w0 * .5, o[2] + c * w0 * e], shade(g, e > 0 ? 1 : .86), M_PLAIN); o = q; } }
   },
   load(i) {
-    const M = this.map = MAPS[i]; this.solids = []; this.pads = []; this.hole.fill(0); R3.setTheme(M.theme, false); const T = R3.T, b = new Bevel(60000), raw = Mesher.prototype.box, rnd = seeded(i * 77 + 5), W = c => c * CS - HALF, snow = M.theme === 'snow', white = hex('#eef4f8');
+    const M = this.map = typeof i === 'number' ? MAPS[i] : i; i = MAPS.indexOf(M); this.solids = []; this.pads = []; this.hole.fill(0); R3.setTheme(M.theme, false); const T = R3.T, b = new Bevel(60000), raw = Mesher.prototype.box, rnd = seeded(i * 77 + 5), W = c => c * CS - HALF, snow = M.theme === 'snow', white = hex('#eef4f8');
     const add = (x, z, w, d, y0, y1, ha = 0, hb = 0, ax = -1) => this.solids.push({ x0: W(x), x1: W(x + w), z0: W(z), z1: W(z + d), y0, y1, ha, hb, ax });
     const m = {
       hole: (x, z, w, d) => { for (let j = z; j < z + d; j++) for (let k = x; k < x + w; k++) this.hole[j * GN + k] = 1; },
@@ -156,7 +156,7 @@ const World = {
     if (M.edge === 'quay') side((ax, s, at) => { for (let u = -L; u < L; u += 40) { const p = at(u + 20, 8), c = hex('#a9a69c'); raw.call(b, p[0], 9, p[2], ax ? 7 : 19.4, 9, ax ? 19.4 : 7, c, M_CONC); raw.call(b, p[0], 19, p[2], ax ? 4 : 19.4, 2, ax ? 19.4 : 4, hex('#e0a92c'), M_HAZ); } for (let u = -L; u <= L; u += 40) { const p = at(u, 8); raw.call(b, p[0], 40, p[2], 1, 21, 1, [.35, .37, .4], M_PLAIN); } for (const y of [32, 46, 60]) { const p = at(0, 8); raw.call(b, p[0], y, p[2], ax ? .5 : L, .5, ax ? L : .5, [.4, .42, .45], M_PLAIN); } });
     else if (M.edge === 'parapet') side((ax, s, at) => { const p = at(0, 6), c = hex('#8c7a70'); raw.call(b, p[0], 12, p[2], ax ? 6 : L + 12, 12, ax ? L + 12 : 6, c, M_STONE); raw.call(b, p[0], 25, p[2], ax ? 7.4 : L + 13, 1.4, ax ? L + 13 : 7.4, hex('#b0aba4'), M_PLAIN); for (let u = -L; u <= L; u += 60) { const q = at(u, 6); raw.call(b, q[0], 40, q[2], .8, 15, .8, [.3, .32, .35], M_PLAIN); } for (const y of [36, 45, 54]) raw.call(b, p[0], y, p[2], ax ? .5 : L, .5, ax ? L : .5, [.36, .38, .41], M_PLAIN); });
     else if (M.edge === 'cliff') side((ax, s, at) => { for (let u = -L - 60; u < L + 60; u += 52) { const h = 90 + rnd() * 90, p = at(u + rnd() * 20, 44 + rnd() * 20), c = shade(hex('#8794a0'), .85 + rnd() * .25); b.cone(p[0], -8, p[2], 62, h, 6, c, M_STONE, 24 + rnd() * 14); b.cone(p[0], h - 12, p[2], 32, 16, 6, hex('#eef4f8'), M_PLAIN, 12); } const p = at(0, 5); raw.call(b, p[0], 14, p[2], ax ? 5 : L, 14, ax ? L : 5, hex('#8b949b'), M_CONC); raw.call(b, p[0], 29, p[2], ax ? 4.6 : L, 1, ax ? L : 4.6, hex('#eef4f8'), M_PLAIN); });
-    else side((ax, s, at) => { for (let u = -L; u < L; u += 40) { const h = 44 + rnd() * 52 + (rnd() < .2 ? 40 : 0), p = at(u + 20, 14), c = shade(hex('#caa674'), .9 + rnd() * .18); raw.call(b, p[0], h / 2, p[2], ax ? 13 : 20, h / 2, ax ? 20 : 13, c, M_STONE); if (rnd() < .5) raw.call(b, p[0], h + 5, p[2], ax ? 8 : 8, 5, ax ? 8 : 8, shade(c, .94), M_STONE); } });
+    else if (M.edge !== 'mill') side((ax, s, at) => { for (let u = -L; u < L; u += 40) { const h = 44 + rnd() * 52 + (rnd() < .2 ? 40 : 0), p = at(u + 20, 14), c = shade(hex('#caa674'), .9 + rnd() * .18); raw.call(b, p[0], h / 2, p[2], ax ? 13 : 20, h / 2, ax ? 20 : 13, c, M_STONE); if (rnd() < .5) raw.call(b, p[0], h + 5, p[2], ax ? 8 : 8, 5, ax ? 8 : 8, shade(c, .94), M_STONE); } });
   },
   /** Scenery outside the walls. Never reached, only seen. */
   far(b, raw, M, rnd) {
@@ -168,6 +168,8 @@ const World = {
       for (const [x, z, a] of [[-900, -900, .8], [1000, 950, 2.4], [-980, 1050, 4]]) { b.at(x, 0, z, a); const c = hex('#c98a22'); for (const s of [-50, 50]) for (const t of [-34, 34]) b.beam([s, -4, t], [s * .8, 230, t], 5, 5, c, M_PLAIN); b.beam([-120, 236, 0], [250, 236, 0], 8, 20, c, M_PLAIN); b.beam([0, 236, 0], [0, 320, 0], 5, 5, c, M_PLAIN); b.beam([0, 318, 0], [240, 246, 0], 1.6, 1.6, c, M_PLAIN); b.at(0, 0, 0); }
     } else if (M.theme === 'ruin') {
       ring(26, 1200, 3000, (x, z) => b.blob(x, -30, z, 260 + rnd() * 340, 50 + rnd() * 90, shade(hex('#d8ae72'), .92 + rnd() * .12), rnd, .1, 11, M_PLAIN)); ring(13, 2000, 3300, (x, z) => { let r = 170 + rnd() * 190, h = 0; for (let k = 0; k < 4; k++) { const q = 70 + rnd() * 80; b.cone(x, h, z, r, q, 9, shade(hex(k & 1 ? '#c58a55' : '#b67b49'), .9 + rnd() * .2), M_PLAIN, r * .88); h += q; r *= .82; } }); ring(34, 690, 960, (x, z, i) => { if (Math.abs(x) < 660 && Math.abs(z) < 660) return; World.palm(b, x, z, 60 + rnd() * 40, i * 2.1); });
+    } else if (M.theme === 'forge') {
+      ring(18, 700, 1700, (x, z, i) => { const h = 220 + rnd() * 330, c = shade(hex(i % 3 ? '#7a726a' : '#8a5f4a'), .85 + rnd() * .2); if (i % 3) b.cyl([x, 0, z], [x, h, z], 26 + rnd() * 16, c, M_PLAIN, 16, 14); else raw.call(b, x, h * .35, z, 90, h * .35, 60, c, M_CORR); });
     } else if (M.theme === 'snow') {
       ring(22, 1900, 3100, (x, z) => { const h = 460 + rnd() * 760, r = 420 + rnd() * 280; b.cone(x, -10, z, r, h * .56, 8, shade(hex('#7e8f9f'), .92 + rnd() * .15), M_PLAIN, r * .45); b.cone(x, h * .56 - 12, z, r * .46, h * .46, 8, hex('#f0f5f9'), M_PLAIN, 6); });
       ring(80, 760, 1500, (x, z) => { if (Math.abs(x) < 720 && Math.abs(z) < 720) return; const h = .9 + rnd() * .7; b.cyl([x, -2, z], [x, 16 * h, z], 4, hex('#5a4636'), M_PLAIN, 3, 6); for (let k = 0; k < 4; k++) { b.cone(x, (10 + k * 22) * h, z, (34 - k * 7.5) * h, 34 * h, 7, shade(hex('#33564a'), .84 + k * .1), M_PLAIN); b.cone(x, (25 + k * 22) * h, z, (19 - k * 4.4) * h, 19.6 * h, 7, hex('#e6eef3'), M_PLAIN); } });
@@ -203,7 +205,7 @@ const World = {
   },
   clear(x, y, z, X, Y, Z) { const dx = X - x, dy = Y - y, dz = Z - z, d = Math.hypot(dx, dy, dz) || 1; return this.ray(x, y, z, dx / d, dy / d, dz / d, d) >= d - 0.01; }
 };
-const restoreWorld = () => { makeArt(); if (World.map) World.load(MAPS.indexOf(World.map)); };
+const restoreWorld = () => { makeArt(); if (World.map) World.load(World.map); };
 
 /* ---------- finding the way: a flow field per goal, walked one cell at a time ---------- */
 const Nav = {

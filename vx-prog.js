@@ -50,7 +50,7 @@ function boost(s, u) {
   return s;
 }
 /* ---------- the roster: start in the slowest car, earn the faster ones ---------- */
-const RETIRED = new Set(['ray', 'iron', 'rally', 'f10', 'bee', 'mx']); // our own cars and road bikes: kept in the data so old saves load, never offered
+const RETIRED = new Set(['ray', 'iron', 'rally', 'f10', 'mx']); // our own cars and road bikes: kept in the data so old saves load, never offered
 const STARTER = 'ae86', FREE = new Set([STARTER, 'rx7']);
 /* lvl: free once you reach it. coins: buy it earlier. */
 const PRICE = window.VX_PRICE; // vx-prices.js, shared with the home page

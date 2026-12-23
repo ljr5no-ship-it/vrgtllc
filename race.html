@@ -183,8 +183,8 @@ const CONFIG = {
     { id: 'c8', name: 'Vanta C8', kind: 'car', note: 'Mid-engine V8. Quick and balanced.', tune: {} },
     { id: 'ray', name: "Stingline '69", kind: 'car', note: 'Long-nose classic. Loves to slide.',
       tune: { maxSpeed: 570, accel: 375, gripRate: 11.5, driftGripMax: 940, driftKeep: 0.76, chargeTime: 0.78, dirtGrip: 0.7, boostMaxSpeed: 730 } },
-    { id: 'bee', name: 'Apex GP', kind: 'bike', note: 'Light GP prototype. Turns on a coin.',
-      tune: { length: 24, width: 9, maxSpeed: 430, accel: 400, brake: 760, steerLow: 3.9, steerHigh: 1.5, driftYaw: 3.8, boostMaxSpeed: 570, dirtGrip: 0.72, dirtPower: 0.85, grassGrip: 0.8, grassDrag: 0.5 } },
+    { id: 'bee', name: 'Apex GP', kind: 'bike', dirt: true, note: 'Light GP prototype. Turns on a coin.',
+      tune: { length: 24, width: 9, maxSpeed: 430, accel: 400, brake: 760, steerLow: 3.9, steerHigh: 1.5, driftYaw: 3.8, boostMaxSpeed: 570, dirtGrip: 1, dirtPower: 1, grassGrip: 0.95, grassDrag: 0.12, grassAccel: 0.95 } },
     { id: 'mx', name: 'Corsa GP', kind: 'bike', note: 'Factory GP bike. Brutal on tarmac.',
       tune: { length: 26, width: 10, maxSpeed: 520, accel: 580, brake: 800, steerLow: 3.6, steerHigh: 1.22, driftYaw: 3.6, boostMaxSpeed: 660, dirtGrip: 0.7, dirtPower: 0.8, grassGrip: 0.8, grassDrag: 0.5 } },
     { id: 'ridge', name: 'Ridgeback 450', kind: 'bike', moto: true, note: 'Motocross. Flips, whips, huge air.',
@@ -349,7 +349,7 @@ const REAL = {
   stroker: { hp: 60, top: 145, t: 3.7, kg: 101, pi: 'A 640', u: 540, a: 615 }, nomad: { hp: 60, top: 160, t: 4.4, kg: 141, pi: 'A 670', u: 566, a: 590 }
 };
 const LADDER = ['ae86', 'db5', 'etype', 'charger', 'turbo', 'rx7', 'm3', 'challenger', 'nsx', 'supra', 'r34', 'cayman', 'corvette', 'camaro', 'lp500', 'm4', 'urus', 'r8', 'c12', 'gtr', 'db11', 'viperacr', 'f40', 'xj220', 'amggt', 'gt3rs', 'huracan', 'm570', 'taycan', 'sesto', 'turbos', 'countach', 'c8', 'centenario', 'svj', 'p720', 'veneno', 'zonda', 'divo', 'veyron', 'gemera', 'regera', 'gt', 'lvn', 'one1', 'agera', 'tuatara', 'pulse', 'venom', 'vetted', 'bee', 'mx', 'viper', 'ridge', 'volt', 'stroker', 'nomad'];
-const fits = (v, dirt) => v.both || !!v.moto === !!dirt; // which rides suit a surface
+const fits = (v, dirt) => v.both || !!(v.moto || v.dirt) === !!dirt; // which rides suit a surface
 for (const v of CONFIG.vehicles) { const r = REAL[v.id]; if (!r) continue; const k = v.tune; v.real = r;
   k.maxSpeed = r.u || Math.round(530 + 142 * Math.pow((r.top - 230) / 250, 0.85)); k.accel = r.a || Math.round(330 + (7 - r.t) * 48); if (r.g) { k.gripMax = r.g; k.gripRate = r.gr; }
   k.boostMaxSpeed = Math.round(k.maxSpeed * (v.moto ? 1.38 : 1.25)); k.kmh = r.top / k.maxSpeed; } // the speedometer reads the real speed
@@ -3021,13 +3021,13 @@ document.addEventListener('DOMContentLoaded', () => { for (const f of VX.beforeB
 <script src="vx-art.js?v=20261226a"></script>
 <script src="vx-scene.js?v=20261226a"></script>
 <script src="vx-bikes.js?v=20261226a"></script>
-<script src="vx-cars.js?v=20261226a"></script>
+<script src="vx-cars.js?v=20261227h"></script>
 
 <script src="vx-garage.js?v=20261226a"></script>
-<script src="vx-shell.js?v=20261226a"></script>
+<script src="vx-shell.js?v=20261227h"></script>
 <script src="vx-feel.js?v=20261226a"></script>
 <script src="vx-prices.js?v=20261226a"></script>
-<script src="vx-prog.js?v=20261226a"></script>
+<script src="vx-prog.js?v=20261227h"></script>
 <script src="vx-modes.js?v=20261226a"></script>
 <script src="vx-ui2.js?v=20261226a"></script>
 <script src="vx-duel.js?v=20261226a"></script>

@@ -101,3 +101,6 @@ input[role=switch] { appearance: none; width: 48px; height: 26px; background: va
 /* admin: in the tab or not, and coin shortcuts */
 .people .here { color: #57dd9c; } .people .away { color: #f0c04c; } .people div > small { display: block; } .player { flex-wrap: wrap; } .player > div { flex: 1 1 150px; } .quick { display: flex; gap: 4px; } .player .quick .btn { min-width: 0; padding: 0 10px; }
 @media (max-height: 720px) and (min-width: 901px) { .side > p:not(.hello) { display: none; } .side .row { margin: 12px 0; } .facts li { padding: 2px 0; } .tile h2 { font-size: 18px; } .tile.main h2 { font-size: 30px; } .tile p { font-size: 13px; line-height: 1.25; } }
+
+/* the new address */
+#move { width: min(480px, calc(100vw - 32px)); padding: 30px 32px; background: var(--side); color: var(--ink); border: 1px solid var(--line2); } #move::backdrop { background: rgba(5, 7, 10, .78); } #move[open] { animation: move-in .28s var(--ease); } @keyframes move-in { from { opacity: 0; transform: translateY(16px); } } #move h2 { margin: 0 0 8px; font-size: 30px; font-weight: 300; line-height: 1.15; } #move p { margin: 0 0 22px; color: var(--dim); font-size: 16px; } #move .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; } #move .btn { flex: 1 1 160px; }

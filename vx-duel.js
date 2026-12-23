@@ -42,12 +42,12 @@ sec.innerHTML = `<div class="d-top"><button type="button" class="btn slim d-back
   <p class="d-err" role="alert"></p>
 </div>
 <div class="d-rides" hidden>
-  <div class="d-tabs" role="tablist"><button type="button" role="tab" data-t="car">Choose your car</button><button type="button" role="tab" data-t="track">Track</button><button type="button" role="tab" data-t="cup">Single races</button></div>
+  <div class="d-tabs" role="tablist"><button type="button" role="tab" data-t="car">Choose your car</button><button type="button" role="tab" data-t="track">Track</button><button type="button" role="tab" data-t="cup">Single races</button><button type="button" class="btn slim go d-all">See all cars</button></div>
   <div class="d-row d-cars"></div><div class="d-row d-tracks" hidden></div><div class="d-row d-cups" hidden></div>
   <div class="d-acts"><p class="d-wait s-note"></p><button type="button" class="btn d-leave">Leave</button><button type="button" class="btn d-ready">Ready</button><button type="button" class="btn go d-startbtn">Start race</button></div>
 </div>`;
 document.body.append(sec);
-const q = s => sec.querySelector(s);
+const q = s => sec.querySelector(s); q('.d-all').onclick = () => VX.pick.open({ title: 'Choose your car', ok: i => suits(i) ? '' : TRACKS[track].dirt ? 'Tarmac only' : 'Dirt only', onPick: i => { pick(i); syncLobby(); const b = q('.d-cars [aria-pressed=true]'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center' }); } });
 const err = t => { q('.d-err').textContent = t || ''; };
 
 /* ---------- car and track select ---------- */
@@ -66,7 +66,7 @@ let shown = -1;
 function rows() {
   const cars = q('.d-cars'), tr = q('.d-tracks'), key = [track, myRides().join()].join('|');
   if (drawn !== key) { drawn = key; cars.innerHTML = ''; myRides().forEach((i, n) => { const v = CONFIG.vehicles[i], b = document.createElement('button'); b.type = 'button'; b.className = 'setup-ride'; b.dataset.i = i; b.style.setProperty('--i', n); b.disabled = !suits(i);
-      b.innerHTML = `<strong>${esc(v.name)}</strong><small>${suits(i) ? v.real.hp.toLocaleString('en') + ' hp, ' + v.real.top + ' km/h' : TRACKS[track].dirt ? 'Tarmac only' : 'Dirt only'}</small><i class="pi pi-${v.real.pi[0].toLowerCase()}">${v.real.pi}</i>`; b.onclick = () => pick(i); cars.append(b); }); }
+      b.innerHTML = `<strong>${esc(v.name)}</strong><small>${suits(i) ? v.real.hp.toLocaleString('en') + ' hp, ' + v.real.top + ' km/h' : TRACKS[track].dirt ? 'Tarmac only' : 'Dirt only'}</small><i class="pi pi-${v.real.pi[0].toLowerCase()}">${v.real.pi}</i>`; if (VX.pick) { const pic = document.createElement('span'); pic.className = 'setup-pic'; VX.pick.art(pic, i); b.prepend(pic); } b.onclick = () => pick(i); cars.append(b); if (i === settings.vehicle) requestAnimationFrame(() => { cars.scrollLeft = b.offsetLeft - (cars.clientWidth - b.offsetWidth) / 2; }); }); }
   if (!tr.children.length) TRACKS.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.style.setProperty('--i', Math.min(i, 9)); b.innerHTML = `<canvas></canvas><div><b>${esc(t.name)}</b><span>${t.dirt ? 'Dirt' : 'Paved'}</span></div>`; b.onclick = () => { if (!isHost() || cup) return; track = i; suit(); syncLobby(); send(); }; tr.append(b);
     const src = $('tracks').children[i]?.querySelector('canvas'), c = b.firstChild; if (src && src.width) { c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); } });
   for (const b of cars.children) b.setAttribute('aria-pressed', String(+b.dataset.i === settings.vehicle));
@@ -74,9 +74,9 @@ function rows() {
   const cu = q('.d-cups'), locked = !isHost() || !!(cup && cup.round && !cup.over); if (!cu.children.length && VX.cup) [{ id: '', name: 'Single races', note: 'The host picks a track each time.' }, ...CUPS()].forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'c-cup'; b.dataset.id = c.id; b.style.setProperty('--i', i); b.innerHTML = `${VX.cup.CUP}<strong>${c.name}</strong><small>${c.tracks ? c.tracks.map(t => TRACKS[VX.cup.trackIx(t)].name).join(', ') : c.note}</small>`; b.onclick = () => setCup(c.id); cu.append(b); });
   for (const b of cu.children) { b.hidden = false; b.setAttribute('aria-pressed', String(b.dataset.id === (cup ? cup.id : ''))); b.disabled = locked && !(isHost() && !b.dataset.id); }
   cars.hidden = tab !== 'car'; tr.hidden = tab !== 'track'; cu.hidden = tab !== 'cup';
-  for (const b of q('.d-tabs').children) { b.setAttribute('aria-selected', String(b.dataset.t === tab)); if (b.dataset.t === 'track') b.textContent = 'Track: ' + TRACKS[track].name; if (b.dataset.t === 'cup') b.textContent = cup ? cupById(cup.id).name : 'Single races'; }
+  for (const b of sec.querySelectorAll('.d-tabs [data-t]')) { b.setAttribute('aria-selected', String(b.dataset.t === tab)); if (b.dataset.t === 'track') b.textContent = 'Track: ' + TRACKS[track].name; if (b.dataset.t === 'cup') b.textContent = cup ? cupById(cup.id).name : 'Single races'; }
 }
-for (const b of q('.d-tabs').children) b.onclick = () => { tab = b.dataset.t; rows(); q({ car: '.d-cars', track: '.d-tracks', cup: '.d-cups' }[tab]).querySelector('[aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); };
+for (const b of sec.querySelectorAll('.d-tabs [data-t]')) b.onclick = () => { tab = b.dataset.t; rows(); q({ car: '.d-cars', track: '.d-tracks', cup: '.d-cups' }[tab]).querySelector('[aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); };
 for (const r of sec.querySelectorAll('.d-row')) r.addEventListener('wheel', e => { if (!e.deltaX) r.scrollLeft += e.deltaY; }, { passive: true });
 q('.d-ready').onclick = () => { ready = !ready; syncLobby(); send(); };
 

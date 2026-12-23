@@ -59,5 +59,5 @@ VX.pick = { open, close, art, brand, get on() { return !box.hidden; } };
 const take = i => { settings.vehicle = i; saveSettings(); if (!fits(V[i], TRACKS[settings.track].dirt)) { settings.track = TRACKS.findIndex(t => fits(V[i], t.dirt)); saveSettings(); } showroom(); UI.sync(); if (VX.Prog) for (const f of VX.Prog.onChange) f(); };
 const btn = (text, fn, c = 'btn slim') => { const b = el('button', c, text); b.type = 'button'; b.onclick = fn; return b; };
 const ride = document.querySelector('.m-ride'); if (ride) ride.append(btn('Change car', () => open({ title: 'Choose your ride', onPick: take }), 'btn slim m-change'));
-const _show = UI.show; UI.show = function (id) { close(); const r = _show.apply(this, arguments); if (id === 'select') { const rail = document.querySelector('.setup-rail'); if (rail && !rail.querySelector('.rp-open')) rail.append(btn('See all cars', () => open({ title: 'Choose your ride', onPick: i => { VX.chooseRide(i); } }), 'btn slim rp-open')); } return r; };
+const _show = UI.show; UI.show = function (id) { close(); const r = _show.apply(this, arguments); return r; };
 })();
